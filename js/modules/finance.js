@@ -8,7 +8,7 @@ import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
 
 let txFilter = 'all';
-let chartScope = 'month';
+let chartScope = 'all';
 let dailyChartRange = 'all';
 let dailyChartZoom = 1;
 let activeOutsideTooltipHandler = null;
@@ -459,8 +459,8 @@ export function renderFinance(container) {
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="badge badge-danger mono">${fmtMoney(chartTotalExpense, currency)}</span>
           <select class="form-select" id="fin-chart-scope" style="width:auto;min-height:34px;padding:4px 10px;font-size:0.8rem;" aria-label="Período de gráfica">
-            <option value="month" ${chartScope === 'month' ? 'selected' : ''}>Este mes</option>
             <option value="all" ${chartScope === 'all' ? 'selected' : ''}>Todo el historial</option>
+            <option value="month" ${chartScope === 'month' ? 'selected' : ''}>Este mes</option>
           </select>
         </div>
       </div>
@@ -897,7 +897,6 @@ function buildFinanceCyberIntelHTML({ txs, dailySeries, currency, rangeLabel }) 
   return `
     ${header}
     <div class="fin-cyber-stage">
-      <div class="fin-cyber-scanline" aria-hidden="true"></div>
       <svg class="fin-radar-svg" viewBox="0 0 260 206" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Radar de gasto por día de la semana. Día pico: ${peakDay.name}">
         <defs>
           <filter id="fin-radar-glow" x="-30%" y="-30%" width="160%" height="160%">

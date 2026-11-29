@@ -5,6 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
+import { downloadXlsx } from '../utils/excel.js?v=1.0.0';
 
 const BODY_METRICS_META = [
   { key: 'weightKg', label: 'Peso', unit: 'kg', step: '0.1', placeholder: '74.5' },
@@ -632,6 +633,37 @@ function goalTrendClass(curr, prev, target, tolerance = 0.5) {
   return distCurr <= tolerance * 3 ? '' : 'kpi-lvl-low';
 }
 
+function exportBodyHistoryToExcel(records) {
+  if (!records || records.length === 0) {
+    showToast('No hay mediciones registradas para exportar');
+    return;
+  }
+
+  const headers = [
+    'Fecha',
+    'Hora',
+    ...BODY_METRICS_META.map(m => (m.unit ? `${m.label} (${m.unit})` : m.label))
+  ];
+
+  const rows = records.map(record => [
+    record.date || '',
+    record.time || '',
+    ...BODY_METRICS_META.map(m => {
+      const val = getMetricValue(record, m.key);
+      return val === null || Number.isNaN(val) ? '' : val;
+    })
+  ]);
+
+  downloadXlsx({
+    filename: `darkness-historial-pesos-${todayISO()}.xlsx`,
+    sheetName: 'Historial de Pesos',
+    headers,
+    rows
+  });
+
+  showToast(`Exportadas ${records.length} mediciones a Excel`);
+}
+
 export function renderBody(container) {
   const store = getStore();
   const today = todayISO();
@@ -657,6 +689,9 @@ export function renderBody(container) {
         <p class="page-subtitle">Control biométrico de composición corporal y perímetros.</p>
       </div>
       <div class="page-actions">
+        <button type="button" class="btn btn-secondary" id="btn-export-body-excel" title="Exportar todo el historial de pesos en Excel (.xlsx)">
+          ${icon('download')} Exportar Excel
+        </button>
         <button type="button" class="btn btn-primary" id="btn-add-body">
           ${icon('plus')} Registrar Medición
         </button>
@@ -984,6 +1019,12 @@ export function renderBody(container) {
       renderBody(container);
     });
   });
+
+  // Exportar historial completo a Excel (.xlsx)
+  const exportBtn = container.querySelector('#btn-export-body-excel');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => exportBodyHistoryToExcel(sorted));
+  }
 
   // Agregar nueva medición
   const addBtn = container.querySelector('#btn-add-body');

@@ -8,11 +8,21 @@ import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
 
 let txFilter = 'all';
+let txHistoryRange = 'recent'; // 'recent' | 'month' | 'all' | 'custom'
+let txCustomStart = '';
+let txCustomEnd = '';
 let chartScope = 'all';
 let dailyChartRange = 'all';
 let dailyChartZoom = 1;
 let activeOutsideTooltipHandler = null;
 const calState = { year: null, month: null, selectedDate: '' };
+
+const TX_HISTORY_RANGES = [
+  { key: 'recent', label: '10 recientes' },
+  { key: 'month', label: 'Este mes' },
+  { key: 'all', label: 'Todo' },
+  { key: 'custom', label: 'Rango' }
+];
 
 const DAILY_RANGES = [
   { key: 7, label: '7D' },
@@ -154,6 +164,37 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function filterTransactionsForHistory(txs, { typeFilter, range, currentMonthPrefix, customStart, customEnd }) {
+  const typeFiltered = txs.filter(t => (typeFilter === 'all' ? true : t.type === typeFilter));
+  let items = typeFiltered;
+
+  if (range === 'recent') {
+    items = typeFiltered.slice(0, 10);
+  } else if (range === 'month') {
+    items = typeFiltered.filter(t => (t.date || '').startsWith(currentMonthPrefix));
+  } else if (range === 'custom') {
+    let start = (customStart || '').trim();
+    let end = (customEnd || '').trim();
+    if (start && end && start > end) {
+      [start, end] = [end, start];
+    }
+    if (start || end) {
+      items = typeFiltered.filter(t => {
+        const d = t.date || '';
+        if (!d) return false;
+        if (start && d < start) return false;
+        if (end && d > end) return false;
+        return true;
+      });
+    }
+  }
+
+  return {
+    items,
+    totalMatchingType: typeFiltered.length
+  };
+}
+
 export function renderFinance(container) {
   const store = getStore();
   const finance = ensureFinance(store);
@@ -178,13 +219,16 @@ export function renderFinance(container) {
   const availableToSpend = totalTengo - totalObligations;
   const projectedMoney = totalTengo + totalProjectedIncome + totalOwedToMe - totalObligations;
 
-  const filtered = txs.filter(t => {
-    if (txFilter === 'all') return true;
-    return t.type === txFilter;
+  const currentMonthPrefix = today.slice(0, 7);
+  const { items: filtered, totalMatchingType } = filterTransactionsForHistory(txs, {
+    typeFilter: txFilter,
+    range: txHistoryRange,
+    currentMonthPrefix,
+    customStart: txCustomStart,
+    customEnd: txCustomEnd
   });
 
   // Datos para la gráfica de gastos por categoría
-  const currentMonthPrefix = today.slice(0, 7);
   const expenseTxsForChart = txs.filter(t => {
     if (t.type !== 'expense') return false;
     if (chartScope === 'month') return (t.date || '').startsWith(currentMonthPrefix);
@@ -494,9 +538,32 @@ export function renderFinance(container) {
     </div>
 
     <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">${icon('finance')} Historial de Movimientos</h2>
+      <div class="card-header fin-history-header">
+        <h2 class="card-title">
+          ${icon('finance')} Historial de Movimientos
+          <span class="badge mono">${filtered.length}${txHistoryRange === 'recent' && totalMatchingType > 10 ? ` / ${totalMatchingType}` : ''}</span>
+        </h2>
+        <div class="fin-range fin-history-range" role="group" aria-label="Rango del historial de movimientos">
+          ${TX_HISTORY_RANGES.map(r => `
+            <button type="button" class="fin-range-btn ${txHistoryRange === r.key ? 'active' : ''}" data-tx-range="${r.key}">${r.label}</button>
+          `).join('')}
+        </div>
       </div>
+      ${txHistoryRange === 'custom' ? `
+        <div class="fin-history-custom">
+          <label class="fin-history-date-field">
+            <span class="fin-history-date-label mono">Desde</span>
+            <input type="date" id="fin-tx-start" class="form-input mono" value="${escapeHtml(txCustomStart)}" aria-label="Fecha desde" />
+          </label>
+          <label class="fin-history-date-field">
+            <span class="fin-history-date-label mono">Hasta</span>
+            <input type="date" id="fin-tx-end" class="form-input mono" value="${escapeHtml(txCustomEnd)}" aria-label="Fecha hasta" />
+          </label>
+          ${txCustomStart || txCustomEnd ? `
+            <button type="button" class="btn btn-secondary btn-sm fin-history-clear" id="btn-fin-tx-clear">Limpiar</button>
+          ` : ''}
+        </div>
+      ` : ''}
       ${filtered.length === 0 ? `
         <div class="empty-state">No hay movimientos registrados para este filtro.</div>
       ` : `
@@ -542,6 +609,12 @@ export function renderFinance(container) {
             </tbody>
           </table>
         </div>
+        ${txHistoryRange === 'recent' && totalMatchingType > 10 ? `
+          <div class="fin-history-footer">
+            <span class="text-muted mono">Mostrando los 10 más recientes de ${totalMatchingType}</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-tx-range="all">Ver todo el historial</button>
+          </div>
+        ` : ''}
       `}
     </section>
 
@@ -671,6 +744,34 @@ export function renderFinance(container) {
       txFilter = btn.getAttribute('data-tx-filter');
       renderFinance(container);
     });
+  });
+
+  // Rango temporal del historial de movimientos
+  container.querySelectorAll('[data-tx-range]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      txHistoryRange = btn.getAttribute('data-tx-range') || 'recent';
+      if (txHistoryRange === 'custom' && !txCustomStart && !txCustomEnd) {
+        txCustomStart = `${currentMonthPrefix}-01`;
+        txCustomEnd = today;
+      }
+      renderFinance(container);
+    });
+  });
+
+  container.querySelector('#fin-tx-start')?.addEventListener('change', (e) => {
+    txCustomStart = e.target.value || '';
+    renderFinance(container);
+  });
+
+  container.querySelector('#fin-tx-end')?.addEventListener('change', (e) => {
+    txCustomEnd = e.target.value || '';
+    renderFinance(container);
+  });
+
+  container.querySelector('#btn-fin-tx-clear')?.addEventListener('click', () => {
+    txCustomStart = '';
+    txCustomEnd = '';
+    renderFinance(container);
   });
 
   // Agregar a listas (receivables, projectedIncome, projectedExpenses, debts)

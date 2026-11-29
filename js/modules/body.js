@@ -49,6 +49,38 @@ function currentTimeHHMM() {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+function toDateInputValue(raw, fallback = '') {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+
+  // YYYY-MM-DD (incluye ISO con hora como YYYY-MM-DDTHH:mm:ss) o YYYY/MM/DD
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[\sT])/);
+  if (m) {
+    return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  }
+
+  // DD/MM/YYYY o DD-MM-YYYY
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (m) {
+    return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+
+  // DD/MM/YY o DD-MM-YY
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/);
+  if (m) {
+    return `20${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+
+  return fallback;
+}
+
+function toTimeInputValue(raw, fallback = currentTimeHHMM()) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return fallback;
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
 function getMetricValue(record, key) {
   if (!record) return null;
   if (key === 'bicepsCm') {
@@ -513,22 +545,28 @@ function buildBodyChartSVG(records, metricKey) {
   `;
 }
 
-function openBodyModal(container, latest, prefillDate = todayISO()) {
+function openBodyModal(container, latest, prefillDate = todayISO(), editEntry = null) {
+  const isEdit = Boolean(editEntry);
+  const fallbackDate = toDateInputValue(prefillDate, todayISO());
+  const dateValue = isEdit ? toDateInputValue(editEntry.date, fallbackDate) : fallbackDate;
+  const timeValue = isEdit ? toTimeInputValue(editEntry.time, currentTimeHHMM()) : currentTimeHHMM();
+  const sourceRecord = isEdit ? editEntry : latest;
+
   openModal({
-    title: 'Registrar Medición Corporal',
+    title: isEdit ? 'Editar Medición Corporal' : 'Registrar Medición Corporal',
     contentHTML: `
       <form id="form-body">
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label">Fecha</label>
-            <input type="date" name="date" class="form-input" value="${prefillDate}" required />
+            <input type="date" name="date" class="form-input" value="${dateValue}" required />
           </div>
           <div class="form-group">
             <label class="form-label">Hora</label>
-            <input type="time" name="time" class="form-input" value="${currentTimeHHMM()}" required />
+            <input type="time" name="time" class="form-input" value="${timeValue}" required />
           </div>
           ${BODY_METRICS_META.map(m => {
-            const prevVal = getMetricValue(latest, m.key);
+            const prevVal = getMetricValue(sourceRecord, m.key);
             return `
               <div class="form-group">
                 <label class="form-label">${m.label}${m.unit ? ` (${m.unit})` : ''}</label>
@@ -539,7 +577,7 @@ function openBodyModal(container, latest, prefillDate = todayISO()) {
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="cancel-body">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar Medición</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar Cambios' : 'Guardar Medición'}</button>
         </div>
       </form>
     `,
@@ -548,22 +586,31 @@ function openBodyModal(container, latest, prefillDate = todayISO()) {
       modal.querySelector('#form-body').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        const entry = {
-          id: generateId('bm'),
-          date: String(fd.get('date') || prefillDate),
-          time: String(fd.get('time') || currentTimeHHMM())
+        const payload = {
+          date: String(fd.get('date') || dateValue),
+          time: String(fd.get('time') || timeValue)
         };
         BODY_METRICS_META.forEach(m => {
           const raw = fd.get(m.key);
-          entry[m.key] = raw === '' || raw === null ? null : Number(raw);
+          payload[m.key] = raw === '' || raw === null ? null : Number(raw);
         });
 
         const current = getStore();
-        current.bodyMetrics.push(entry);
+        if (isEdit) {
+          const idx = current.bodyMetrics.findIndex(r => r.id === editEntry.id);
+          if (idx === -1) return;
+          const updated = { ...current.bodyMetrics[idx], ...payload, id: editEntry.id };
+          if ('armCm' in updated) delete updated.armCm;
+          current.bodyMetrics[idx] = updated;
+          showToast('Medición corporal actualizada');
+        } else {
+          current.bodyMetrics.push({ id: generateId('bm'), ...payload });
+          showToast('Medición corporal guardada');
+        }
+
         saveStore(current);
-        selectedBodyDate = entry.date;
+        selectedBodyDate = payload.date;
         closeModal();
-        showToast('Medición corporal guardada');
         renderBody(container);
       });
     }
@@ -747,9 +794,14 @@ export function renderBody(container) {
                     <td class="mono">${formatVal(biceps, 'cm')}</td>
                     <td class="mono">${formatVal(item.thighCm, 'cm')}</td>
                     <td style="text-align:right;">
-                      <button type="button" class="btn-icon" data-delete-body="${item.id}" title="Eliminar">
-                        ${icon('trash')}
-                      </button>
+                      <div style="display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;">
+                        <button type="button" class="btn-icon" data-edit-body="${item.id}" title="Editar" aria-label="Editar">
+                          ${icon('edit')}
+                        </button>
+                        <button type="button" class="btn-icon" data-delete-body="${item.id}" title="Eliminar" aria-label="Eliminar">
+                          ${icon('trash')}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -908,6 +960,17 @@ export function renderBody(container) {
   if (loadDateBtn) {
     loadDateBtn.addEventListener('click', () => openBodyModal(container, latest, selectedBodyDate));
   }
+
+  // Editar registro
+  container.querySelectorAll('[data-edit-body]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-edit-body');
+      const current = getStore();
+      const target = (current.bodyMetrics || []).find(r => r.id === id);
+      if (!target) return;
+      openBodyModal(container, latest, target.date || selectedBodyDate, target);
+    });
+  });
 
   // Eliminar registro
   container.querySelectorAll('[data-delete-body]').forEach(btn => {

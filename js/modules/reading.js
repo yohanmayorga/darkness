@@ -5,6 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY, escapeHTML } from '../utils/text.js?v=4.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 
 let activeFilter = 'Todos';
 let activeModality = 'Todos';
@@ -132,18 +133,18 @@ export function renderReading(container) {
   const modalities = ['Todos', 'Físico', 'Kindle', 'Audiolibro', 'PDF/Digital'];
 
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">BIBLIOTECA INTELECTUAL</span>
-        <h1 class="page-title">Registro de Lectura</h1>
-        <p class="page-subtitle">Control de libros, fechas de inicio y fin, modalidad (físico, Kindle, audiolibro) y notas personales.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'reading',
+      eyebrow: 'BIBLIOTECA INTELECTUAL',
+      title: 'Registro de Lectura',
+      subtitleHTML: `<strong class="mono">${readingCount}</strong> leyendo ahora · <strong class="mono">${finishedCount}</strong> terminados · <strong class="mono">${books.length}</strong> en archivo`,
+      spectrumBars: computeTelemetryWave(5, books.length > 0 ? Math.max(0.25, finishedCount / books.length) : 0.4, 46),
+      actionsHTML: `
         <button type="button" class="btn btn-primary" id="btn-new-book">
           ${icon('plus')} Agregar Libro
         </button>
-      </div>
-    </header>
+      `
+    })}
 
     <section class="grid-kpi">
       <div class="kpi-card">

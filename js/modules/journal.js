@@ -14,6 +14,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { buildUnifiedCalendarHTML } from '../components/calendar.js?v=2.6.0';
+import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 import {
   escapeHTML,
   stripHTML,
@@ -233,18 +234,20 @@ function renderList(container) {
   const totalWords = entries.reduce((acc, e) => acc + countWords(entryPlain(e)), 0);
   const streak = calcStreak(new Set(countsByDate.keys()));
 
+  const todayIso = toISO(now.getFullYear(), now.getMonth(), now.getDate());
+
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">BITÁCORA PERSONAL</span>
-        <h1 class="page-title">Diario</h1>
-        <p class="page-subtitle">Tu espacio privado de escritura, reflexión y memoria.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'journal',
+      eyebrow: 'BITÁCORA PERSONAL',
+      title: 'Diario',
+      subtitleHTML: `<strong class="mono">${entries.length}</strong> entradas · <strong class="mono">${thisMonth}</strong> este mes · Racha <strong class="mono">${streak}d</strong> · <strong class="mono">${totalWords.toLocaleString('es-ES')}</strong> palabras`,
+      spectrumBars: computeDateActivitySpectrum(entries.map(e => e.date), todayIso, 46, 'entrada(s)'),
+      actionsHTML: `
         <button type="button" class="btn-voice-rec btn-voice-quick" id="btn-quick-voice">${icon('mic')} <span>Nuevo audio</span></button>
         <a href="#/journal/new" class="btn btn-primary">${icon('plus')} Nueva Entrada</a>
-      </div>
-    </header>
+      `
+    })}
 
     <div id="journal-voice-hud-slot">${buildVoiceHudHTML(entries)}</div>
 

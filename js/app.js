@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=6.9.26';
+import { initRouter, getActiveRoute } from './router.js?v=6.9.29';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -11,6 +11,11 @@ import { icon } from './components/icons.js?v=3.4.0';
 import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=6.9.0';
 import { initGlobalSearch } from './components/search.js?v=1.3.1';
 import { hudFrameOrnaments } from './components/hudFrame.js?v=1.0.0';
+import {
+  cyberSigilSVG,
+  formatCyberTimecode,
+  initPinStarfield
+} from './components/cyberArt.js?v=1.2.1';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
@@ -219,6 +224,14 @@ function initShell() {
       document.getElementById('editor-focus')?.classList.remove('active');
     }
   });
+
+  // 10. Reloj global de telemetría (0:HH:MM:SS) en encabezados de pestañas
+  setInterval(() => {
+    const tc = formatCyberTimecode();
+    document.querySelectorAll('[data-cyber-timecode]').forEach(el => {
+      el.textContent = tc;
+    });
+  }, 1000);
 }
 
 function unlockAppAndInit() {
@@ -315,16 +328,89 @@ function initPinGate() {
   const slotsWrap = document.getElementById('pin-slots');
   const slots = document.querySelectorAll('#pin-slots .pin-slot');
   const googleBtn = document.getElementById('pin-gate-google-btn');
+  const sigilEl = document.getElementById('pin-gate-sigil');
+  const starfieldCanvas = document.getElementById('pin-gate-starfield');
+  const waveEl = document.getElementById('pin-gate-wave');
+  const tcEl = document.getElementById('pin-gate-timecode');
 
   if (!form || !input) return;
 
   let busy = false;
+  const WAVE_COUNT = 40;
+
+  if (sigilEl) {
+    sigilEl.innerHTML = cyberSigilSVG(20);
+  }
+
+  initPinStarfield(starfieldCanvas);
+
+  // Glitch muy eventual en la palabra "DARKNESS" mientras está bloqueada
+  const pinTitleEl = document.getElementById('pin-gate-title');
+  const pinTopBrandEl = document.querySelector('#pin-gate .cyber-stage-brand-strong');
+  if (pinTitleEl && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    const schedulePinGlitch = () => {
+      const waitMs = 8500 + Math.random() * 10500;
+      window.setTimeout(() => {
+        if (!document.documentElement.classList.contains('app-locked')) return;
+        pinTitleEl.classList.remove('is-glitching');
+        pinTopBrandEl?.classList.remove('is-glitching');
+        void pinTitleEl.offsetWidth;
+        pinTitleEl.classList.add('is-glitching');
+        if (Math.random() < 0.45) pinTopBrandEl?.classList.add('is-glitching');
+        window.setTimeout(() => {
+          pinTitleEl.classList.remove('is-glitching');
+          pinTopBrandEl?.classList.remove('is-glitching');
+          if (document.documentElement.classList.contains('app-locked')) {
+            schedulePinGlitch();
+          }
+        }, 290);
+      }, waitMs);
+    };
+    schedulePinGlitch();
+  }
+
+  if (waveEl) {
+    const heights = Array.from({ length: WAVE_COUNT }, (_, i) => {
+      const wave = Math.abs(Math.sin(i * 0.42) * 0.65 + Math.cos(i * 0.9) * 0.35);
+      return Math.max(3, Math.round(3 + wave * 15));
+    });
+    waveEl.innerHTML = heights.map(h => `
+      <span class="cyber-spec-col is-idle" style="--spec-up:${Math.max(2, Math.round(h * 0.72))}px;--spec-dn:${h}px;">
+        <i class="cyber-spec-up"></i>
+        <i class="cyber-spec-dot"></i>
+        <i class="cyber-spec-dn"></i>
+      </span>
+    `).join('');
+  }
+
+  const tickTimecode = () => {
+    if (!document.documentElement.classList.contains('app-locked')) return;
+    if (tcEl) tcEl.textContent = formatCyberTimecode();
+  };
+  tickTimecode();
+  const pinClock = setInterval(() => {
+    if (!document.documentElement.classList.contains('app-locked')) {
+      clearInterval(pinClock);
+      return;
+    }
+    tickTimecode();
+  }, 1000);
 
   const updateSlots = (len) => {
     slots.forEach((slot, idx) => {
       slot.classList.toggle('filled', idx < len);
       slot.classList.toggle('active', idx === Math.min(len, slots.length - 1));
     });
+    if (waveEl) {
+      const stage = len === 0 ? 'idle' : len <= 3 ? 'low' : len <= 6 ? 'mid' : 'high';
+      waveEl.setAttribute('data-pin-stage', stage);
+      const litBars = Math.round((len / 8) * WAVE_COUNT);
+      waveEl.querySelectorAll('.cyber-spec-col').forEach((bar, idx) => {
+        bar.classList.toggle('is-active', idx < litBars);
+        bar.classList.toggle('is-idle', idx >= litBars);
+        bar.classList.toggle('is-today', len > 0 && idx === Math.max(0, litBars - 1));
+      });
+    }
   };
 
   const triggerError = () => {
@@ -398,8 +484,50 @@ function initPinGate() {
     }
   });
 
+  // Hacer clic o tocar en CUALQUIER parte de la pantalla de bloqueo (#pin-gate)
+  // enfoca automáticamente el campo para escribir la clave (excepto el botón de Google).
+  const pinGateRoot = document.getElementById('pin-gate');
+  pinGateRoot?.addEventListener('mousedown', (e) => {
+    if (e.target === input || e.target.closest('#pin-gate-google-btn')) return;
+    if (!input.disabled) {
+      e.preventDefault();
+      input.focus({ preventScroll: true });
+    }
+  });
+
+  pinGateRoot?.addEventListener('click', (e) => {
+    if (e.target.closest('#pin-gate-google-btn')) return;
+    if (!input.disabled) {
+      input.focus({ preventScroll: true });
+    }
+  });
+
+  // Si en laptop presionas un número sin haber hecho clic aún, enfoca y captura el dígito
+  document.addEventListener('keydown', (e) => {
+    if (!document.documentElement.classList.contains('app-locked')) return;
+    if (busy || input.disabled || document.activeElement === input) return;
+    if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      input.focus({ preventScroll: true });
+      const next = (input.value + e.key).replace(/\D/g, '').slice(0, 8);
+      input.value = next;
+      updateSlots(next.length);
+      if (next.length === 8) {
+        handlePinSubmit();
+      }
+    } else if (e.key === 'Backspace') {
+      input.focus({ preventScroll: true });
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    if (document.documentElement.classList.contains('app-locked') && !input.disabled) {
+      input.focus({ preventScroll: true });
+    }
+  });
+
   updateSlots(0);
-  requestAnimationFrame(() => input.focus());
+  requestAnimationFrame(() => input.focus({ preventScroll: true }));
 }
 
 function initCyberRadGlitch() {

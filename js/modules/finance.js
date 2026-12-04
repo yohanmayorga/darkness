@@ -6,6 +6,7 @@ import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/cal
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
+import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 
 let txFilter = 'all';
 let txHistoryRange = 'recent'; // 'recent' | 'month' | 'all' | 'custom'
@@ -312,21 +313,21 @@ export function renderFinance(container) {
   });
 
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">CONTROL PATRIMONIAL</span>
-        <h1 class="page-title">Finanzas Personales</h1>
-        <p class="page-subtitle">Saldos actuales, cuentas por cobrar, proyecciones, deudas e historial de gastos.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'finance',
+      eyebrow: 'CONTROL PATRIMONIAL',
+      title: 'Finanzas Personales',
+      subtitleHTML: `Disponible: <strong class="mono">${fmtMoney(availableToSpend, currency)}</strong> · En cuentas: <strong class="mono">${fmtMoney(totalTengo, currency)}</strong>`,
+      spectrumBars: computeDateActivitySpectrum((store.transactions || []).map(t => t.date), today, 46, 'movimiento(s)'),
+      actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-manage-categories">
           ${icon('settings')} Categorías
         </button>
         <button type="button" class="btn btn-primary" id="btn-new-tx">
           ${icon('plus')} Registrar Movimiento
         </button>
-      </div>
-    </header>
+      `
+    })}
 
     <section class="grid-kpi">
       <div class="kpi-card">

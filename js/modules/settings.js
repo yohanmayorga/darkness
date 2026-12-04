@@ -16,6 +16,12 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { ALL_DAYS, normalizeHabit } from '../utils/habits.js?v=3.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import {
+  areCyberHeadersEnabled,
+  setCyberHeadersEnabled,
+  computeTelemetryWave,
+  renderModuleHero
+} from '../components/cyberArt.js?v=1.2.0';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -32,14 +38,19 @@ export function renderSettings(container) {
   const fbCfg = getFirebaseConfig();
   const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
 
+  const headersOn = areCyberHeadersEnabled();
+
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">SISTEMA & NUBE</span>
-        <h1 class="page-title">Ajustes y Sincronización</h1>
-        <p class="page-subtitle">Personaliza la apariencia monocromática, tu cuenta de usuario, conexión a Google Firebase y copias de seguridad.</p>
-      </div>
-    </header>
+    ${renderModuleHero({
+      moduleKey: 'settings',
+      eyebrow: 'SISTEMA & NUBE',
+      title: 'Ajustes y Sincronización',
+      subtitleHTML: `Núcleo de configuración · Modo <strong class="mono">${isFirebaseConfigured() ? 'FIREBASE CLOUD' : 'LOCAL'}</strong> · <strong class="mono">${store.habits.length}</strong> hábitos y <strong class="mono">${store.transactions.length}</strong> movimientos`,
+      spectrumBars: computeTelemetryWave(9, 0.72, 46),
+      actionsHTML: `
+        <button type="button" class="btn btn-secondary" id="btn-hero-lock">${icon('lock')} Bloquear Terminal</button>
+      `
+    })}
 
     <div class="grid-2">
       <!-- Apariencia y Perfil -->
@@ -56,6 +67,18 @@ export function renderSettings(container) {
             </button>
             <button type="button" class="btn ${currentTheme === 'light' ? 'btn-primary' : 'btn-secondary'}" id="btn-set-light" style="flex:1;">
               ${icon('sun')} Modo Claro (Plata/Papel)
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 9 pestañas)</label>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button type="button" class="btn ${headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-on" style="flex:1;">
+              Activados (Arte + HUD)
+            </button>
+            <button type="button" class="btn ${!headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-off" style="flex:1;">
+              Modo Compacto (Solo Texto)
             </button>
           </div>
         </div>
@@ -305,6 +328,22 @@ export function renderSettings(container) {
   container.querySelector('#btn-set-light')?.addEventListener('click', () => {
     window.setDarknessTheme('light');
     renderSettings(container);
+  });
+
+  container.querySelector('#btn-headers-on')?.addEventListener('click', () => {
+    setCyberHeadersEnabled(true);
+    showToast('Encabezados cyberpunk activados en todas las pestañas');
+    renderSettings(container);
+  });
+
+  container.querySelector('#btn-headers-off')?.addEventListener('click', () => {
+    setCyberHeadersEnabled(false);
+    showToast('Modo compacto (solo texto) activado');
+    renderSettings(container);
+  });
+
+  container.querySelector('#btn-hero-lock')?.addEventListener('click', () => {
+    window.lockDarknessApp?.();
   });
 
   // Guardar Perfil

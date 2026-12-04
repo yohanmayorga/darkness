@@ -5,6 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
+import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
@@ -48,18 +49,20 @@ export function renderHabits(container) {
     state.calMonth = d.getMonth();
   }
 
+  const todayStat = dayStats(habits, today);
+
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">DISCIPLINA DIARIA</span>
-        <h1 class="page-title">Hábitos</h1>
-        <p class="page-subtitle">Sólo cuentan los hábitos programados para cada día: si hoy no toca, no penaliza tu porcentaje.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'habits',
+      eyebrow: `DISCIPLINA DIARIA · ${today}`,
+      title: 'Hábitos',
+      subtitleHTML: `Sólo cuentan los programados para cada día · Hoy <strong class="mono">${todayStat.done}/${todayStat.scheduled}</strong> completados`,
+      spectrumBars: computeHabitSpectrum(store, today, 46),
+      actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-manage-habits">${icon('settings')} Gestionar hábitos</button>
         <button type="button" class="btn btn-primary" id="btn-new-habit">${icon('plus')} Nuevo hábito</button>
-      </div>
-    </header>
+      `
+    })}
 
     <section class="habit-visual-grid">
       <div class="card habit-daily-cyber-card cyber-frame-wrap">

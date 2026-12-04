@@ -17,6 +17,7 @@ import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import { openModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=4.3.0';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -1475,12 +1476,13 @@ function paintView(container) {
 
   container.innerHTML = `
     <section class="page-section">
-      <header class="page-header">
-        <div>
-          <h1 class="page-title">Fórmula 1 <span class="cyber-tag">PADDOCK // HUD</span></h1>
-          <p class="page-subtitle">Resultados, campeonato, calendario mundial y telemetría de sesión</p>
-        </div>
-        <div class="f1-header-controls">
+      ${renderModuleHero({
+        moduleKey: 'f1',
+        eyebrow: 'PADDOCK & TELEMETRÍA FIA',
+        title: 'Fórmula 1',
+        subtitleHTML: `Resultados, campeonato mundial, circuitos y sesiones en vivo · <span class="mono">${escapeHTML(syncText)}</span>`,
+        spectrumBars: computeTelemetryWave(8, 0.78, 46),
+        actionsHTML: `
           <span class="f1-sync-meta">
             <span class="f1-sync-dot ${state.data?.stale ? 'is-stale' : ''}"></span>
             <span>${escapeHTML(syncText)}</span>
@@ -1489,12 +1491,12 @@ function paintView(container) {
             <option value="current" ${state.season === 'current' ? 'selected' : ''}>Temporada Actual</option>
             ${years.map(y => `<option value="${y}" ${state.season === y ? 'selected' : ''}>Temporada ${y}</option>`).join('')}
           </select>
-          <button type="button" class="btn btn-secondary" id="f1-refresh-btn" style="min-height:44px;">
+          <button type="button" class="btn btn-primary" id="f1-refresh-btn">
             ${icon('refresh')}
             <span>Actualizar</span>
           </button>
-        </div>
-      </header>
+        `
+      })}
 
       ${state.loading ? `
         <div class="card f1-loading-box">

@@ -6,6 +6,7 @@ import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
 import { downloadXlsx } from '../utils/excel.js?v=1.0.0';
+import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 
 const BODY_METRICS_META = [
   { key: 'weightKg', label: 'Peso', unit: 'kg', step: '0.1', placeholder: '74.5' },
@@ -682,21 +683,21 @@ export function renderBody(container) {
   const { summaryHTML, alerts } = buildBodySummaryAndAlerts(sorted, store.profile, today);
 
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">BIOMETRÍA & ANTROPOMETRÍA</span>
-        <h1 class="page-title">Cuerpo</h1>
-        <p class="page-subtitle">Control biométrico de composición corporal y perímetros.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'body',
+      eyebrow: 'BIOMETRÍA & ANTROPOMETRÍA',
+      title: 'Cuerpo',
+      subtitleHTML: `Peso actual: <strong class="mono">${latest.weightKg ?? '--'} kg</strong> · Grasa: <strong class="mono">${latest.bodyFatPct ?? '--'}%</strong> · <strong class="mono">${sorted.length}</strong> mediciones`,
+      spectrumBars: computeDateActivitySpectrum(sorted.map(r => r.date), today, 46, 'medición(es)'),
+      actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-export-body-excel" title="Exportar todo el historial de pesos en Excel (.xlsx)">
           ${icon('download')} Exportar Excel
         </button>
         <button type="button" class="btn btn-primary" id="btn-add-body">
           ${icon('plus')} Registrar Medición
         </button>
-      </div>
-    </header>
+      `
+    })}
 
     <section class="grid-kpi">
       <div class="kpi-card ${goalTrendClass(latest.weightKg, previous.weightKg, store.profile.targetWeightKg, 0.5)}">

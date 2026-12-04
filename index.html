@@ -21,27 +21,71 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Hojas de Estilo con Cache-Busting v6.9.2 -->
-  <link rel="stylesheet" href="assets/css/variables.css?v=5.9.5" />
+  <!-- Hojas de Estilo con Cache-Busting v6.9.7 -->
+  <link rel="stylesheet" href="assets/css/variables.css?v=5.9.7" />
   <link rel="stylesheet" href="assets/css/base.css?v=2.6.0" />
   <link rel="stylesheet" href="assets/css/layout.css?v=5.8.5" />
-  <link rel="stylesheet" href="assets/css/components.css?v=6.9.3" />
+  <link rel="stylesheet" href="assets/css/components.css?v=6.9.7" />
   <link rel="stylesheet" href="assets/css/journal.css?v=2.9.3" />
   <link rel="stylesheet" href="assets/css/habits.css?v=3.7.3" />
   <link rel="stylesheet" href="assets/css/f1.css?v=1.5.0" />
 </head>
 <body>
-  <!-- Pantalla de Bloqueo Inicial (PIN 8 Dígitos) -->
+  <!-- Pantalla de Bloqueo Inicial (Espacio Profundo + Nebulosa + HUD Orbital) -->
   <div id="pin-gate" class="pin-gate" role="dialog" aria-modal="true" aria-label="Clave de acceso">
+    <div class="pin-gate-art-wrap" aria-hidden="true">
+      <img id="pin-gate-art" class="pin-gate-art" src="assets/img/cyber/cosmos.jpg?v=1.2.0" alt="" decoding="async" />
+      <canvas id="pin-gate-starfield" class="pin-gate-starfield"></canvas>
+      <div class="pin-gate-vignette"></div>
+
+      <!-- Retícula Orbital Futurista Sutil -->
+      <svg class="pin-gate-orbital-hud" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <circle cx="600" cy="360" r="250" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="6 14" />
+        <circle cx="600" cy="360" r="340" fill="none" stroke="currentColor" stroke-width="0.55" stroke-dasharray="48 24 6 24" class="pin-orbit-spin" />
+        <line x1="160" y1="360" x2="320" y2="360" stroke="currentColor" stroke-width="0.6" />
+        <line x1="880" y1="360" x2="1040" y2="360" stroke="currentColor" stroke-width="0.6" />
+        <path d="M 594 360 H 606 M 600 354 V 366" stroke="currentColor" stroke-width="0.9" />
+        <path d="M 72 110 V 88 H 96" fill="none" stroke="currentColor" stroke-width="1.1" />
+        <path d="M 1128 110 V 88 H 1104" fill="none" stroke="currentColor" stroke-width="1.1" />
+        <path d="M 72 712 V 734 H 96" fill="none" stroke="currentColor" stroke-width="1.1" />
+        <path d="M 1128 712 V 734 H 1104" fill="none" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+    </div>
+
+    <div class="pin-gate-topbar">
+      <div class="cyber-stage-brand">
+        <span class="cyber-stage-brand-strong">DARKNESS</span>
+        <span class="cyber-stage-brand-sep" aria-hidden="true"></span>
+        <span class="cyber-stage-brand-sub">DOMINION // DISCIPLINE</span>
+      </div>
+      <div class="cyber-stage-status" aria-hidden="true">
+        <span class="cyber-stage-sys mono">DEEP-ORBIT // SEC.00</span>
+        <span class="cyber-stage-sigil" id="pin-gate-sigil"></span>
+      </div>
+    </div>
+
     <div class="pin-gate-box">
+      <div class="pin-gate-hero-meta" aria-hidden="true">
+        <div class="pin-gate-hero-head">
+          <div class="pin-gate-brand-stack">
+            <span class="pin-gate-hero-title" id="pin-gate-title">DARKNESS</span>
+            <span class="pin-gate-hero-sub mono">DOMINION // DISCIPLINE</span>
+          </div>
+          <span class="pin-gate-timecode mono" id="pin-gate-timecode">0:00:00:00</span>
+        </div>
+        <div class="pin-gate-wave" id="pin-gate-wave" data-pin-stage="idle"></div>
+      </div>
+
       <form id="pin-gate-form" class="pin-gate-form" autocomplete="off">
         <div class="pin-slots-wrap">
           <input
-            type="password"
+            type="tel"
             id="pin-gate-input"
             class="pin-gate-input"
             inputmode="numeric"
             pattern="[0-9]*"
+            autocomplete="one-time-code"
+            enterkeyhint="done"
             maxlength="8"
             aria-label="Clave numérica de 8 dígitos"
             autofocus
@@ -266,7 +310,7 @@
     <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navegación Móvil"></nav>
   </div>
 
-  <!-- Aplicación Modular con Cache-Busting v6.9.40 -->
-  <script type="module" src="js/app.js?v=6.9.40"></script>
+  <!-- Aplicación Modular con Cache-Busting v6.9.45 -->
+  <script type="module" src="js/app.js?v=6.9.45"></script>
 </body>
 </html>

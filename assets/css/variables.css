@@ -310,13 +310,52 @@
   --transition-fast: 140ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Pantalla de bloqueo inicial (negro absoluto) */
-  --pin-gate-bg: #000000;
+  /* Pantalla de bloqueo inicial (Espacio Profundo + Nebulosa + HUD Orbital) */
+  --pin-gate-bg: #020205;
   --pin-gate-fg: #F4F4F5;
-  --pin-gate-slot-bg: #09090B;
-  --pin-gate-border: rgba(255, 255, 255, 0.18);
-  --pin-gate-focus: #F4F4F5;
+  --pin-gate-muted: rgba(244, 244, 245, 0.56);
+  --pin-gate-slot-bg: rgba(7, 8, 13, 0.76);
+  --pin-gate-border: rgba(255, 255, 255, 0.20);
+  --pin-gate-focus: #FFFFFF;
   --pin-gate-error: #F87171;
+  --pin-orbit-line: rgba(228, 228, 238, 0.14);
+  --pin-orbit-accent: rgba(245, 230, 66, 0.48);
+  --pin-nebula-glow:
+    radial-gradient(ellipse 62% 44% at 32% 36%, rgba(56, 189, 248, 0.08) 0%, transparent 68%),
+    radial-gradient(ellipse 54% 38% at 72% 52%, rgba(245, 230, 66, 0.045) 0%, transparent 66%),
+    radial-gradient(ellipse 88% 78% at 50% 45%, transparent 25%, rgba(2, 2, 5, 0.72) 82%, #020205 100%),
+    linear-gradient(to top, #020205 0%, rgba(2, 2, 5, 0.82) 22%, rgba(2, 2, 5, 0.12) 56%, rgba(2, 2, 5, 0.58) 100%);
+  --pin-wave-low: #38BDF8;
+  --pin-wave-mid: #F5E642;
+  --pin-wave-high: #34D399;
+
+  /* Escenario Cinematográfico Cyberpunk (Hero Obsidian Viewport — Oscuro y Claro) */
+  --cyber-stage-bg: #060609;
+  --cyber-stage-fg: #F4F4F5;
+  --cyber-stage-secondary: rgba(244, 244, 245, 0.72);
+  --cyber-stage-muted: rgba(244, 244, 245, 0.44);
+  --cyber-stage-border: rgba(255, 255, 255, 0.16);
+  --cyber-stage-border-strong: rgba(255, 255, 255, 0.34);
+  --cyber-stage-pill-bg: rgba(255, 255, 255, 0.06);
+  --cyber-stage-pill-hover: rgba(255, 255, 255, 0.14);
+  --cyber-stage-pill-active-bg: #F4F4F5;
+  --cyber-stage-pill-active-fg: #060609;
+  --cyber-stage-fade-desktop:
+    linear-gradient(90deg, #060609 0%, #060609 34%, rgba(6, 6, 9, 0.78) 52%, rgba(6, 6, 9, 0.12) 76%, rgba(6, 6, 9, 0.38) 100%),
+    linear-gradient(0deg, #060609 0%, rgba(6, 6, 9, 0.0) 32%, rgba(6, 6, 9, 0.32) 100%);
+  --cyber-stage-fade-mobile:
+    linear-gradient(0deg, #060609 0%, #060609 40%, rgba(6, 6, 9, 0.64) 68%, rgba(6, 6, 9, 0.25) 100%);
+  --cyber-stage-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --cyber-spec-bar-idle: rgba(244, 244, 245, 0.24);
+  --cyber-spec-bar-active: rgba(244, 244, 245, 0.88);
+  --cyber-spec-bar-today: #F5E642;
+  --cyber-spec-dot: rgba(244, 244, 245, 0.42);
+}
+
+[data-theme="light"] {
+  --cyber-stage-border: rgba(17, 17, 20, 0.38);
+  --cyber-stage-border-strong: rgba(17, 17, 20, 0.65);
+  --cyber-stage-shadow: 0 12px 28px rgba(17, 17, 24, 0.18);
 }
 
 /* Barra lateral oscura suavizada en Modo Claro */

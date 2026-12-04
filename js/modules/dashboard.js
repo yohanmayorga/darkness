@@ -7,6 +7,11 @@ import { isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=3.3.0'
 import { hudFrameOrnaments } from '../components/hudFrame.js?v=1.0.0';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
+import {
+  computeHabitSpectrum,
+  renderModuleHero,
+  formatCyberTimecode
+} from '../components/cyberArt.js?v=1.2.0';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',
@@ -82,6 +87,11 @@ function updateClockBar() {
     if (timeEl) timeEl.textContent = info.time;
     if (dayEl) dayEl.textContent = info.dayLabel;
   });
+
+  const stageTc = document.querySelector('[data-cyber-timecode]');
+  if (stageTc) {
+    stageTc.textContent = formatCyberTimecode(now);
+  }
 }
 
 export function renderDashboard(container) {
@@ -139,6 +149,21 @@ export function renderDashboard(container) {
     </div>
   `;
 
+  const spectrumBars = computeHabitSpectrum(store, today, 46);
+  const activeDaysCount = spectrumBars.filter(b => b.active).length;
+
+  const heroStageHTML = renderModuleHero({
+    moduleKey: 'dashboard',
+    eyebrow: `${today} · OPERADOR: ${escapeHTML(store.profile.name || 'DARKNESS')}`,
+    title: `Hola, ${escapeHTML(store.profile.name || 'Operador')}`,
+    subtitleHTML: `Consistencia activa en <strong class="mono">${activeDaysCount}/46</strong> días · Hoy <strong class="mono">${completedToday}/${totalHabits}</strong> hábitos (${habitsPct}%)`,
+    spectrumBars,
+    actionsHTML: `
+      <a href="#/journal/new" class="btn btn-secondary">${icon('journal')} Escribir en Diario</a>
+      <a href="#/habits" class="btn btn-primary">${icon('habits')} Ir a Hábitos</a>
+    `
+  });
+
   container.innerHTML = `
     <section class="cyber-clock-bar" id="dash-clock-bar" aria-label="Fecha, hora local y relojes mundiales">
       ${WORLD_CLOCKS.slice(0, 3).map(renderClockNode).join('')}
@@ -149,17 +174,7 @@ export function renderDashboard(container) {
       ${WORLD_CLOCKS.slice(3, 6).map(renderClockNode).join('')}
     </section>
 
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">${today} · PANEL CENTRAL</span>
-        <h1 class="page-title">Hola, ${store.profile.name}</h1>
-        <p class="page-subtitle">Resumen ejecutivo de tus pilares de crecimiento personal.</p>
-      </div>
-      <div class="page-actions">
-        <a href="#/journal/new" class="btn btn-secondary">${icon('journal')} Escribir en Diario</a>
-        <a href="#/habits" class="btn btn-primary">${icon('habits')} Ir a Hábitos</a>
-      </div>
-    </header>
+    ${heroStageHTML}
 
     <section class="cyber-hud-strip" aria-hidden="true">
       <div class="cyber-hud-left">

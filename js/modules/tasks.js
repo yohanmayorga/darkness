@@ -5,6 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
 
 let statusFilter = 'all';
 const calState = { year: null, month: null, selectedDate: '' };
@@ -77,18 +78,18 @@ export function renderTasks(container) {
   const highPriorityCount = allTasks.filter(t => t.priority === 'high' && t.status !== 'done').length;
 
   container.innerHTML = `
-    <header class="page-header">
-      <div class="page-title-group">
-        <span class="page-eyebrow">EJECUCIÓN Y PENDIENTES</span>
-        <h1 class="page-title">Gestión de Tareas</h1>
-        <p class="page-subtitle">Listas personalizadas, prioridades, fecha límite y orden por urgencia.</p>
-      </div>
-      <div class="page-actions">
+    ${renderModuleHero({
+      moduleKey: 'tasks',
+      eyebrow: 'EJECUCIÓN Y PENDIENTES',
+      title: 'Gestión de Tareas',
+      subtitleHTML: `<strong class="mono">${globalStats.done}/${globalStats.total}</strong> completadas (${globalStats.donePct}%) · <strong class="mono">${highPriorityCount}</strong> de prioridad alta`,
+      spectrumBars: computeTelemetryWave(3, globalStats.total > 0 ? Math.max(0.15, globalStats.done / globalStats.total) : 0.35, 46),
+      actionsHTML: `
         <button type="button" class="btn btn-primary" id="btn-new-task-list">
           ${icon('plus')} Nueva Lista
         </button>
-      </div>
-    </header>
+      `
+    })}
 
     <section class="grid-kpi">
       <div class="kpi-card">

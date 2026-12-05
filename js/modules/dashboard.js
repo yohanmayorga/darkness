@@ -145,8 +145,19 @@ export function renderDashboard(container) {
     ? (latestBody.weightKg - store.profile.targetWeightKg).toFixed(1)
     : '0.0';
 
-  // 3. Lectura en curso
-  const activeBook = store.books.find(b => b.status === 'Leyendo') || store.books[0];
+  // 3. Lectura en curso (sincroniza libros ya iniciados sin fecha de fin)
+  let booksMutated = false;
+  (store.books || []).forEach(b => {
+    if (b.endDate && b.status !== 'Terminado') {
+      b.status = 'Terminado';
+      booksMutated = true;
+    } else if (!b.endDate && b.startDate && b.startDate <= today && b.status === 'Por leer') {
+      b.status = 'Leyendo';
+      booksMutated = true;
+    }
+  });
+  if (booksMutated) saveStore(store);
+  const activeBook = store.books.find(b => b.status === 'Leyendo') || null;
 
   // 4. Finanzas
   const fin = store.finance;

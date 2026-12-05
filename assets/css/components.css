@@ -3873,11 +3873,32 @@ html.app-locked .pin-gate {
     font-size: 1.52rem;
   }
 
+  .cyber-stage-actions,
+  .page-actions {
+    gap: 6px;
+  }
+
   .cyber-stage-actions .btn,
   .cyber-stage-actions .btn-voice-rec,
+  .page-actions .btn {
+    min-height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .cyber-stage-actions .btn svg,
+  .cyber-stage-actions .btn-voice-rec svg,
+  .page-actions .btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
   .cyber-stage-actions .f1-season-select {
-    min-height: 44px;
-    font-size: 16px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 16px; /* Evita auto-zoom en iOS al abrir el selector */
   }
 
   .pin-gate {

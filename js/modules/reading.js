@@ -4,7 +4,7 @@ import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY, escapeHTML } from '../utils/text.js?v=4.3.0';
-import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
 
 let activeFilter = 'Todos';
@@ -15,10 +15,37 @@ const calState = { year: null, month: null, selectedDate: '' };
 
 function calculateDaysBetween(start, end) {
   if (!start) return null;
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
+  const [sy, sm, sd] = String(start).split('-').map(Number);
+  const s = new Date(sy, (sm || 1) - 1, sd || 1);
+  let e;
+  if (end) {
+    const [ey, em, ed] = String(end).split('-').map(Number);
+    e = new Date(ey, (em || 1) - 1, ed || 1);
+  } else {
+    const now = new Date();
+    e = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
   const diff = Math.max(1, Math.round((e - s) / (1000 * 60 * 60 * 24)));
   return diff;
+}
+
+/**
+ * Mantiene coherencia entre las fechas registradas (inicio / fin) y el estado del libro.
+ * Si un libro tiene fecha de fin -> 'Terminado'.
+ * Si tenía 'Por leer' pero ya tiene fecha de inicio (<= hoy) sin fecha de fin -> 'Leyendo'.
+ */
+function reconcileBooksStatus(books, today) {
+  let mutated = false;
+  books.forEach(b => {
+    if (b.endDate && b.status !== 'Terminado') {
+      b.status = 'Terminado';
+      mutated = true;
+    } else if (!b.endDate && b.startDate && b.startDate <= today && b.status === 'Por leer') {
+      b.status = 'Leyendo';
+      mutated = true;
+    }
+  });
+  return mutated;
 }
 
 export function renderReading(container) {
@@ -31,6 +58,9 @@ export function renderReading(container) {
     calState.selectedDate = today;
   }
   const books = store.books || [];
+  if (reconcileBooksStatus(books, today)) {
+    saveStore(store);
+  }
 
   const readingCount = books.filter(b => b.status === 'Leyendo').length;
   const finishedCount = books.filter(b => b.status === 'Terminado').length;
@@ -81,8 +111,22 @@ export function renderReading(container) {
     return `
       <div class="grid-3">
         ${list.map(book => {
-          const daysSpent = calculateDaysBetween(book.startDate, book.endDate);
+          const isToRead = book.status === 'Por leer';
+          const isPaused = book.status === 'Pausado';
+          const daysSpent = isToRead ? null : calculateDaysBetween(book.startDate, book.endDate);
           const stars = book.rating > 0 ? `★ ${book.rating}/10` : 'Sin calificar';
+          const statusBadgeCls = book.status === 'Terminado'
+            ? 'badge-success'
+            : book.status === 'Leyendo'
+              ? 'badge-warning'
+              : 'badge-silver';
+          const endLabel = book.endDate
+            ? `Fin: ${formatDateDMY(book.endDate)}`
+            : isToRead
+              ? 'Pendiente'
+              : isPaused
+                ? 'En pausa'
+                : 'Fin: En curso';
 
           return `
             <article class="card book-card">
@@ -94,7 +138,7 @@ export function renderReading(container) {
                   <div class="book-info">
                     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
                       <h3 class="book-title">${escapeHTML(book.title)}</h3>
-                      <span class="badge ${book.status === 'Terminado' ? 'badge-success' : 'badge-silver'}">${escapeHTML(book.status)}</span>
+                      <span class="badge ${statusBadgeCls}">${escapeHTML(book.status)}</span>
                     </div>
                     <div class="book-author">${escapeHTML(book.author)}</div>
                     <div class="book-badges">
@@ -106,7 +150,7 @@ export function renderReading(container) {
 
                 <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-top:12px;" class="mono text-muted">
                   <span>Inicio: ${book.startDate ? formatDateDMY(book.startDate) : '—'}</span>
-                  <span>Fin: ${book.endDate ? formatDateDMY(book.endDate) : 'En curso'}</span>
+                  <span>${endLabel}</span>
                   ${daysSpent ? `<span>(${daysSpent}d)</span>` : ''}
                 </div>
 
@@ -362,18 +406,59 @@ export function renderReading(container) {
       `,
       onMount: (modal) => {
         modal.querySelector('#cancel-book').addEventListener('click', closeModal);
-        modal.querySelector('#form-book').addEventListener('submit', async (e) => {
+        const formEl = modal.querySelector('#form-book');
+        const statusSel = formEl.querySelector('select[name="status"]');
+        const startInp = formEl.querySelector('input[name="startDate"]');
+        const endInp = formEl.querySelector('input[name="endDate"]');
+
+        statusSel.addEventListener('change', () => {
+          const st = statusSel.value;
+          if (st === 'Por leer') {
+            startInp.value = '';
+            endInp.value = '';
+          } else if (st === 'Leyendo') {
+            if (!startInp.value) startInp.value = todayISO();
+            endInp.value = '';
+          } else if (st === 'Terminado') {
+            if (!endInp.value) endInp.value = todayISO();
+          } else if (st === 'Pausado') {
+            endInp.value = '';
+          }
+        });
+
+        startInp.addEventListener('change', () => {
+          if (startInp.value && startInp.value <= todayISO() && statusSel.value === 'Por leer' && !endInp.value) {
+            statusSel.value = 'Leyendo';
+          }
+        });
+
+        endInp.addEventListener('change', () => {
+          if (endInp.value) {
+            statusSel.value = 'Terminado';
+          } else if (statusSel.value === 'Terminado') {
+            statusSel.value = startInp.value ? 'Leyendo' : 'Por leer';
+          }
+        });
+
+        formEl.addEventListener('submit', async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
           const fileInput = e.target.querySelector('input[name="coverFile"]');
           const file = fileInput?.files?.[0];
           const uploadedCover = file ? await fileToDataUrl(file) : b.coverUrl;
 
-          const statusVal = String(fd.get('status'));
+          let statusVal = String(fd.get('status'));
+          let startD = String(fd.get('startDate') || '');
           let endD = String(fd.get('endDate') || '');
 
           if (statusVal === 'Terminado' && !endD) {
             endD = todayISO();
+          } else if (endD) {
+            statusVal = 'Terminado';
+          } else if (statusVal === 'Por leer' && startD && startD <= todayISO()) {
+            statusVal = 'Leyendo';
+          } else if (statusVal === 'Leyendo' && !startD) {
+            startD = todayISO();
           }
 
           const bookData = {
@@ -382,7 +467,7 @@ export function renderReading(container) {
             author: String(fd.get('author')).trim(),
             modality: String(fd.get('modality')),
             status: statusVal,
-            startDate: String(fd.get('startDate') || ''),
+            startDate: startD,
             endDate: endD,
             rating: Number(fd.get('rating')) || 0,
             comments: String(fd.get('comments') || '').trim(),

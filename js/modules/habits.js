@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
+import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,

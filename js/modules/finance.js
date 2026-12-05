@@ -6,7 +6,7 @@ import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/cal
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
+import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
 
 let txFilter = 'all';
 let txHistoryRange = 'recent'; // 'recent' | 'month' | 'all' | 'custom'

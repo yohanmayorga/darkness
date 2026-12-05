@@ -2807,7 +2807,8 @@ html.app-locked .pin-gate {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.86;
+  object-position: 50% 20%;
+  opacity: 0.94;
   image-rendering: auto;
 }
 
@@ -2833,8 +2834,146 @@ html.app-locked .pin-gate {
 }
 
 .pin-orbit-spin {
-  transform-origin: 600px 360px;
+  transform-origin: 600px 300px;
   animation: hudRingSpin 95s linear infinite;
+}
+
+/* Widgets HUD de Bloqueo: Código de Barras Vertical, Advertencia Radioactiva y Nodo de Red */
+.pin-gate-vbarcode {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--pin-gate-muted);
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.pin-gate-vbarcode-txt {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.pin-gate-rad-widget {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 198px;
+  padding: 8px 10px;
+  background-color: var(--pin-panel-bg);
+  border: 1px solid var(--pin-gate-border);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.pin-gate-rad-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pin-gate-rad-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cyber-yellow-bg);
+  color: var(--cyber-yellow);
+  border: 1px solid var(--cyber-yellow-border);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.pin-gate-rad-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pin-gate-rad-copy strong {
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--pin-gate-fg);
+}
+
+.pin-gate-rad-copy span {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--pin-gate-muted);
+}
+
+.pin-gate-hazard-bar {
+  width: 100%;
+  height: 5px;
+  background-image: var(--pin-hazard-stripe);
+  border-radius: 1px;
+}
+
+.pin-gate-sec-widget {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 8px 10px;
+  background-color: var(--pin-panel-bg);
+  border: 1px solid var(--pin-gate-border);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+  color: var(--pin-gate-muted);
+  pointer-events: none;
+}
+
+.pin-gate-sec-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--pin-gate-fg);
+}
+
+.pin-gate-sec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--cyber-yellow);
+  box-shadow: 0 0 8px var(--pin-orbit-accent);
+}
+
+.pin-gate-hbarcode {
+  opacity: 0.78;
+}
+
+.pin-gate-sec-sub {
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 960px) {
+  .pin-gate-vbarcode,
+  .pin-gate-rad-widget,
+  .pin-gate-sec-widget {
+    display: none;
+  }
 }
 
 .pin-gate-topbar {
@@ -3006,6 +3145,9 @@ html.app-locked .pin-gate {
   border: 1px solid var(--pin-gate-border);
   border-radius: var(--radius-sm);
   background-color: var(--pin-gate-slot-bg);
+  background-image: var(--pin-gate-slot-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
   display: flex;
   align-items: center;
   justify-content: center;

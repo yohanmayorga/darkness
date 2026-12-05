@@ -1,9 +1,9 @@
 import { isScheduled, isDone } from '../utils/habits.js?v=3.3.0';
 
-const ASSET_VER = '1.3.0';
+const ASSET_VER = '1.4.0';
 const HEADERS_ENABLED_KEY = 'darkness_cyber_headers';
 
-export const LOCK_COSMOS_IMG = `assets/img/cyber/cosmos.jpg?v=${ASSET_VER}`;
+export const LOCK_COSMOS_IMG = `assets/img/cyber/lock_cyber.jpg?v=${ASSET_VER}`;
 
 /**
  * Cada pestaña de Darkness tiene su propia ilustración cyberpunk exclusiva
@@ -13,8 +13,8 @@ export const MODULE_HERO_META = {
   dashboard: {
     sys: 'SYS.01',
     protocol: 'DOMINION // DISCIPLINE',
-    img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
-    focal: '74% 26%'
+    img: `assets/img/cyber/settings.jpg?v=${ASSET_VER}`,
+    focal: '76% 45%'
   },
   habits: {
     sys: 'SYS.02',
@@ -61,8 +61,8 @@ export const MODULE_HERO_META = {
   settings: {
     sys: 'SYS.09',
     protocol: 'SYSTEM // KERNEL',
-    img: `assets/img/cyber/settings.jpg?v=${ASSET_VER}`,
-    focal: '76% 45%'
+    img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
+    focal: '74% 26%'
   }
 };
 
@@ -279,7 +279,8 @@ export function renderModuleHero({
 }
 
 /**
- * Campo estelar HD + nebulosas vivas + estrellas con destello alternado (#pin-gate)
+ * Malla cibernética oscura de nodos y líneas de conexión en tiempo real (#pin-gate)
+ * Mantiene el centro despejado para el retrato principal y teje redes en los flancos.
  */
 export function initPinStarfield(canvas) {
   if (!canvas) return () => {};
@@ -291,50 +292,26 @@ export function initPinStarfield(canvas) {
   let height = 0;
   let dpr = 1;
   let rafId = 0;
-  let stars = [];
-  let beacons = [];
-  let nebulae = [];
-  let meteor = null;
+  let nodes = [];
 
-  const palette = [
-    '250, 250, 255', // blanco diamante
-    '210, 232, 255', // plata hielo
-    '150, 212, 255', // azul estelar
-    '248, 232, 150'  // destello dorado tenue
-  ];
+  const spawnNodeX = () => {
+    // Concentrar nodos en los flancos izquierdo (0-32%) y derecho (68-100%) para no tapar el rostro central
+    return Math.random() < 0.5
+      ? (0.03 + Math.random() * 0.29) * width
+      : (0.68 + Math.random() * 0.29) * width;
+  };
 
   const buildScene = () => {
-    const count = Math.min(260, Math.max(130, Math.round((width * height) / 7200)));
-    stars = Array.from({ length: count }, (_, idx) => ({
-      x: Math.random() * width,
+    const count = Math.min(64, Math.max(32, Math.round((width * height) / 24000)));
+    nodes = Array.from({ length: count }, (_, idx) => ({
+      x: spawnNodeX(),
       y: Math.random() * height,
-      r: Math.random() < 0.82 ? (0.42 + Math.random() * 0.72) : (1.0 + Math.random() * 0.65),
-      minA: 0.12 + Math.random() * 0.22,
-      maxA: 0.55 + Math.random() * 0.45,
-      speed: 0.0014 + Math.random() * 0.0032,
-      phase: (idx * 1.37) + Math.random() * Math.PI * 2,
-      driftX: (Math.random() - 0.5) * 0.014,
-      driftY: -(0.012 + Math.random() * 0.032),
-      rgb: palette[Math.random() < 0.68 ? 0 : Math.floor(Math.random() * palette.length)]
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      r: idx % 7 === 0 ? 2.0 : 1.25,
+      isAccent: idx % 11 === 0,
+      phase: idx * 0.9 + Math.random() * Math.PI * 2
     }));
-
-    // Estrellas puntuales que aumentan su brillo suavemente por turnos (sin cruces ni exagerar)
-    const beaconCount = Math.min(34, Math.max(20, Math.round((width * height) / 48000)));
-    beacons = Array.from({ length: beaconCount }, (_, i) => ({
-      x: (0.06 + 0.88 * ((i * 0.6180339887) % 1)) * width + (Math.random() - 0.5) * 40,
-      y: (0.06 + 0.84 * Math.random()) * height,
-      baseR: 0.68 + Math.random() * 0.52,
-      speed: 0.00085 + (i % 5) * 0.00024,
-      phase: (i / beaconCount) * Math.PI * 2 * 3.0 + Math.random() * 0.6,
-      rgb: palette[i % 6 === 0 ? 3 : i % 3 === 0 ? 2 : 0]
-    }));
-
-    // Capas sutiles de nebulosa viva que respiran y se desplazan suavemente
-    nebulae = [
-      { cx: 0.34, cy: 0.38, rx: 0.34, ry: 0.16, angle: 0.42, rgb: '120, 175, 235', baseA: 0.048, speed: 0.00032, phase: 0.2 },
-      { cx: 0.58, cy: 0.56, rx: 0.38, ry: 0.15, angle: 0.28, rgb: '165, 195, 240', baseA: 0.042, speed: 0.00026, phase: 2.1 },
-      { cx: 0.46, cy: 0.46, rx: 0.26, ry: 0.11, angle: -0.35, rgb: '245, 220, 130', baseA: 0.024, speed: 0.00038, phase: 4.0 }
-    ];
   };
 
   const resize = () => {
@@ -354,109 +331,57 @@ export function initPinStarfield(canvas) {
     }
 
     ctx.clearRect(0, 0, width, height);
+    const linkDist = Math.min(165, Math.max(110, width * 0.11));
+    const linkDistSq = linkDist * linkDist;
 
-    // 1. Respiración suave de velos de nebulosa
-    for (let n = 0; n < nebulae.length; n++) {
-      const nb = nebulae[n];
-      const breathe = reducedMotion ? 1 : (0.72 + 0.28 * Math.sin(now * nb.speed + nb.phase));
-      const ox = reducedMotion ? 0 : Math.sin(now * 0.00012 + nb.phase) * 18;
-      const oy = reducedMotion ? 0 : Math.cos(now * 0.00010 + nb.phase) * 12;
-      const x = nb.cx * width + ox;
-      const y = nb.cy * height + oy;
-      const r = Math.max(width * nb.rx, height * nb.ry);
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(nb.angle);
-      ctx.scale(1, (height * nb.ry) / Math.max(1, width * nb.rx));
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, `rgba(${nb.rgb}, ${(nb.baseA * breathe).toFixed(4)})`);
-      g.addColorStop(0.55, `rgba(${nb.rgb}, ${(nb.baseA * 0.42 * breathe).toFixed(4)})`);
-      g.addColorStop(1, `rgba(${nb.rgb}, 0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 2. Campo de micro-estrellas nítidas centelleando fuera de fase
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      if (!reducedMotion) {
-        s.x += s.driftX;
-        s.y += s.driftY;
-        if (s.y < -2) { s.y = height + 2; s.x = Math.random() * width; }
-        if (s.x < -2) s.x = width + 2;
-        if (s.x > width + 2) s.x = -2;
-      }
-      const wave = reducedMotion ? 0.65 : (0.5 + 0.5 * Math.sin(now * s.speed + s.phase));
-      const alpha = s.minA + (s.maxA - s.minA) * wave;
-
-      ctx.fillStyle = `rgba(${s.rgb}, ${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 3. Estrellas puntuales que aumentan un poco su brillo alternativamente (sin líneas en cruz)
-    for (let i = 0; i < beacons.length; i++) {
-      const b = beacons[i];
-      const raw = reducedMotion ? 0.5 : (0.5 + 0.5 * Math.sin(now * b.speed + b.phase));
-      const flare = Math.pow(raw, 3.2);
-      const coreAlpha = 0.22 + 0.72 * flare;
-      const coreR = b.baseR * (0.9 + 0.28 * flare);
-
-      if (flare > 0.15) {
-        const haloR = coreR * (2.2 + flare * 1.4);
-        const halo = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, haloR);
-        halo.addColorStop(0, `rgba(${b.rgb}, ${(0.22 * flare).toFixed(3)})`);
-        halo.addColorStop(1, `rgba(${b.rgb}, 0)`);
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, haloR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = `rgba(${b.rgb}, ${coreAlpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, coreR, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 4. Estela fugaz orbital ocasional
+    // Actualizar posiciones
     if (!reducedMotion) {
-      if (!meteor && Math.random() < 0.0045) {
-        meteor = {
-          x: width * (0.22 + Math.random() * 0.68),
-          y: height * (0.05 + Math.random() * 0.36),
-          vx: -(4.2 + Math.random() * 2.8),
-          vy: 1.7 + Math.random() * 1.5,
-          life: 0,
-          maxLife: 32 + Math.random() * 18
-        };
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.y < 12 || n.y > height - 12) n.vy *= -1;
+        if (n.x < 12 || n.x > width - 12) n.vx *= -1;
+        // Mantener el corredor central (35% - 65%) libre para el arte principal
+        if (n.x > width * 0.35 && n.x < width * 0.5) { n.x = width * 0.35; n.vx = -Math.abs(n.vx); }
+        if (n.x >= width * 0.5 && n.x < width * 0.65) { n.x = width * 0.65; n.vx = Math.abs(n.vx); }
       }
-      if (meteor) {
-        meteor.x += meteor.vx;
-        meteor.y += meteor.vy;
-        meteor.life += 1;
-        const fade = Math.sin((meteor.life / meteor.maxLife) * Math.PI);
-        const grad = ctx.createLinearGradient(
-          meteor.x,
-          meteor.y,
-          meteor.x - meteor.vx * 9,
-          meteor.y - meteor.vy * 9
-        );
-        grad.addColorStop(0, `rgba(250, 250, 255, ${(0.78 * fade).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(250, 250, 255, 0)');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.moveTo(meteor.x, meteor.y);
-        ctx.lineTo(meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9);
-        ctx.stroke();
-        if (meteor.life >= meteor.maxLife) meteor = null;
+    }
+
+    // 1. Líneas de conexión entre nodos cercanos
+    ctx.lineWidth = 0.75;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < linkDistSq) {
+          const ratio = 1 - Math.sqrt(dSq) / linkDist;
+          const alpha = (0.18 * ratio).toFixed(3);
+          ctx.strokeStyle = `rgba(214, 222, 236, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
       }
+    }
+
+    // 2. Nodos de red (plata/titanio y micro-destello ámbar básico puntual)
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const pulse = reducedMotion ? 0.7 : (0.45 + 0.55 * Math.sin(now * 0.0018 + n.phase));
+      const rgb = n.isAccent ? '245, 230, 66' : '226, 232, 242';
+      const alpha = n.isAccent ? (0.25 + 0.45 * pulse) : (0.22 + 0.36 * pulse);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (!reducedMotion) {
       rafId = requestAnimationFrame(drawFrame);
     }
   };

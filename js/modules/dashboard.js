@@ -11,7 +11,7 @@ import {
   computeHabitSpectrum,
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.3.0';
+} from '../components/cyberArt.js?v=1.4.0';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',

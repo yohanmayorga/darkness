@@ -21,34 +21,68 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Hojas de Estilo con Cache-Busting v7.7.0 -->
-  <link rel="stylesheet" href="assets/css/variables.css?v=6.3.1" />
+  <!-- Hojas de Estilo con Cache-Busting v7.8.0 -->
+  <link rel="stylesheet" href="assets/css/variables.css?v=6.4.0" />
   <link rel="stylesheet" href="assets/css/base.css?v=2.6.0" />
   <link rel="stylesheet" href="assets/css/layout.css?v=6.0.0" />
-  <link rel="stylesheet" href="assets/css/components.css?v=7.7.0" />
+  <link rel="stylesheet" href="assets/css/components.css?v=7.8.0" />
   <link rel="stylesheet" href="assets/css/journal.css?v=2.9.3" />
   <link rel="stylesheet" href="assets/css/habits.css?v=3.9.2" />
   <link rel="stylesheet" href="assets/css/f1.css?v=1.6.0" />
 </head>
 <body>
-  <!-- Pantalla de Bloqueo Inicial (Espacio Profundo + Nebulosa + HUD Orbital) -->
+  <!-- Pantalla de Bloqueo Inicial (Obsidiana Metálica Cyberpunk + Red + Radioactividad) -->
   <div id="pin-gate" class="pin-gate" role="dialog" aria-modal="true" aria-label="Clave de acceso">
     <div class="pin-gate-art-wrap" aria-hidden="true">
-      <img id="pin-gate-art" class="pin-gate-art" src="assets/img/cyber/cosmos.jpg?v=1.2.0" alt="" decoding="async" />
+      <img id="pin-gate-art" class="pin-gate-art" src="assets/img/cyber/lock_cyber.jpg?v=1.4.0" alt="" decoding="async" />
       <canvas id="pin-gate-starfield" class="pin-gate-starfield"></canvas>
       <div class="pin-gate-vignette"></div>
 
-      <!-- Retícula Orbital Futurista Sutil -->
+      <!-- Líneas de Conexión de Red, Circuitos y Retícula Táctica -->
       <svg class="pin-gate-orbital-hud" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-        <circle cx="600" cy="360" r="250" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="6 14" />
-        <circle cx="600" cy="360" r="340" fill="none" stroke="currentColor" stroke-width="0.55" stroke-dasharray="48 24 6 24" class="pin-orbit-spin" />
-        <line x1="160" y1="360" x2="320" y2="360" stroke="currentColor" stroke-width="0.6" />
-        <line x1="880" y1="360" x2="1040" y2="360" stroke="currentColor" stroke-width="0.6" />
-        <path d="M 594 360 H 606 M 600 354 V 366" stroke="currentColor" stroke-width="0.9" />
-        <path d="M 72 110 V 88 H 96" fill="none" stroke="currentColor" stroke-width="1.1" />
-        <path d="M 1128 110 V 88 H 1104" fill="none" stroke="currentColor" stroke-width="1.1" />
-        <path d="M 72 712 V 734 H 96" fill="none" stroke="currentColor" stroke-width="1.1" />
-        <path d="M 1128 712 V 734 H 1104" fill="none" stroke="currentColor" stroke-width="1.1" />
+        <!-- Retícula táctica detrás del centinela -->
+        <circle cx="600" cy="300" r="245" fill="none" stroke="currentColor" stroke-width="0.65" stroke-dasharray="6 14" />
+        <circle cx="600" cy="300" r="315" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="44 22 6 22" class="pin-orbit-spin" />
+        <line x1="120" y1="300" x2="310" y2="300" stroke="currentColor" stroke-width="0.65" />
+        <line x1="890" y1="300" x2="1080" y2="300" stroke="currentColor" stroke-width="0.65" />
+
+        <!-- Líneas de red / circuitos flanco izquierdo -->
+        <g fill="none" stroke="currentColor" stroke-width="0.95">
+          <path d="M 0 148 H 142 L 184 190 H 296" />
+          <path d="M 0 210 H 98 L 134 246 H 238" />
+          <path d="M 0 518 H 124 L 166 476 H 282" />
+          <path d="M 0 590 H 168 L 204 626 H 330" />
+          <path d="M 184 190 L 212 162 H 266" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="296" cy="190" r="3" /><circle cx="238" cy="246" r="2.6" />
+          <circle cx="282" cy="476" r="3" /><circle cx="330" cy="626" r="2.6" />
+          <circle cx="266" cy="162" r="2.4" />
+          <rect x="140" y="146" width="4" height="4" /><rect x="166" y="588" width="4" height="4" />
+        </g>
+
+        <!-- Líneas de red / circuitos flanco derecho -->
+        <g fill="none" stroke="currentColor" stroke-width="0.95">
+          <path d="M 1200 148 H 1058 L 1016 190 H 904" />
+          <path d="M 1200 210 H 1102 L 1066 246 H 962" />
+          <path d="M 1200 518 H 1076 L 1034 476 H 918" />
+          <path d="M 1200 590 H 1032 L 996 626 H 870" />
+          <path d="M 1016 190 L 988 162 H 934" />
+        </g>
+        <g fill="currentColor">
+          <circle cx="904" cy="190" r="3" /><circle cx="962" cy="246" r="2.6" />
+          <circle cx="918" cy="476" r="3" /><circle cx="870" cy="626" r="2.6" />
+          <circle cx="934" cy="162" r="2.4" />
+          <rect x="1056" y="146" width="4" height="4" /><rect x="1030" y="588" width="4" height="4" />
+        </g>
+
+        <!-- Esquineros y miras de registro -->
+        <path d="M 56 96 V 74 H 80" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <path d="M 1144 96 V 74 H 1120" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <path d="M 56 716 V 738 H 80" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <path d="M 1144 716 V 738 H 1120" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <path d="M 88 300 H 100 M 94 294 V 306" stroke="currentColor" stroke-width="1" />
+        <path d="M 1100 300 H 1112 M 1106 294 V 306" stroke="currentColor" stroke-width="1" />
       </svg>
     </div>
 
@@ -56,12 +90,67 @@
       <div class="cyber-stage-brand">
         <span class="cyber-stage-brand-strong">DARKNESS</span>
         <span class="cyber-stage-brand-sep" aria-hidden="true"></span>
-        <span class="cyber-stage-brand-sub">DOMINION // DISCIPLINE</span>
+        <span class="cyber-stage-brand-sub">CARBON-KEVLAR // SEC.PROTOCOL</span>
       </div>
       <div class="cyber-stage-status" aria-hidden="true">
-        <span class="cyber-stage-sys mono">DEEP-ORBIT // SEC.00</span>
+        <span class="cyber-stage-sys mono">BIO-LOCK // SEC.00</span>
         <span class="cyber-stage-sigil" id="pin-gate-sigil"></span>
       </div>
+    </div>
+
+    <!-- Lateral Izquierdo: Código de Barras Vertical + Estado de Red -->
+    <div class="pin-gate-vbarcode" aria-hidden="true">
+      <svg viewBox="0 0 18 112" width="14" height="92" fill="currentColor">
+        <rect x="0" y="0" width="18" height="3"/><rect x="0" y="6" width="18" height="1.5"/>
+        <rect x="0" y="10" width="18" height="4.5"/><rect x="0" y="17" width="18" height="1.5"/>
+        <rect x="0" y="21" width="18" height="2.5"/><rect x="0" y="26" width="18" height="5"/>
+        <rect x="0" y="34" width="18" height="1.5"/><rect x="0" y="38" width="18" height="3"/>
+        <rect x="0" y="44" width="18" height="2"/><rect x="0" y="49" width="18" height="5.5"/>
+        <rect x="0" y="57" width="18" height="1.5"/><rect x="0" y="61" width="18" height="3.5"/>
+        <rect x="0" y="67" width="18" height="1.5"/><rect x="0" y="72" width="18" height="4"/>
+        <rect x="0" y="79" width="18" height="2"/><rect x="0" y="84" width="18" height="5"/>
+        <rect x="0" y="92" width="18" height="1.5"/><rect x="0" y="96" width="18" height="3"/>
+        <rect x="0" y="102" width="18" height="2"/><rect x="0" y="107" width="18" height="5"/>
+      </svg>
+      <span class="pin-gate-vbarcode-txt mono">DRK-SEC // 884-09X</span>
+    </div>
+
+    <!-- Inferior Izquierda: Advertencia de Radioactividad + Cinta de Peligro -->
+    <div class="pin-gate-rad-widget" aria-hidden="true">
+      <div class="pin-gate-rad-head">
+        <span class="pin-gate-rad-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <circle cx="12" cy="12" r="2.3"/>
+            <path d="M7.25 3.77A9.5 9.5 0 0 1 16.75 3.77L14.1 8.36A4.2 4.2 0 0 0 9.9 8.36Z"/>
+            <path d="M7.25 3.77A9.5 9.5 0 0 1 16.75 3.77L14.1 8.36A4.2 4.2 0 0 0 9.9 8.36Z" transform="rotate(120 12 12)"/>
+            <path d="M7.25 3.77A9.5 9.5 0 0 1 16.75 3.77L14.1 8.36A4.2 4.2 0 0 0 9.9 8.36Z" transform="rotate(240 12 12)"/>
+          </svg>
+        </span>
+        <div class="pin-gate-rad-copy mono">
+          <strong>CAUTION // RAD-HAZARD</strong>
+          <span>BIO-CONTAINMENT · LEVEL 04</span>
+        </div>
+      </div>
+      <div class="pin-gate-hazard-bar"></div>
+    </div>
+
+    <!-- Inferior Derecha: Código de Barras Horizontal + Nodo de Red -->
+    <div class="pin-gate-sec-widget" aria-hidden="true">
+      <div class="pin-gate-sec-top mono">
+        <span>NET.MESH // ENCRYPTED</span>
+        <span class="pin-gate-sec-dot"></span>
+      </div>
+      <svg class="pin-gate-hbarcode" viewBox="0 0 132 16" width="132" height="15" fill="currentColor">
+        <rect x="0" y="0" width="4" height="16"/><rect x="6" y="0" width="1.5" height="16"/><rect x="10" y="0" width="5" height="16"/>
+        <rect x="18" y="0" width="2" height="16"/><rect x="22" y="0" width="1.5" height="16"/><rect x="26" y="0" width="6" height="16"/>
+        <rect x="35" y="0" width="2.5" height="16"/><rect x="40" y="0" width="4" height="16"/><rect x="47" y="0" width="1.5" height="16"/>
+        <rect x="51" y="0" width="5" height="16"/><rect x="59" y="0" width="2" height="16"/><rect x="64" y="0" width="3.5" height="16"/>
+        <rect x="70" y="0" width="1.5" height="16"/><rect x="74" y="0" width="6" height="16"/><rect x="83" y="0" width="2" height="16"/>
+        <rect x="88" y="0" width="4.5" height="16"/><rect x="95" y="0" width="1.5" height="16"/><rect x="99" y="0" width="3" height="16"/>
+        <rect x="105" y="0" width="5" height="16"/><rect x="113" y="0" width="2" height="16"/><rect x="118" y="0" width="4" height="16"/>
+        <rect x="125" y="0" width="2" height="16"/><rect x="129" y="0" width="3" height="16"/>
+      </svg>
+      <div class="pin-gate-sec-sub mono">AUTH_NODE: 0XR3-59 // 256-BIT</div>
     </div>
 
     <div class="pin-gate-box">
@@ -310,7 +399,7 @@
     <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navegación Móvil"></nav>
   </div>
 
-  <!-- Aplicación Modular con Cache-Busting v6.9.53 -->
-  <script type="module" src="js/app.js?v=6.9.53"></script>
+  <!-- Aplicación Modular con Cache-Busting v6.9.54 -->
+  <script type="module" src="js/app.js?v=6.9.54"></script>
 </body>
 </html>

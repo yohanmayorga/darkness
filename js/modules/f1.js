@@ -17,7 +17,7 @@ import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import { openModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=4.3.0';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

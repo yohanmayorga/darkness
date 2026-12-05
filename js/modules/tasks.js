@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
 
 let statusFilter = 'all';
 const calState = { year: null, month: null, selectedDate: '' };

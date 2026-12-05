@@ -348,24 +348,25 @@
   --transition-fast: 140ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Pantalla de bloqueo inicial (Espacio Profundo + Nebulosa + HUD Orbital) */
-  --pin-gate-bg: #020205;
-  --pin-gate-fg: #F4F4F5;
-  --pin-gate-muted: rgba(244, 244, 245, 0.56);
-  --pin-gate-slot-bg: rgba(7, 8, 13, 0.76);
-  --pin-gate-border: rgba(255, 255, 255, 0.20);
+  /* Pantalla de bloqueo inicial (Obsidiana Metálica + Centinela Cyberpunk + Red / Radioactividad) */
+  --pin-gate-bg: #040507;
+  --pin-gate-fg: #F2F4F8;
+  --pin-gate-muted: rgba(214, 222, 236, 0.52);
+  --pin-gate-slot-bg: rgba(14, 16, 22, 0.88);
+  --pin-gate-slot-grad: linear-gradient(160deg, rgba(34, 38, 48, 0.90) 0%, rgba(11, 13, 18, 0.95) 100%);
+  --pin-gate-border: rgba(214, 222, 236, 0.22);
   --pin-gate-focus: #FFFFFF;
   --pin-gate-error: #F87171;
-  --pin-orbit-line: rgba(228, 228, 238, 0.14);
-  --pin-orbit-accent: rgba(245, 230, 66, 0.48);
+  --pin-orbit-line: rgba(214, 222, 236, 0.16);
+  --pin-orbit-accent: rgba(245, 230, 66, 0.78);
+  --pin-panel-bg: rgba(9, 11, 15, 0.82);
+  --pin-hazard-stripe: repeating-linear-gradient(-45deg, rgba(245, 230, 66, 0.88) 0 4px, transparent 4px 8px);
   --pin-nebula-glow:
-    radial-gradient(ellipse 62% 44% at 32% 36%, rgba(56, 189, 248, 0.08) 0%, transparent 68%),
-    radial-gradient(ellipse 54% 38% at 72% 52%, rgba(245, 230, 66, 0.045) 0%, transparent 66%),
-    radial-gradient(ellipse 88% 78% at 50% 45%, transparent 25%, rgba(2, 2, 5, 0.72) 82%, #020205 100%),
-    linear-gradient(to top, #020205 0%, rgba(2, 2, 5, 0.82) 22%, rgba(2, 2, 5, 0.12) 56%, rgba(2, 2, 5, 0.58) 100%);
-  --pin-wave-low: #38BDF8;
-  --pin-wave-mid: #F5E642;
-  --pin-wave-high: #34D399;
+    radial-gradient(ellipse 76% 68% at 50% 34%, transparent 24%, rgba(4, 5, 7, 0.68) 72%, #040507 100%),
+    linear-gradient(to top, #040507 0%, rgba(4, 5, 7, 0.92) 24%, rgba(4, 5, 7, 0.08) 56%, rgba(4, 5, 7, 0.62) 100%);
+  --pin-wave-low: #8A92A0;
+  --pin-wave-mid: #E2E6EE;
+  --pin-wave-high: #F5E642;
 
   /* Escenario Cinematográfico Cyberpunk (Hero Obsidian Viewport — Oscuro y Claro) */
   --cyber-stage-bg: #060609;

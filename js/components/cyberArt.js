@@ -211,18 +211,20 @@ export function renderModuleHero({
   moduleKey = 'dashboard',
   eyebrow = '',
   title = '',
+  titleHTML = '',
   subtitleHTML = '',
   spectrumBars = null,
   actionsHTML = ''
 }) {
   const meta = MODULE_HERO_META[moduleKey] || MODULE_HERO_META.dashboard;
+  const displayTitle = titleHTML || title;
 
   if (!areCyberHeadersEnabled()) {
     return `
       <header class="page-header">
         <div class="page-title-group">
           ${eyebrow ? `<span class="page-eyebrow">${eyebrow}</span>` : ''}
-          <h1 class="page-title">${title}</h1>
+          <h1 class="page-title">${displayTitle}</h1>
           ${subtitleHTML ? `<p class="page-subtitle">${subtitleHTML}</p>` : ''}
         </div>
         ${actionsHTML ? `<div class="page-actions">${actionsHTML}</div>` : ''}
@@ -261,7 +263,7 @@ export function renderModuleHero({
       <div class="cyber-stage-body">
         <div class="cyber-stage-greeting">
           ${eyebrow ? `<span class="cyber-stage-eyebrow mono">${eyebrow}</span>` : ''}
-          <h1 class="cyber-stage-display">${title}</h1>
+          <h1 class="cyber-stage-display">${displayTitle}</h1>
           ${subtitleHTML ? `<p class="cyber-stage-sub">${subtitleHTML}</p>` : ''}
         </div>
 

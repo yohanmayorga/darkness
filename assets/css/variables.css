@@ -396,6 +396,9 @@
   --cyber-spec-bar-active: rgba(244, 244, 245, 0.88);
   --cyber-spec-bar-today: #F5E642;
   --cyber-spec-dot: rgba(244, 244, 245, 0.42);
+  --cyber-stage-lvl-high: #34D399;
+  --cyber-stage-lvl-mid: #F5E642;
+  --cyber-stage-lvl-low: #F87171;
 }
 
 [data-theme="light"] {

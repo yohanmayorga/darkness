@@ -3096,7 +3096,7 @@ html.app-locked .pin-gate {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 5px;
   padding: 8px 10px;
   background-color: var(--pin-panel-bg);
@@ -3126,10 +3126,16 @@ html.app-locked .pin-gate {
 }
 
 .pin-gate-hbarcode {
+  display: block;
+  width: 100%;
+  height: 15px;
   opacity: 0.78;
 }
 
 .pin-gate-sec-sub {
+  width: 100%;
+  text-align: justify;
+  text-align-last: justify;
   font-size: 0.54rem;
   letter-spacing: 0.12em;
 }
@@ -4123,7 +4129,7 @@ html.app-locked .pin-gate {
 .cyber-stage-body {
   position: relative;
   z-index: 2;
-  max-width: 600px;
+  max-width: 720px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -4143,6 +4149,10 @@ html.app-locked .pin-gate {
 }
 
 .cyber-stage-display {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.5vw, 2.15rem);
   font-weight: 700;
@@ -4150,6 +4160,73 @@ html.app-locked .pin-gate {
   line-height: 1.08;
   text-transform: uppercase;
   color: var(--cyber-stage-fg);
+}
+
+.cyber-stage-title-sep,
+.page-title .cyber-stage-title-sep {
+  font-family: var(--font-mono);
+  font-weight: 300;
+  font-size: 0.76em;
+  letter-spacing: 0;
+  color: var(--cyber-stage-border-strong);
+}
+
+.page-title .cyber-stage-title-sep {
+  color: var(--border-strong);
+  margin: 0 8px;
+}
+
+.cyber-stage-title-pct {
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyber-stage-fg);
+}
+
+.cyber-stage-title-pct.is-high {
+  color: var(--cyber-stage-lvl-high);
+}
+
+.cyber-stage-title-pct.is-mid {
+  color: var(--cyber-stage-lvl-mid);
+}
+
+.cyber-stage-title-pct.is-low {
+  color: var(--cyber-stage-lvl-low);
+}
+
+.page-title .cyber-stage-title-pct {
+  margin-right: 8px;
+}
+
+.page-title .cyber-stage-title-pct.is-high {
+  color: var(--status-success);
+}
+
+.page-title .cyber-stage-title-pct.is-mid {
+  color: var(--status-warning);
+}
+
+.page-title .cyber-stage-title-pct.is-low {
+  color: var(--status-danger);
+}
+
+.cyber-stage-title-meta {
+  font-family: var(--font-sans);
+  font-size: clamp(0.8rem, 1.05vw, 0.94rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-transform: none;
+  color: var(--cyber-stage-secondary);
+}
+
+.page-title .cyber-stage-title-meta {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
 }
 
 .cyber-stage-sub {

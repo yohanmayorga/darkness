@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.4';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
@@ -51,12 +51,40 @@ export function renderHabits(container) {
 
   const todayStat = dayStats(habits, today);
 
+  // Promedio diario de todo el histórico (días con al menos 1 hábito programado hasta hoy)
+  let allTimeDailyAvg = null;
+  if (habits.length) {
+    let earliest = today;
+    habits.forEach(h => {
+      if (isValidISO(h.startDate) && h.startDate < earliest) earliest = h.startDate;
+    });
+    if (earliest <= today) {
+      const allDaysWithSchedule = rangeSeries(habits, earliest, today).filter(d => d.pct !== null);
+      if (allDaysWithSchedule.length) {
+        allTimeDailyAvg = allDaysWithSchedule.reduce((sum, d) => sum + d.pct, 0) / allDaysWithSchedule.length;
+      }
+    }
+  }
+
+  const avgLvlClass = allTimeDailyAvg === null
+    ? ''
+    : allTimeDailyAvg >= 0.8
+      ? 'is-high'
+      : allTimeDailyAvg >= 0.4
+        ? 'is-mid'
+        : 'is-low';
+
+  const headerAvgHTML = allTimeDailyAvg !== null
+    ? `<span class="cyber-stage-title-sep" aria-hidden="true">|</span><span class="cyber-stage-title-pct ${avgLvlClass}">${pctText(allTimeDailyAvg)}</span><span class="cyber-stage-title-meta">promedio de cumplimiento</span>`
+    : '';
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'habits',
       eyebrow: `DISCIPLINA DIARIA · ${today}`,
       title: 'Hábitos',
-      subtitleHTML: `Sólo cuentan los programados para cada día · Hoy <strong class="mono">${todayStat.done}/${todayStat.scheduled}</strong> completados`,
+      titleHTML: `Hábitos${headerAvgHTML}`,
+      subtitleHTML: `Sólo cuentan los programados para cada día · Hoy <strong class="mono">${todayStat.done}/${todayStat.total}</strong> completados`,
       spectrumBars: computeHabitSpectrum(store, today, 46),
       actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-manage-habits">${icon('settings')} Gestionar hábitos</button>

@@ -1,5 +1,5 @@
 import { renderDashboard } from './modules/dashboard.js?v=6.9.12';
-import { renderHabits } from './modules/habits.js?v=6.9.16';
+import { renderHabits } from './modules/habits.js?v=6.9.18';
 import { renderTasks } from './modules/tasks.js?v=6.9.9';
 import { renderBody } from './modules/body.js?v=6.9.15';
 import { renderReading } from './modules/reading.js?v=6.9.10';

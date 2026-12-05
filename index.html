@@ -21,10 +21,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Hojas de Estilo con Cache-Busting v7.9.1 -->
+  <!-- Hojas de Estilo con Cache-Busting v7.9.2 -->
   <link rel="stylesheet" href="assets/css/variables.css?v=6.8.1" />
   <link rel="stylesheet" href="assets/css/base.css?v=2.6.0" />
-  <link rel="stylesheet" href="assets/css/layout.css?v=6.1.1" />
+  <link rel="stylesheet" href="assets/css/layout.css?v=6.2.0" />
   <link rel="stylesheet" href="assets/css/components.css?v=7.9.0" />
   <link rel="stylesheet" href="assets/css/journal.css?v=2.9.3" />
   <link rel="stylesheet" href="assets/css/habits.css?v=3.9.2" />
@@ -197,24 +197,34 @@
   <div class="app-shell" id="app-shell">
     <!-- Sidebar Lateral Izquierda (Escritorio) -->
     <aside class="sidebar" aria-label="Navegación Principal">
-      <!-- Fondo Ambiental Cyberpunk del Menú Lateral (Centinela + Circuitos + Retícula) -->
+      <!-- Fondo Ambiental Cyberpunk del Menú Lateral (Circuitos, Nodos y Patrones HUD) -->
       <div class="sidebar-cyber-bg" aria-hidden="true">
-        <img src="assets/img/cyber/lock_cyber.jpg?v=1.4.0" alt="" class="sidebar-cyber-img" decoding="async" />
         <div class="sidebar-cyber-vignette"></div>
         <svg class="sidebar-cyber-traces" viewBox="0 0 212 800" preserveAspectRatio="none">
-          <g fill="none" stroke="currentColor" stroke-width="0.9">
-            <path d="M 212 118 H 178 L 160 136 V 248 L 176 264 H 212" />
-            <path d="M 0 340 H 24 L 40 356 V 468 L 22 486 H 0" />
-            <path d="M 212 520 H 170 L 152 538 V 624" />
-            <line x1="204" y1="68" x2="204" y2="96" stroke-dasharray="2 4" />
-            <line x1="204" y1="650" x2="204" y2="710" stroke-dasharray="2 4" />
+          <g fill="none" stroke="currentColor" stroke-width="0.95">
+            <path d="M 212 96 H 174 L 154 116 V 236 L 172 254 H 212" />
+            <path d="M 212 146 H 188 L 174 160 V 206" />
+            <path d="M 0 288 H 26 L 44 306 V 438 L 24 458 H 0" />
+            <path d="M 212 464 H 168 L 148 484 V 596 L 166 614 H 212" />
+            <path d="M 0 618 H 34 L 50 634 V 706" />
+            <line x1="204" y1="54" x2="204" y2="84" stroke-dasharray="2 4" />
+            <line x1="204" y1="310" x2="204" y2="420" stroke-dasharray="2 5" />
+            <line x1="204" y1="646" x2="204" y2="726" stroke-dasharray="2 4" />
           </g>
           <g fill="currentColor">
-            <circle cx="160" cy="192" r="2.2" />
-            <circle cx="40" cy="412" r="2.2" />
-            <circle cx="152" cy="624" r="2.4" />
-            <rect x="176" y="116" width="3.5" height="3.5" />
-            <rect x="168" y="518" width="3.5" height="3.5" />
+            <circle cx="154" cy="176" r="2.3" />
+            <circle cx="174" cy="206" r="2" />
+            <circle cx="44" cy="372" r="2.3" />
+            <circle cx="148" cy="540" r="2.3" />
+            <circle cx="50" cy="706" r="2.2" />
+            <rect x="172" y="94" width="3.5" height="3.5" />
+            <rect x="24" y="286" width="3.5" height="3.5" />
+            <rect x="166" y="462" width="3.5" height="3.5" />
+          </g>
+          <g stroke="currentColor" stroke-width="1.8" opacity="0.55">
+            <line x1="184" y1="744" x2="192" y2="736" />
+            <line x1="190" y1="744" x2="198" y2="736" />
+            <line x1="196" y1="744" x2="204" y2="736" />
           </g>
         </svg>
       </div>

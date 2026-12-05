@@ -37,33 +37,15 @@
   overflow: hidden;
 }
 
-.sidebar-cyber-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
-  opacity: 0.19;
-  filter: brightness(0.82) contrast(1.06);
-}
-
 .sidebar-cyber-vignette {
   position: absolute;
   inset: 0;
   background-image:
     var(--cyber-grid),
-    var(--sidebar-art-veil),
-    linear-gradient(
-      180deg,
-      var(--bg-surface) 0%,
-      transparent 20%,
-      transparent 68%,
-      var(--bg-surface) 96%
-    ),
-    radial-gradient(ellipse 120% 55% at 50% 34%, transparent 15%, var(--bg-surface) 92%);
-  background-size: 18px 18px, 18px 18px, 100% 100%, 100% 100%, 100% 100%;
-  opacity: 0.92;
+    var(--card-scan-texture),
+    var(--card-spec-glow);
+  background-size: 18px 18px, 18px 18px, 100% 100%, 100% 100%;
+  opacity: 0.9;
 }
 
 .sidebar-cyber-traces {
@@ -72,11 +54,11 @@
   width: 100%;
   height: 100%;
   color: var(--border-strong);
-  opacity: 0.38;
+  opacity: 0.44;
 }
 
-.app-shell.sidebar-collapsed .sidebar-cyber-img {
-  opacity: 0.13;
+.app-shell.sidebar-collapsed .sidebar-cyber-traces {
+  opacity: 0.28;
 }
 
 .sidebar-header,

@@ -1,6 +1,6 @@
 import { isScheduled, isDone } from '../utils/habits.js?v=3.3.0';
 
-const ASSET_VER = '1.2.0';
+const ASSET_VER = '1.3.0';
 const HEADERS_ENABLED_KEY = 'darkness_cyber_headers';
 
 export const LOCK_COSMOS_IMG = `assets/img/cyber/cosmos.jpg?v=${ASSET_VER}`;
@@ -25,13 +25,13 @@ export const MODULE_HERO_META = {
   tasks: {
     sys: 'SYS.03',
     protocol: 'TACTICAL // EXECUTION',
-    img: `assets/img/cyber/tasks.jpg?v=${ASSET_VER}`,
+    img: `assets/img/cyber/body.jpg?v=${ASSET_VER}`,
     focal: '74% 24%'
   },
   body: {
     sys: 'SYS.04',
     protocol: 'BIOMETRICS // CHASSIS',
-    img: `assets/img/cyber/body.jpg?v=${ASSET_VER}`,
+    img: `assets/img/cyber/tasks.jpg?v=${ASSET_VER}`,
     focal: '74% 24%'
   },
   reading: {
@@ -56,7 +56,7 @@ export const MODULE_HERO_META = {
     sys: 'SYS.08',
     protocol: 'TELEMETRY // PADDOCK',
     img: `assets/img/cyber/f1.jpg?v=${ASSET_VER}`,
-    focal: '74% 26%'
+    focal: '76% 52%'
   },
   settings: {
     sys: 'SYS.09',

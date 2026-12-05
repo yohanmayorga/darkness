@@ -17,7 +17,7 @@ import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import { openModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=4.3.0';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
+import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -294,6 +294,7 @@ function renderHeroDriversHTML(data) {
                 <tr>
                   <th>Ronda</th>
                   <th>Gran Premio</th>
+                  <th>Fecha</th>
                   <th class="num">Parrilla</th>
                   <th class="num">Pos</th>
                   <th class="num">Vueltas</th>
@@ -308,10 +309,8 @@ function renderHeroDriversHTML(data) {
                   return `
                     <tr>
                       <td class="f1-mono">R${String(r.round).padStart(2, '0')}</td>
-                      <td>
-                        <div class="f1-driver-name">${escapeHTML(r.raceName)}</div>
-                        <div class="f1-driver-sub">${escapeHTML(r.date || '')}</div>
-                      </td>
+                      <td><span class="f1-driver-name">${escapeHTML(r.raceName)}</span></td>
+                      <td class="f1-mono f1-driver-sub">${escapeHTML(r.date || '—')}</td>
                       <td class="num">${escapeHTML(res.grid === '0' ? 'PL' : res.grid)}</td>
                       <td class="num"><span class="f1-pos-pill ${res.position === '1' ? 'is-p1' : ''}">${escapeHTML(res.positionText || res.position)}</span></td>
                       <td class="num">${escapeHTML(res.laps || '—')}</td>
@@ -456,6 +455,7 @@ function renderHeroConstructorsHTML(data) {
                 <tr>
                   <th>Ronda</th>
                   <th>Gran Premio</th>
+                  <th>Fecha</th>
                   <th>Resultados de Monoplazas</th>
                   <th class="num">Pts GP</th>
                 </tr>
@@ -470,10 +470,8 @@ function renderHeroConstructorsHTML(data) {
                   return `
                     <tr>
                       <td class="f1-mono">R${String(r.round).padStart(2, '0')}</td>
-                      <td>
-                        <div class="f1-driver-name">${escapeHTML(r.raceName)}</div>
-                        <div class="f1-driver-sub">${escapeHTML(r.date || '')}</div>
-                      </td>
+                      <td><span class="f1-driver-name">${escapeHTML(r.raceName)}</span></td>
+                      <td class="f1-mono f1-driver-sub">${escapeHTML(r.date || '—')}</td>
                       <td class="f1-mono">${escapeHTML(summary || '—')}</td>
                       <td class="num"><strong>+${totalPts}</strong></td>
                     </tr>
@@ -614,6 +612,7 @@ function renderRaceResultsTableHTML(race, showAllColumns = true) {
           <tr>
             <th>Pos</th>
             <th>Piloto</th>
+            <th>Escudería</th>
             ${showAllColumns ? '<th class="num">Parrilla</th><th class="num">+/-</th><th class="num">Vueltas</th>' : ''}
             <th class="num">Tiempo / Estado</th>
             <th class="num">Pts</th>
@@ -625,17 +624,21 @@ function renderRaceResultsTableHTML(race, showAllColumns = true) {
             const isFastest = r.FastestLap?.rank === '1';
             const timeOrStatus = r.Time?.time || r.status || '—';
             const teamColor = getTeamColorVar(r.Constructor);
+            const carNum = r.number || r.Driver.permanentNumber || '';
             return `
               <tr>
                 <td><span class="f1-pos-pill ${isP1 ? 'is-p1' : ''}">${escapeHTML(r.positionText || r.position)}</span></td>
                 <td>
-                  <div class="f1-driver-cell" style="--f1-team-color:${teamColor}">
-                    <span class="f1-driver-name">
-                      ${escapeHTML(r.Driver.givenName)} ${escapeHTML(r.Driver.familyName)}
-                      ${isFastest ? `<span class="f1-fl-badge" title="Vuelta Rápida: ${escapeHTML(r.FastestLap?.Time?.time || '')}">VR ${escapeHTML(r.FastestLap?.Time?.time || '')}</span>` : ''}
-                    </span>
-                    <span class="f1-driver-sub">${escapeHTML(r.Constructor?.name || '')} · #${escapeHTML(r.number || r.Driver.permanentNumber || '—')}</span>
+                  <div class="f1-driver-cell is-inline" style="--f1-team-color:${teamColor}">
+                    <span class="f1-driver-name">${escapeHTML(r.Driver.givenName)} ${escapeHTML(r.Driver.familyName)}</span>
+                    ${carNum ? `<span class="f1-driver-num">#${escapeHTML(carNum)}</span>` : ''}
+                    ${isFastest ? `<span class="f1-fl-badge" title="Vuelta Rápida: ${escapeHTML(r.FastestLap?.Time?.time || '')}">VR ${escapeHTML(r.FastestLap?.Time?.time || '')}</span>` : ''}
                   </div>
+                </td>
+                <td>
+                  <span class="f1-team-cell" style="--f1-team-color:${teamColor}">
+                    <i class="f1-team-dot"></i>${escapeHTML(r.Constructor?.name || '—')}
+                  </span>
                 </td>
                 ${showAllColumns ? `
                   <td class="num">${escapeHTML(r.grid === '0' ? 'PL' : r.grid)}</td>
@@ -666,6 +669,7 @@ function renderQualiResultsTableHTML(quali) {
           <tr>
             <th>Pos</th>
             <th>Piloto</th>
+            <th>Escudería</th>
             <th class="num">Q1</th>
             <th class="num">Q2</th>
             <th class="num">Q3</th>
@@ -674,14 +678,20 @@ function renderQualiResultsTableHTML(quali) {
         <tbody>
           ${results.map(q => {
             const teamColor = getTeamColorVar(q.Constructor);
+            const carNum = q.number || q.Driver?.permanentNumber || '';
             return `
               <tr>
                 <td><span class="f1-pos-pill ${q.position === '1' ? 'is-p1' : ''}">${escapeHTML(q.position)}</span></td>
                 <td>
-                  <div class="f1-driver-cell" style="--f1-team-color:${teamColor}">
+                  <div class="f1-driver-cell is-inline" style="--f1-team-color:${teamColor}">
                     <span class="f1-driver-name">${escapeHTML(q.Driver.givenName)} ${escapeHTML(q.Driver.familyName)}</span>
-                    <span class="f1-driver-sub">${escapeHTML(q.Constructor?.name || '')}</span>
+                    ${carNum ? `<span class="f1-driver-num">#${escapeHTML(carNum)}</span>` : ''}
                   </div>
+                </td>
+                <td>
+                  <span class="f1-team-cell" style="--f1-team-color:${teamColor}">
+                    <i class="f1-team-dot"></i>${escapeHTML(q.Constructor?.name || '—')}
+                  </span>
                 </td>
                 <td class="num">${escapeHTML(q.Q1 || '—')}</td>
                 <td class="num">${escapeHTML(q.Q2 || '—')}</td>
@@ -772,6 +782,8 @@ function renderStandingsTabHTML(data) {
                 <tr>
                   <th>Pos</th>
                   <th>Piloto</th>
+                  <th>Escudería</th>
+                  <th class="f1-pts-col">Progreso</th>
                   <th class="num">Victorias</th>
                   <th class="num">Dif.</th>
                   <th class="num">Puntos</th>
@@ -787,11 +799,18 @@ function renderStandingsTabHTML(data) {
                     <tr>
                       <td><span class="f1-pos-pill ${d.position === '1' ? 'is-p1' : ''}">${escapeHTML(d.position)}</span></td>
                       <td>
-                        <div class="f1-driver-cell" style="--f1-team-color:${teamColor}">
-                          <span class="f1-driver-name">${escapeHTML(d.Driver.givenName)} ${escapeHTML(d.Driver.familyName)} <span class="f1-mono f1-driver-sub">[${escapeHTML(d.Driver.code || d.Driver.permanentNumber || '—')}]</span></span>
-                          <span class="f1-driver-sub">${escapeHTML(d.Constructors?.[0]?.name || '—')} · ${escapeHTML(d.Driver.nationality || '')}</span>
-                          <div class="f1-pts-bar-wrap"><div class="f1-pts-bar" style="width:${pct}%"></div></div>
+                        <div class="f1-driver-cell is-inline" style="--f1-team-color:${teamColor}">
+                          <span class="f1-driver-name">${escapeHTML(d.Driver.givenName)} ${escapeHTML(d.Driver.familyName)}</span>
+                          <span class="f1-driver-num">[${escapeHTML(d.Driver.code || d.Driver.permanentNumber || '—')}]</span>
                         </div>
+                      </td>
+                      <td>
+                        <span class="f1-team-cell" style="--f1-team-color:${teamColor}">
+                          <i class="f1-team-dot"></i>${escapeHTML(d.Constructors?.[0]?.name || '—')}
+                        </span>
+                      </td>
+                      <td class="f1-pts-col" style="--f1-team-color:${teamColor}">
+                        <div class="f1-pts-bar-wrap"><div class="f1-pts-bar" style="width:${pct}%"></div></div>
                       </td>
                       <td class="num">${escapeHTML(d.wins)}</td>
                       <td class="num f1-driver-sub">${diff === 0 ? 'Líder' : `-${diff}`}</td>
@@ -811,6 +830,8 @@ function renderStandingsTabHTML(data) {
                 <tr>
                   <th>Pos</th>
                   <th>Escudería</th>
+                  <th>Nacionalidad</th>
+                  <th class="f1-pts-col">Progreso</th>
                   <th class="num">Victorias</th>
                   <th class="num">Dif.</th>
                   <th class="num">Puntos</th>
@@ -826,11 +847,13 @@ function renderStandingsTabHTML(data) {
                     <tr>
                       <td><span class="f1-pos-pill ${c.position === '1' ? 'is-p1' : ''}">${escapeHTML(c.position)}</span></td>
                       <td>
-                        <div class="f1-driver-cell" style="--f1-team-color:${teamColor}">
+                        <div class="f1-driver-cell is-inline" style="--f1-team-color:${teamColor}">
                           <span class="f1-driver-name">${escapeHTML(c.Constructor.name)}</span>
-                          <span class="f1-driver-sub">${escapeHTML(c.Constructor.nationality || '')}</span>
-                          <div class="f1-pts-bar-wrap"><div class="f1-pts-bar" style="width:${pct}%"></div></div>
                         </div>
+                      </td>
+                      <td class="f1-driver-sub">${escapeHTML(c.Constructor.nationality || '—')}</td>
+                      <td class="f1-pts-col" style="--f1-team-color:${teamColor}">
+                        <div class="f1-pts-bar-wrap"><div class="f1-pts-bar" style="width:${pct}%"></div></div>
                       </td>
                       <td class="num">${escapeHTML(c.wins)}</td>
                       <td class="num f1-driver-sub">${diff === 0 ? 'Líder' : `-${diff}`}</td>

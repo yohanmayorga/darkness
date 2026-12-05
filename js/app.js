@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=6.9.29';
+import { initRouter, getActiveRoute } from './router.js?v=6.9.32';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -10,17 +10,31 @@ import {
 import { icon } from './components/icons.js?v=3.4.0';
 import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=6.9.0';
 import { initGlobalSearch } from './components/search.js?v=1.3.1';
-import { hudFrameOrnaments } from './components/hudFrame.js?v=1.0.0';
+import { hudFrameOrnaments } from './components/hudFrame.js?v=1.2.0';
 import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.2.1';
+} from './components/cyberArt.js?v=1.3.0';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
 const PIN_UNLOCKED_KEY = 'darkness_pin_unlocked';
+const THEME_DARK_DEFAULT_FLAG = 'darkness_theme_dark_default_v1';
 let shellInitialized = false;
+
+/**
+ * Modo Oscuro por defecto. La migración única fuerza 'dark' una sola vez
+ * (antes se guardaba 'light' automáticamente); luego se respeta la elección del usuario.
+ */
+function getInitialTheme() {
+  if (!localStorage.getItem(THEME_DARK_DEFAULT_FLAG)) {
+    localStorage.setItem(THEME_DARK_DEFAULT_FLAG, '1');
+    localStorage.setItem(THEME_KEY, 'dark');
+    return 'dark';
+  }
+  return localStorage.getItem(THEME_KEY) || 'dark';
+}
 
 const NAV_ITEMS = [
   { path: '/dashboard', label: 'Dashboard', shortLabel: 'Inicio', icon: 'dashboard' },
@@ -35,7 +49,7 @@ const NAV_ITEMS = [
 ];
 
 function applyTheme(theme) {
-  const valid = theme === 'dark' ? 'dark' : 'light';
+  const valid = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', valid);
   localStorage.setItem(THEME_KEY, valid);
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -116,8 +130,8 @@ function repaintMementoCanvas() {
 function initShell() {
   const shell = document.getElementById('app-shell');
 
-  // 1. Mantener tema guardado o iniciar en Modo Claro (Light) por defecto
-  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  // 1. Mantener tema guardado o iniciar en Modo Oscuro (Dark) por defecto
+  applyTheme(getInitialTheme());
 
   // 2. Estado colapsado de sidebar en escritorio
   if (localStorage.getItem(SIDEBAR_KEY) === '1') {
@@ -554,7 +568,7 @@ function initCyberRadGlitch() {
 }
 
 async function bootstrapApp() {
-  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  applyTheme(getInitialTheme());
 
   if (sessionStorage.getItem(PIN_UNLOCKED_KEY) === '1') {
     const fb = await getFirebaseClient();

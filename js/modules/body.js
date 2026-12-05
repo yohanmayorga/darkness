@@ -6,7 +6,7 @@ import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
 import { downloadXlsx } from '../utils/excel.js?v=1.0.0';
-import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
+import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
 
 const BODY_METRICS_META = [
   { key: 'weightKg', label: 'Peso', unit: 'kg', step: '0.1', placeholder: '74.5' },

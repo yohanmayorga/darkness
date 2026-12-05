@@ -5,7 +5,8 @@
 export function hudFrameOrnaments() {
   return `
     <svg class="cyber-frame-ornament cyber-frame-tl" viewBox="0 0 180 42" aria-hidden="true">
-      <polygon points="0,0 180,0 162,16 42,16 26,32 0,32" fill="var(--cyber-hud-armor)"/>
+      <polygon points="0,0 180,0 162,16 42,16 26,32 0,32" fill="var(--cyber-hud-armor)" stroke="var(--cyber-hud-armor-edge)" stroke-width="0.9"/>
+      <polyline points="1,1 178,1 161,15" fill="none" stroke="var(--cyber-hud-armor-hi)" stroke-width="1.2"/>
       <g stroke="var(--cyber-hud-armor-contrast)" stroke-width="2.2">
         <line x1="16" y1="28" x2="24" y2="20"/>
         <line x1="23" y1="28" x2="31" y2="20"/>
@@ -37,14 +38,14 @@ export function hudFrameOrnaments() {
     </svg>
 
     <svg class="cyber-frame-ornament cyber-frame-left" viewBox="0 0 20 140" aria-hidden="true">
-      <polygon points="0,0 10,10 10,130 0,140" fill="var(--cyber-hud-armor)"/>
+      <polygon points="0,0 10,10 10,130 0,140" fill="var(--cyber-hud-armor)" stroke="var(--cyber-hud-armor-edge)" stroke-width="0.7"/>
       <polyline points="15,18 15,122" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.1"/>
       <circle cx="15" cy="48" r="2" fill="var(--cyber-hud-line)"/>
       <circle cx="15" cy="94" r="2" fill="var(--cyber-hud-line)"/>
     </svg>
 
     <svg class="cyber-frame-ornament cyber-frame-right" viewBox="0 0 28 170" aria-hidden="true">
-      <polygon points="28,0 16,12 16,136 28,148" fill="var(--cyber-hud-armor)"/>
+      <polygon points="28,0 16,12 16,136 28,148" fill="var(--cyber-hud-armor)" stroke="var(--cyber-hud-armor-edge)" stroke-width="0.7"/>
       <polyline points="8,8 8,66 14,76 14,116" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.1"/>
       <circle cx="8" cy="8" r="2.4" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.2"/>
       <g stroke="var(--cyber-hud-accent)" stroke-width="2">
@@ -56,7 +57,7 @@ export function hudFrameOrnaments() {
     </svg>
 
     <svg class="cyber-frame-ornament cyber-frame-bl" viewBox="0 0 210 30" aria-hidden="true">
-      <polygon points="0,30 0,10 140,10 158,24 210,24 210,30" fill="var(--cyber-hud-armor)"/>
+      <polygon points="0,30 0,10 140,10 158,24 210,24 210,30" fill="var(--cyber-hud-armor)" stroke="var(--cyber-hud-armor-edge)" stroke-width="0.7"/>
       <g stroke="var(--cyber-hud-armor-contrast)" stroke-width="1.8">
         <line x1="58" y1="25" x2="66" y2="15"/>
         <line x1="64" y1="25" x2="72" y2="15"/>

@@ -28,27 +28,14 @@
   gap: 8px;
   min-height: 245px;
   padding: 8px 6px 10px;
-  background-image: var(--cyber-grid);
-  background-size: 16px 16px;
+  background-image: var(--cyber-grid), var(--hud-metal-well);
+  background-size: 16px 16px, 16px 16px, 100% 100%;
   background-color: var(--hud-bg-elevated);
-  border: 1px solid var(--hud-border-subtle);
+  border: 1px solid var(--hud-border);
+  box-shadow: var(--hud-well-shadow);
   border-radius: var(--radius-sm);
   position: relative;
   overflow: hidden;
-}
-
-.hcyber-scanline {
-  position: absolute;
-  inset: -40% 0 auto 0;
-  height: 36%;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    var(--hud-accent-subtle) 50%,
-    transparent 100%
-  );
-  pointer-events: none;
-  animation: hcyberScanSweep 4.8s linear infinite;
 }
 
 .hcyber-svg {
@@ -113,6 +100,8 @@
   gap: 8px;
   padding: 8px 9px;
   background-color: var(--hud-bg);
+  background-image: var(--hud-metal-subpanel);
+  box-shadow: var(--hud-subpanel-highlight);
   border: 1px solid var(--hud-border-subtle);
   border-radius: var(--radius-sm);
 }
@@ -389,11 +378,6 @@
   50% { opacity: 0.25; }
 }
 
-@keyframes hcyberScanSweep {
-  0% { transform: translateY(0%); }
-  100% { transform: translateY(420%); }
-}
-
 @keyframes hcyberEqPulse {
   0%, 100% { transform: scaleY(0.28); opacity: 0.55; }
   50% { transform: scaleY(1); opacity: 1; }
@@ -407,7 +391,6 @@
   .hcyber-core-pulse,
   .hcyber-led-pulse,
   .hcyber-cell.is-lead,
-  .hcyber-scanline,
   .hcyber-eq i {
     animation: none;
   }
@@ -667,9 +650,9 @@
   bottom: 0;
   width: var(--memento-sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--cyber-aside-rail);
-  background-position: 0 0;
-  background-size: 6px 100%;
+  background-image: var(--cyber-aside-rail), var(--hud-metal-sidebar);
+  background-position: 0 0, 0 0;
+  background-size: 6px 100%, 100% 100%;
   background-repeat: no-repeat;
   border-left: 1px solid var(--border-subtle);
   padding: 16px 14px 16px 20px;
@@ -744,6 +727,8 @@
   margin-bottom: 14px;
   border-radius: var(--radius-md);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--hud-metal-well);
+  box-shadow: var(--hud-well-shadow);
   border: 1px solid var(--border-subtle);
 }
 
@@ -791,6 +776,11 @@
   text-align: left;
   border-radius: var(--radius-md);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--row-hatch), var(--row-sheen), var(--hud-metal-subpanel);
+  background-repeat: no-repeat;
+  background-size: 42px 3px, 100% 100%, 100% 100%;
+  background-position: right 10px top 0, 0 0, 0 0;
+  box-shadow: var(--hud-subpanel-highlight);
   border: 1px solid var(--border-subtle);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }

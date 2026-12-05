@@ -21,7 +21,7 @@ import {
   setCyberHeadersEnabled,
   computeTelemetryWave,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.2.0';
+} from '../components/cyberArt.js?v=1.3.0';
 
 const calState = { year: null, month: null, selectedDate: '' };
 

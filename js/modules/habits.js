@@ -3,9 +3,9 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
-import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.2.0';
+import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
@@ -351,7 +351,6 @@ function buildDailyCyberProgress(habits, today) {
       <span class="cyber-tag">${isToday ? 'SYNC.24H' : 'LOG.DAY'}</span>
     </div>
     <div class="habit-cyber-stage is-tone-${tone}" style="--hcyber-color:${strokeVar};">
-      <div class="hcyber-scanline" aria-hidden="true"></div>
       <svg class="hcyber-svg" viewBox="0 0 280 280" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Progreso diario de hábitos: ${pctNum !== null ? `${pctNum}% (${doneCount} de ${totalCount})` : 'sin hábitos programados'}">
         <defs>
           <filter id="hcyber-glow" x="-30%" y="-30%" width="160%" height="160%">

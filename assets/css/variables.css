@@ -2,123 +2,142 @@
 [data-theme="dark"] {
   color-scheme: dark;
   /* ==========================================
-     Paleta Cyberpunk Monocromática — Modo Oscuro
+     Paleta Cyberpunk Robótica Metálica — Modo Oscuro
      ========================================== */
-  --bg-canvas: #07070A;
-  --bg-surface: #0B0B0E;
-  --bg-surface-elevated: #121216;
-  --bg-surface-hover: #19191F;
-  --bg-surface-active: #22222A;
-  --bg-glass: rgba(8, 8, 10, 0.90);
-  --bg-backdrop: rgba(0, 0, 0, 0.80);
+  --bg-canvas: #040507;
+  --bg-surface: #0A0B0E;
+  --bg-surface-elevated: #121419;
+  --bg-surface-hover: #1A1D24;
+  --bg-surface-active: #232730;
+  --bg-glass: rgba(7, 8, 11, 0.92);
+  --bg-backdrop: rgba(0, 0, 0, 0.84);
 
   /* Texto */
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #6E6E78;
-  --text-inverse: #050507;
+  --text-primary: #F2F4F8;
+  --text-secondary: #A3A9B5;
+  --text-muted: #6C727F;
+  --text-inverse: #050608;
 
-  /* Acentos Plata / Titanio */
-  --accent-primary: #E4E4E7;
+  /* Acentos Plata / Titanio Anodizado */
+  --accent-primary: #E2E6EE;
   --accent-primary-hover: #FFFFFF;
-  --accent-secondary: #3F3F46;
-  --accent-subtle: rgba(228, 228, 231, 0.08);
-  --accent-Glow: rgba(228, 228, 231, 0.18);
+  --accent-secondary: #3A3F4B;
+  --accent-subtle: rgba(226, 230, 238, 0.08);
+  --accent-Glow: rgba(226, 230, 238, 0.20);
 
   /* Acento Cyberpunk Puntual: Amarillo sobre Negro */
   --cyber-yellow: #F5E642;
-  --cyber-yellow-bg: #000000;
-  --cyber-yellow-border: rgba(245, 230, 66, 0.45);
-  --cyber-clock-fg: #F4F4F5;
-  --cyber-clock-muted: #A1A1AA;
-  --cyber-lock-backdrop: rgba(4, 4, 7, 0.56);
+  --cyber-yellow-bg: #050608;
+  --cyber-yellow-border: rgba(245, 230, 66, 0.42);
+  --cyber-clock-fg: #F2F4F8;
+  --cyber-clock-muted: #A3A9B5;
+  --cyber-lock-backdrop: rgba(3, 4, 6, 0.64);
   --cyber-lock-scanline: rgba(255, 255, 255, 0.025);
-  --cyber-lock-hazard: repeating-linear-gradient(-45deg, rgba(245, 230, 66, 0.92) 0 6px, #07070A 6px 12px);
-  --cyber-lock-glow: 0 0 28px rgba(245, 230, 66, 0.16), 0 20px 50px rgba(0, 0, 0, 0.85);
-  --cyber-lock-ring: rgba(245, 230, 66, 0.28);
+  --cyber-lock-hazard: repeating-linear-gradient(-45deg, rgba(245, 230, 66, 0.92) 0 6px, #050608 6px 12px);
+  --cyber-lock-glow: 0 0 26px rgba(210, 218, 232, 0.08), 0 20px 50px rgba(0, 0, 0, 0.88);
+  --cyber-lock-ring: rgba(214, 220, 232, 0.24);
   --cyber-lock-rad-glow-min: rgba(245, 230, 66, 0.22);
   --cyber-lock-rad-glow-max: rgba(245, 230, 66, 0.62);
-  --cyber-hud-armor: #F5E642;
-  --cyber-hud-armor-contrast: #07070A;
-  --cyber-hud-line: rgba(255, 255, 255, 0.42);
-  --cyber-hud-accent: #F5E642;
-  --cyber-hud-frame-bg: #0B0B0E;
-  --cyber-hud-frame-border: rgba(245, 230, 66, 0.38);
+  --cyber-hud-armor: #2A2E38;
+  --cyber-hud-armor-hi: rgba(236, 241, 250, 0.38);
+  --cyber-hud-armor-edge: rgba(214, 220, 232, 0.30);
+  --cyber-hud-armor-contrast: #060709;
+  --cyber-hud-line: rgba(212, 218, 230, 0.44);
+  --cyber-hud-accent: #C8D0DC;
+  --cyber-hud-frame-bg: #08090D;
+  --cyber-hud-frame-border: rgba(208, 215, 228, 0.22);
 
   /* Patrones HUD / Distópicos */
-  --cyber-grid: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  --cyber-stripe: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 4px, transparent 4px 8px);
-  --cyber-stripe-strong: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.24) 0 5px, transparent 5px 10px);
-  --cyber-aside-rail: repeating-linear-gradient(-45deg, rgba(245, 230, 66, 0.88) 0 4px, transparent 4px 9px);
-  --cyber-bracket: rgba(255, 255, 255, 0.34);
+  --cyber-grid: linear-gradient(to right, rgba(226, 232, 242, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(226, 232, 242, 0.028) 1px, transparent 1px);
+  --cyber-stripe: repeating-linear-gradient(-45deg, rgba(226, 232, 242, 0.10) 0 4px, transparent 4px 8px);
+  --cyber-stripe-strong: repeating-linear-gradient(-45deg, rgba(226, 232, 242, 0.24) 0 5px, transparent 5px 10px);
+  --cyber-aside-rail: repeating-linear-gradient(-45deg, rgba(196, 204, 218, 0.38) 0 4px, transparent 4px 9px);
+  --cyber-bracket: rgba(226, 232, 242, 0.38);
 
-  /* Fondo Cyber-HUD Dinámico (Modo Oscuro) */
+  /* Fondo Cyber-HUD Dinámico (Obsidiana + Reflejo de Estudio Metálico) */
   --hud-ambient-glow:
-    radial-gradient(ellipse 68% 52% at 14% 8%, rgba(228, 228, 235, 0.065) 0%, transparent 64%),
-    radial-gradient(ellipse 52% 46% at 88% 92%, rgba(245, 230, 66, 0.035) 0%, transparent 62%),
-    radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.42) 100%);
-  --hud-blueprint-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0V96' fill='none' stroke='rgba(255,255,255,0.055)' stroke-width='1'/%3E%3Cg fill='rgba(255,255,255,0.09)'%3E%3Ccircle cx='24' cy='24' r='0.8'/%3E%3Ccircle cx='48' cy='24' r='0.8'/%3E%3Ccircle cx='72' cy='24' r='0.8'/%3E%3Ccircle cx='24' cy='48' r='0.8'/%3E%3Ccircle cx='48' cy='48' r='0.8'/%3E%3Ccircle cx='72' cy='48' r='0.8'/%3E%3Ccircle cx='24' cy='72' r='0.8'/%3E%3Ccircle cx='48' cy='72' r='0.8'/%3E%3Ccircle cx='72' cy='72' r='0.8'/%3E%3C/g%3E%3Cpath d='M0 4.5V0h4.5M91.5 0H96v4.5M0 91.5V96h4.5' fill='none' stroke='rgba(255,255,255,0.20)' stroke-width='1'/%3E%3C/svg%3E");
-  --hud-circuit-stroke: rgba(255, 255, 255, 0.18);
-  --hud-circuit-node: rgba(245, 230, 66, 0.72);
-  --hud-panel-fill: rgba(255, 255, 255, 0.048);
-  --hud-panel-stroke: rgba(255, 255, 255, 0.17);
-  --hud-graphic-ink: rgba(244, 244, 245, 0.34);
-  --hud-graphic-soft: rgba(244, 244, 245, 0.14);
-  --hud-graphic-accent: rgba(245, 230, 66, 0.85);
-  --hud-giant-num: rgba(244, 244, 245, 0.11);
-  --hud-watermark-stroke: rgba(255, 255, 255, 0.28);
-  --hud-watermark-meta: rgba(255, 255, 255, 0.48);
-  --hud-ruler-tick: rgba(255, 255, 255, 0.24);
-  --hud-ruler-tick-major: rgba(255, 255, 255, 0.48);
-  --hud-glitch-a: rgba(245, 230, 66, 0.65);
-  --hud-glitch-b: rgba(56, 189, 248, 0.55);
-  --hud-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    radial-gradient(ellipse 66% 50% at 16% 6%, rgba(214, 222, 236, 0.075) 0%, transparent 62%),
+    radial-gradient(ellipse 54% 44% at 86% 90%, rgba(148, 158, 176, 0.045) 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.58) 100%);
+  --hud-blueprint-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0V96' fill='none' stroke='rgba(226,232,242,0.045)' stroke-width='1'/%3E%3Cg fill='rgba(226,232,242,0.08)'%3E%3Ccircle cx='24' cy='24' r='0.8'/%3E%3Ccircle cx='48' cy='24' r='0.8'/%3E%3Ccircle cx='72' cy='24' r='0.8'/%3E%3Ccircle cx='24' cy='48' r='0.8'/%3E%3Ccircle cx='48' cy='48' r='0.8'/%3E%3Ccircle cx='72' cy='48' r='0.8'/%3E%3Ccircle cx='24' cy='72' r='0.8'/%3E%3Ccircle cx='48' cy='72' r='0.8'/%3E%3Ccircle cx='72' cy='72' r='0.8'/%3E%3C/g%3E%3Cpath d='M0 4.5V0h4.5M91.5 0H96v4.5M0 91.5V96h4.5' fill='none' stroke='rgba(226,232,242,0.18)' stroke-width='1'/%3E%3C/svg%3E");
+  --hud-circuit-stroke: rgba(214, 220, 232, 0.16);
+  --hud-circuit-node: rgba(208, 216, 228, 0.65);
+  --hud-panel-fill: rgba(214, 222, 236, 0.038);
+  --hud-panel-stroke: rgba(214, 222, 236, 0.14);
+  --hud-graphic-ink: rgba(226, 232, 242, 0.30);
+  --hud-graphic-soft: rgba(226, 232, 242, 0.12);
+  --hud-graphic-accent: rgba(214, 222, 236, 0.72);
+  --hud-giant-num: rgba(226, 232, 242, 0.09);
+  --hud-watermark-stroke: rgba(226, 232, 242, 0.24);
+  --hud-watermark-meta: rgba(226, 232, 242, 0.44);
+  --hud-ruler-tick: rgba(226, 232, 242, 0.22);
+  --hud-ruler-tick-major: rgba(226, 232, 242, 0.44);
+  --hud-glitch-a: rgba(226, 232, 242, 0.55);
+  --hud-glitch-b: rgba(56, 189, 248, 0.48);
+  --hud-card-highlight: inset 0 1px 0 rgba(236, 241, 250, 0.15), inset 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.86);
+  --hud-subpanel-highlight: inset 0 1px 0 rgba(236, 241, 250, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+  --hud-well-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
-  /* Bordes y Divisores */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.15);
-  --border-strong: rgba(255, 255, 255, 0.30);
-  --border-focus: #E4E4E7;
+  /* Texturas Cyberpunk de Tarjetas (líneas de conexión PCB, nodos, scanlines y brillo especular) */
+  --card-circuit-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='150' viewBox='0 0 260 150'%3E%3Cdefs%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='48' y1='0' x2='260' y2='0'%3E%3Cstop offset='0' stop-color='rgb(214,222,236)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(214,222,236)' stop-opacity='0.25'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23f)' stroke-width='1'%3E%3Cpath d='M260 22H206L188 40H128L112 56'/%3E%3Cpath d='M260 52H220L204 68H160'/%3E%3Cpath d='M260 84H236L220 100H176L158 118H76'/%3E%3Cpath d='M260 114H244L230 128H196'/%3E%3Cpath d='M206 150V132L216 122'/%3E%3Ccircle cx='112' cy='56' r='2.4'/%3E%3Ccircle cx='160' cy='68' r='2.4'/%3E%3Ccircle cx='76' cy='118' r='2.4'/%3E%3Ccircle cx='196' cy='128' r='2.4'/%3E%3C/g%3E%3Cg fill='rgb(214,222,236)' fill-opacity='0.2'%3E%3Crect x='186' y='38' width='3.5' height='3.5'/%3E%3Crect x='218' y='98' width='3.5' height='3.5'/%3E%3Crect x='242' y='20' width='3.5' height='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-trace-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130' viewBox='0 0 240 130'%3E%3Cdefs%3E%3ClinearGradient id='t' gradientUnits='userSpaceOnUse' x1='45' y1='0' x2='240' y2='0'%3E%3Cstop offset='0' stop-color='rgb(214,222,236)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(214,222,236)' stop-opacity='0.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23t)' stroke-width='1'%3E%3Cpath d='M240 28H186L168 46H104'/%3E%3Cpath d='M240 54H202L186 70H138L124 84'/%3E%3Cpath d='M240 82H214L198 98H164'/%3E%3Cpath d='M174 0V14L160 28H116'/%3E%3Ccircle cx='104' cy='46' r='2.4'/%3E%3Ccircle cx='124' cy='84' r='2.4'/%3E%3Ccircle cx='164' cy='98' r='2.2'/%3E%3Ccircle cx='116' cy='28' r='2.2'/%3E%3C/g%3E%3Cg fill='rgb(214,222,236)' fill-opacity='0.18'%3E%3Crect x='184' y='26' width='3.5' height='3.5'/%3E%3Crect x='200' y='52' width='3.5' height='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-scan-texture: repeating-linear-gradient(0deg, rgba(226, 232, 242, 0.014) 0 1px, transparent 1px 3px);
+  --card-spec-glow: radial-gradient(ellipse 65% 55% at 0% 0%, rgba(230, 236, 246, 0.07) 0%, transparent 70%);
+  --row-sheen: linear-gradient(90deg, rgba(226, 232, 242, 0.05) 0%, transparent 38%);
+  --row-hatch: repeating-linear-gradient(-45deg, rgba(226, 232, 242, 0.20) 0 2px, transparent 2px 5px);
+
+  /* Bordes y Divisores Metálicos */
+  --border-subtle: rgba(214, 220, 232, 0.09);
+  --border-default: rgba(214, 220, 232, 0.16);
+  --border-strong: rgba(228, 234, 244, 0.32);
+  --border-focus: #E2E6EE;
 
   /* Colores Semánticos Sobrios */
   --status-success: #34D399;
-  --status-success-bg: rgba(52, 211, 153, 0.1);
+  --status-success-bg: rgba(52, 211, 153, 0.10);
   --status-warning: #F5E642;
-  --status-warning-bg: #000000;
+  --status-warning-bg: rgba(245, 230, 66, 0.08);
   --status-danger: #F87171;
-  --status-danger-bg: rgba(248, 113, 113, 0.12);
+  --status-danger-bg: rgba(248, 113, 113, 0.11);
   --status-info: #38BDF8;
-  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-info-bg: rgba(56, 189, 248, 0.13);
 
   /* Sombras */
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.6);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.75);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.9);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.68);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.80);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.92);
 
-  /* Superficies HUD con Contraste Suave (Tarjetas / KPIs / Modales) */
-  --hud-bg: rgba(18, 18, 23, 0.88);
-  --hud-bg-header: #0C0C10;
-  --hud-bg-elevated: #181820;
-  --hud-bg-hover: #20202A;
-  --hud-kpi-bg: rgba(14, 14, 19, 0.86);
-  --hud-kpi-value: #F4F4F5;
-  --hud-text: #F4F4F5;
-  --hud-text-secondary: #A8A8B3;
-  --hud-text-muted: #70707C;
-  --hud-accent: #E4E4E7;
+  /* Superficies Robóticas Anodizadas (Gunmetal / Titanio / Visor Obsidiana) */
+  --hud-bg: #0E1015;
+  --hud-bg-header: #06070A;
+  --hud-bg-elevated: #14171E;
+  --hud-bg-hover: #1C2029;
+  --hud-kpi-bg: #0C0E13;
+  --hud-metal-card: linear-gradient(158deg, rgba(36, 40, 49, 0.95) 0%, rgba(17, 19, 24, 0.96) 46%, rgba(8, 9, 13, 0.99) 100%);
+  --hud-metal-frame: linear-gradient(162deg, rgba(34, 38, 47, 0.96) 0%, rgba(15, 17, 22, 0.97) 50%, rgba(7, 8, 11, 0.99) 100%);
+  --hud-metal-header: linear-gradient(90deg, #050608 0%, #0D1015 52%, #07080B 100%);
+  --hud-metal-well: linear-gradient(170deg, rgba(22, 25, 32, 0.92) 0%, rgba(9, 10, 14, 0.96) 56%, rgba(5, 6, 9, 0.99) 100%);
+  --hud-metal-subpanel: linear-gradient(162deg, #1B1F27 0%, #101217 100%);
+  --hud-metal-kpi: linear-gradient(155deg, rgba(39, 43, 53, 0.95) 0%, rgba(16, 18, 23, 0.96) 56%, rgba(8, 9, 13, 0.99) 100%);
+  --hud-metal-sidebar: linear-gradient(180deg, #111319 0%, #07080B 100%);
+  --hud-kpi-value: #F2F4F8;
+  --hud-text: #F2F4F8;
+  --hud-text-secondary: #A6ACB8;
+  --hud-text-muted: #6E7482;
+  --hud-accent: #E2E6EE;
   --hud-accent-hover: #FFFFFF;
-  --hud-accent-subtle: rgba(255, 255, 255, 0.07);
-  --hud-border-subtle: rgba(255, 255, 255, 0.08);
-  --hud-border: rgba(255, 255, 255, 0.14);
-  --hud-border-strong: rgba(255, 255, 255, 0.28);
-  --hud-bracket: rgba(255, 255, 255, 0.42);
-  --hud-stripe: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 4px, transparent 4px 8px);
-  --hud-stripe-strong: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 0 5px, transparent 5px 10px);
-  --hud-chart-bar: rgba(244, 244, 245, 0.32);
-  --hud-chart-grid: rgba(255, 255, 255, 0.06);
-  --hud-chart-fill: rgba(244, 244, 245, 0.08);
-  --hud-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --hud-accent-subtle: rgba(226, 232, 242, 0.07);
+  --hud-border-subtle: rgba(214, 220, 232, 0.09);
+  --hud-border: rgba(214, 220, 232, 0.16);
+  --hud-border-strong: rgba(228, 234, 244, 0.32);
+  --hud-bracket: rgba(226, 232, 242, 0.48);
+  --hud-stripe: repeating-linear-gradient(-45deg, rgba(226, 232, 242, 0.10) 0 4px, transparent 4px 8px);
+  --hud-stripe-strong: repeating-linear-gradient(-45deg, rgba(226, 232, 242, 0.24) 0 5px, transparent 5px 10px);
+  --hud-chart-bar: rgba(226, 232, 242, 0.32);
+  --hud-chart-grid: rgba(226, 232, 242, 0.06);
+  --hud-chart-fill: rgba(226, 232, 242, 0.08);
+  --hud-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.45);
 
   /* Gráficos y Memento Mori */
   --chart-line: #E4E4E7;
@@ -177,12 +196,14 @@
   --cyber-lock-ring: rgba(9, 9, 11, 0.22);
   --cyber-lock-rad-glow-min: rgba(245, 230, 66, 0.22);
   --cyber-lock-rad-glow-max: rgba(245, 230, 66, 0.62);
-  --cyber-hud-armor: #141418;
-  --cyber-hud-armor-contrast: #F5E642;
-  --cyber-hud-line: rgba(17, 17, 20, 0.36);
-  --cyber-hud-accent: #141418;
-  --cyber-hud-frame-bg: #FFFFFF;
-  --cyber-hud-frame-border: rgba(17, 17, 20, 0.28);
+  --cyber-hud-armor: #242832;
+  --cyber-hud-armor-hi: rgba(255, 255, 255, 0.34);
+  --cyber-hud-armor-edge: rgba(17, 19, 24, 0.42);
+  --cyber-hud-armor-contrast: #ECEEF4;
+  --cyber-hud-line: rgba(17, 19, 24, 0.38);
+  --cyber-hud-accent: #242832;
+  --cyber-hud-frame-bg: #F6F7FA;
+  --cyber-hud-frame-border: rgba(17, 19, 24, 0.26);
 
   /* Patrones HUD / Distópicos */
   --cyber-grid: linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
@@ -212,7 +233,17 @@
   --hud-ruler-tick-major: rgba(17, 17, 24, 0.55);
   --hud-glitch-a: rgba(220, 38, 38, 0.45);
   --hud-glitch-b: rgba(2, 132, 199, 0.45);
-  --hud-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --hud-card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 1px 0 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(17, 20, 28, 0.08);
+  --hud-subpanel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(17, 20, 28, 0.06);
+  --hud-well-shadow: inset 0 2px 6px rgba(17, 20, 28, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* Texturas Cyberpunk de Tarjetas (líneas de conexión grafito para Modo Claro) */
+  --card-circuit-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='150' viewBox='0 0 260 150'%3E%3Cdefs%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='48' y1='0' x2='260' y2='0'%3E%3Cstop offset='0' stop-color='rgb(24,28,38)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(24,28,38)' stop-opacity='0.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23f)' stroke-width='1'%3E%3Cpath d='M260 22H206L188 40H128L112 56'/%3E%3Cpath d='M260 52H220L204 68H160'/%3E%3Cpath d='M260 84H236L220 100H176L158 118H76'/%3E%3Cpath d='M260 114H244L230 128H196'/%3E%3Cpath d='M206 150V132L216 122'/%3E%3Ccircle cx='112' cy='56' r='2.4'/%3E%3Ccircle cx='160' cy='68' r='2.4'/%3E%3Ccircle cx='76' cy='118' r='2.4'/%3E%3Ccircle cx='196' cy='128' r='2.4'/%3E%3C/g%3E%3Cg fill='rgb(24,28,38)' fill-opacity='0.18'%3E%3Crect x='186' y='38' width='3.5' height='3.5'/%3E%3Crect x='218' y='98' width='3.5' height='3.5'/%3E%3Crect x='242' y='20' width='3.5' height='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-trace-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130' viewBox='0 0 240 130'%3E%3Cdefs%3E%3ClinearGradient id='t' gradientUnits='userSpaceOnUse' x1='45' y1='0' x2='240' y2='0'%3E%3Cstop offset='0' stop-color='rgb(24,28,38)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(24,28,38)' stop-opacity='0.18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23t)' stroke-width='1'%3E%3Cpath d='M240 28H186L168 46H104'/%3E%3Cpath d='M240 54H202L186 70H138L124 84'/%3E%3Cpath d='M240 82H214L198 98H164'/%3E%3Cpath d='M174 0V14L160 28H116'/%3E%3Ccircle cx='104' cy='46' r='2.4'/%3E%3Ccircle cx='124' cy='84' r='2.4'/%3E%3Ccircle cx='164' cy='98' r='2.2'/%3E%3Ccircle cx='116' cy='28' r='2.2'/%3E%3C/g%3E%3Cg fill='rgb(24,28,38)' fill-opacity='0.16'%3E%3Crect x='184' y='26' width='3.5' height='3.5'/%3E%3Crect x='200' y='52' width='3.5' height='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  --card-scan-texture: repeating-linear-gradient(0deg, rgba(17, 20, 28, 0.012) 0 1px, transparent 1px 3px);
+  --card-spec-glow: radial-gradient(ellipse 65% 55% at 0% 0%, rgba(255, 255, 255, 0.7) 0%, transparent 70%);
+  --row-sheen: linear-gradient(90deg, rgba(255, 255, 255, 0.6) 0%, transparent 38%);
+  --row-hatch: repeating-linear-gradient(-45deg, rgba(17, 20, 28, 0.22) 0 2px, transparent 2px 5px);
 
   /* Bordes y Divisores */
   --border-subtle: rgba(0, 0, 0, 0.08);
@@ -235,12 +266,19 @@
   --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.20);
 
-  /* Superficies HUD con Contraste Suave (Modo Claro Cyberpunk) */
-  --hud-bg: rgba(252, 252, 255, 0.90);
-  --hud-bg-header: #E3E3EA;
-  --hud-bg-elevated: #F1F1F6;
-  --hud-bg-hover: #E6E6EE;
-  --hud-kpi-bg: rgba(247, 247, 251, 0.88);
+  /* Superficies HUD Metálicas (Aluminio Anodizado / Modo Claro) */
+  --hud-bg: rgba(250, 251, 254, 0.94);
+  --hud-bg-header: #DFE2EA;
+  --hud-bg-elevated: #EEF0F5;
+  --hud-bg-hover: #E3E6EE;
+  --hud-kpi-bg: rgba(246, 247, 251, 0.94);
+  --hud-metal-card: linear-gradient(158deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 243, 248, 0.96) 52%, rgba(230, 233, 241, 0.98) 100%);
+  --hud-metal-frame: linear-gradient(162deg, rgba(255, 255, 255, 0.98) 0%, rgba(239, 242, 247, 0.97) 54%, rgba(227, 231, 239, 0.99) 100%);
+  --hud-metal-header: linear-gradient(90deg, #DBDDE6 0%, #E7E9F0 52%, #D9DCE5 100%);
+  --hud-metal-well: linear-gradient(170deg, #ECEEF3 0%, #E3E6ED 58%, #DBDFe8 100%);
+  --hud-metal-subpanel: linear-gradient(162deg, #F7F8FB 0%, #E9ECF2 100%);
+  --hud-metal-kpi: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 242, 247, 0.96) 58%, rgba(228, 232, 240, 0.98) 100%);
+  --hud-metal-sidebar: linear-gradient(180deg, #F4F5F9 0%, #E5E8F0 100%);
   --hud-kpi-value: #111114;
   --hud-text: #111114;
   --hud-text-secondary: #4B4B55;
@@ -358,12 +396,13 @@
   --cyber-stage-shadow: 0 12px 28px rgba(17, 17, 24, 0.18);
 }
 
-/* Barra lateral oscura suavizada en Modo Claro */
+/* Barra lateral oscura metálica en Modo Claro */
 [data-theme="light"] .sidebar {
-  --bg-surface: #1F2026;
-  --bg-surface-elevated: #282931;
-  --bg-surface-hover: #31323C;
-  --bg-surface-active: #383945;
+  --bg-surface: #1B1D24;
+  --bg-surface-elevated: #242730;
+  --bg-surface-hover: #2D313C;
+  --bg-surface-active: #353A47;
+  --hud-metal-sidebar: linear-gradient(180deg, #232630 0%, #16181F 100%);
   --text-primary: #F4F4F5;
   --text-secondary: #B4B4BE;
   --text-muted: #7C7C88;

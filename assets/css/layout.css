@@ -14,6 +14,8 @@
 .sidebar {
   width: var(--sidebar-width);
   background-color: var(--bg-surface);
+  background-image: var(--hud-metal-sidebar);
+  box-shadow: inset -1px 0 0 var(--hud-border-subtle);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -674,9 +676,9 @@
 .memento-sidebar {
   width: var(--memento-sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--cyber-aside-rail);
-  background-position: 0 0;
-  background-size: 6px 100%;
+  background-image: var(--cyber-aside-rail), var(--hud-metal-sidebar);
+  background-position: 0 0, 0 0;
+  background-size: 6px 100%, 100% 100%;
   background-repeat: no-repeat;
   border-left: 1px solid var(--border-subtle);
   position: fixed;

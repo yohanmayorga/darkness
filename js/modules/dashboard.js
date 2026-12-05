@@ -3,7 +3,7 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { renderMementoSidebar } from '../components/memento.js?v=1.6.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
-import { isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=3.3.0';
+import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.1.0';
 import { hudFrameOrnaments } from '../components/hudFrame.js?v=1.0.0';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
@@ -11,7 +11,7 @@ import {
   computeHabitSpectrum,
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.2.0';
+} from '../components/cyberArt.js?v=1.3.0';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',
@@ -101,11 +101,42 @@ export function renderDashboard(container) {
   // Actualizar columna derecha Memento Mori
   renderMementoSidebar();
 
-  // 1. Métricas de Hábitos (sólo cuentan los programados para hoy)
-  const todayHabits = store.habits.filter(h => isScheduled(h, today));
+  // 1. Métricas de Hábitos (sólo cuentan los programados para hoy) + Racha histórica real
+  const normalizedHabits = (store.habits || []).map(h => normalizeHabit({ ...h }, today));
+  const todayHabits = normalizedHabits.filter(h => isScheduled(h, today));
   const totalHabits = todayHabits.length;
   const completedToday = todayHabits.filter(h => isDone(h, today)).length;
   const habitsPct = totalHabits > 0 ? Math.round((completedToday / totalHabits) * 100) : 0;
+
+  // Fechas históricas reales con al menos 1 hábito completado (sin límite de 46 días)
+  const loggedDatesSet = new Set();
+  let earliestHabitDate = today;
+  normalizedHabits.forEach(h => {
+    if (isValidISO(h.startDate) && h.startDate < earliestHabitDate) {
+      earliestHabitDate = h.startDate;
+    }
+    Object.entries(h.logs || {}).forEach(([iso, done]) => {
+      if (done && isValidISO(iso) && iso <= today) {
+        loggedDatesSet.add(iso);
+        if (iso < earliestHabitDate) earliestHabitDate = iso;
+      }
+    });
+  });
+
+  const totalLoggedDays = loggedDatesSet.size;
+  let dailyStreak = 0;
+  if (totalLoggedDays > 0) {
+    let cursor = loggedDatesSet.has(today) ? today : addDays(today, -1);
+    for (let i = 0; i < 5000 && cursor >= earliestHabitDate; i++) {
+      if (loggedDatesSet.has(cursor)) {
+        dailyStreak++;
+      } else {
+        const anyScheduled = normalizedHabits.some(h => isScheduled(h, cursor));
+        if (anyScheduled) break;
+      }
+      cursor = addDays(cursor, -1);
+    }
+  }
 
   // 2. Métricas Corporales
   const sortedBody = [...store.bodyMetrics].sort((a, b) => b.date.localeCompare(a.date));
@@ -150,13 +181,26 @@ export function renderDashboard(container) {
   `;
 
   const spectrumBars = computeHabitSpectrum(store, today, 46);
-  const activeDaysCount = spectrumBars.filter(b => b.active).length;
+  const streakSummaryHTML = dailyStreak > 0
+    ? (totalLoggedDays > dailyStreak
+        ? `Racha actual: <strong class="mono">${dailyStreak}</strong> ${dailyStreak === 1 ? 'día seguido' : 'días seguidos'} (<strong class="mono">${totalLoggedDays}</strong> días cumplidos en total)`
+        : `Racha actual: <strong class="mono">${dailyStreak}</strong> ${dailyStreak === 1 ? 'día seguido' : 'días seguidos'} cumpliendo hábitos`)
+    : (totalLoggedDays > 0
+        ? `Historial: <strong class="mono">${totalLoggedDays}</strong> ${totalLoggedDays === 1 ? 'día cumplido' : 'días cumplidos'}`
+        : 'Sin días registrados aún');
+
+  const rawProfileName = (store.profile.name || '').trim();
+  const jpDisplayName = !rawProfileName
+    ? 'オペレーター'
+    : /^yohan(\b|\s)/i.test(rawProfileName)
+      ? rawProfileName.replace(/^yohan/i, 'ヨハン')
+      : rawProfileName;
 
   const heroStageHTML = renderModuleHero({
     moduleKey: 'dashboard',
-    eyebrow: `${today} · OPERADOR: ${escapeHTML(store.profile.name || 'DARKNESS')}`,
-    title: `Hola, ${escapeHTML(store.profile.name || 'Operador')}`,
-    subtitleHTML: `Consistencia activa en <strong class="mono">${activeDaysCount}/46</strong> días · Hoy <strong class="mono">${completedToday}/${totalHabits}</strong> hábitos (${habitsPct}%)`,
+    eyebrow: `${today} · OPERADOR: ${escapeHTML(rawProfileName || 'DARKNESS')}`,
+    title: `こんにちは、${escapeHTML(jpDisplayName)}`,
+    subtitleHTML: `${streakSummaryHTML} · Hoy: <strong class="mono">${completedToday}/${totalHabits}</strong> hábitos (${habitsPct}%)`,
     spectrumBars,
     actionsHTML: `
       <a href="#/journal/new" class="btn btn-secondary">${icon('journal')} Escribir en Diario</a>

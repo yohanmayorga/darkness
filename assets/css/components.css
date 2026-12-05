@@ -38,10 +38,15 @@
     linear-gradient(var(--hud-bracket), var(--hud-bracket)),
     linear-gradient(var(--hud-bracket), var(--hud-bracket)),
     linear-gradient(var(--hud-bracket), var(--hud-bracket)),
-    linear-gradient(var(--hud-bracket), var(--hud-bracket));
-  background-repeat: no-repeat;
-  background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px;
-  background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+    linear-gradient(var(--hud-bracket), var(--hud-bracket)),
+    var(--card-trace-art),
+    var(--card-circuit-art),
+    var(--card-spec-glow),
+    var(--card-scan-texture),
+    var(--hud-metal-card);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-size: 12px 2px, 2px 12px, 12px 2px, 2px 12px, 240px 130px, 260px 150px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 100% 100%, 100% 100%, right 0 top 0, right 0 bottom 0, 0 0, 0 0, 0 0;
   border: 1px solid var(--hud-border);
   border-radius: var(--radius-sm);
   padding: 16px;
@@ -88,6 +93,8 @@
   margin: -4px -4px 12px;
   padding: 8px 10px;
   background-color: var(--hud-bg-header);
+  background-image: var(--hud-metal-header);
+  box-shadow: var(--hud-subpanel-highlight);
   border-left: 3px solid var(--hud-accent);
   border-bottom: 1px dashed var(--hud-border);
 }
@@ -113,6 +120,7 @@
 .kpi-card {
   position: relative;
   background-color: var(--hud-kpi-bg);
+  background-image: var(--hud-metal-kpi);
   border: 1px solid var(--hud-border);
   border-radius: var(--radius-sm);
   padding: 16px 15px 14px;
@@ -548,6 +556,8 @@
   padding: 9px 12px;
   border-radius: var(--radius-md);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--hud-metal-subpanel);
+  box-shadow: var(--hud-subpanel-highlight);
   border: 1px solid var(--border-subtle);
   margin-bottom: 7px;
 }
@@ -705,10 +715,11 @@
   max-height: 90dvh;
   overflow-y: auto;
   background-color: var(--bg-surface);
+  background-image: var(--hud-metal-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 20px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--hud-card-highlight), var(--shadow-lg);
   clip-path: polygon(
     0 0,
     calc(100% - var(--cyber-cut-lg)) 0,
@@ -974,6 +985,8 @@
   gap: 2px;
   padding: 7px 6px;
   background-color: var(--hud-bg);
+  background-image: var(--hud-metal-subpanel);
+  box-shadow: var(--hud-subpanel-highlight);
   border: 1px solid var(--hud-border);
   border-radius: var(--radius-sm);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
@@ -1069,9 +1082,9 @@
   bottom: 0;
   width: var(--memento-sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--cyber-aside-rail);
-  background-position: 0 0;
-  background-size: 6px 100%;
+  background-image: var(--cyber-aside-rail), var(--hud-metal-sidebar);
+  background-position: 0 0, 0 0;
+  background-size: 6px 100%, 100% 100%;
   background-repeat: no-repeat;
   border-left: 1px solid var(--border-subtle);
   padding: 16px 14px 16px 20px;
@@ -1288,9 +1301,10 @@
   justify-content: center;
   min-height: 225px;
   padding: 4px;
-  background-image: var(--cyber-grid);
-  background-size: 16px 16px;
-  border: 1px solid var(--hud-border-subtle);
+  background-image: var(--cyber-grid), var(--hud-metal-well);
+  background-size: 16px 16px, 16px 16px, 100% 100%;
+  box-shadow: var(--hud-well-shadow);
+  border: 1px solid var(--hud-border);
   border-radius: var(--radius-sm);
   position: relative;
   overflow: hidden;
@@ -1592,9 +1606,10 @@
   gap: 8px;
   padding: 8px;
   background-color: var(--hud-bg-header);
-  background-image: var(--cyber-grid);
-  background-size: 16px 16px;
-  border: 1px solid var(--hud-border-subtle);
+  background-image: var(--cyber-grid), var(--hud-metal-well);
+  background-size: 16px 16px, 16px 16px, 100% 100%;
+  box-shadow: var(--hud-well-shadow);
+  border: 1px solid var(--hud-border);
   border-radius: var(--radius-sm);
   position: relative;
   overflow: hidden;
@@ -2961,7 +2976,7 @@ html.app-locked .pin-gate {
   background-image:
     var(--cyber-grid),
     repeating-linear-gradient(0deg, transparent 0 2px, var(--cyber-lock-scanline) 2px 4px);
-  background-size: 20px 20px, 100% 4px;
+  background-size: 20px 20px, 20px 20px, 100% 4px;
   border: 1px solid var(--border-default);
   overflow: hidden;
   clip-path: polygon(
@@ -3162,10 +3177,10 @@ html.app-locked .pin-gate {
   width: 100%;
   padding: 26px 24px 28px;
   background-color: var(--cyber-hud-frame-bg);
-  background-image: var(--cyber-grid);
-  background-size: 20px 20px;
+  background-image: var(--cyber-grid), var(--hud-metal-frame);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
   border: 1px solid var(--cyber-hud-frame-border);
-  box-shadow: var(--cyber-lock-glow);
+  box-shadow: var(--hud-card-highlight), var(--cyber-lock-glow);
   overflow: hidden;
   clip-path: polygon(
     0 0,
@@ -3180,8 +3195,12 @@ html.app-locked .pin-gate {
 
 .card.cyber-frame-wrap {
   background-color: var(--hud-bg);
+  background-image: var(--card-trace-art), var(--card-circuit-art), var(--card-spec-glow), var(--cyber-grid), var(--hud-metal-frame);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+  background-size: 240px 130px, 260px 150px, 100% 100%, 20px 20px, 20px 20px, 100% 100%;
+  background-position: right 0 top 0, right 0 bottom 0, 0 0, 0 0, 0 0, 0 0;
   padding: 28px 24px 30px;
-  box-shadow: var(--hud-shadow);
+  box-shadow: var(--hud-card-highlight), var(--hud-shadow);
 }
 
 .card.cyber-frame-wrap::before {
@@ -3877,4 +3896,51 @@ html.app-locked .pin-gate {
   .pin-orbit-spin {
     animation: none !important;
   }
+}
+
+
+/* ==========================================
+   Filas internas con textura cyberpunk (cinta de franjas + brillo metálico)
+   ========================================== */
+.finance-account-row,
+.finance-list-item,
+.habit-row,
+.body-alert-item,
+.cyber-clock-node {
+  position: relative;
+  background-image: var(--row-hatch), var(--row-sheen), var(--hud-metal-subpanel);
+  background-repeat: no-repeat;
+  background-size: 42px 3px, 100% 100%, 100% 100%;
+  background-position: right 10px top 0, 0 0, 0 0;
+  box-shadow: var(--hud-subpanel-highlight);
+  transition: border-color var(--transition-fast), filter var(--transition-fast);
+}
+
+.finance-account-row:hover,
+.finance-list-item:hover,
+.habit-row:hover {
+  border-color: var(--hud-border-strong);
+  filter: brightness(1.08);
+}
+
+/* Marca táctica en la esquina inferior izquierda de las filas */
+.finance-account-row::after,
+.finance-list-item::after,
+.habit-row::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  bottom: 3px;
+  width: 14px;
+  height: 2px;
+  background-color: var(--hud-border-strong);
+  pointer-events: none;
+}
+
+/* KPIs: líneas de conexión PCB sobre el metal */
+.kpi-card:not(.kpi-lvl-low):not(.kpi-lvl-mid):not(.kpi-lvl-high) {
+  background-image: var(--card-trace-art), var(--card-spec-glow), var(--card-scan-texture), var(--hud-metal-kpi);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background-size: 165px 90px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: right 0 top 0, 0 0, 0 0, 0 0;
 }

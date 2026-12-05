@@ -541,14 +541,14 @@
 .f1-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .f1-table th {
   text-align: left;
-  padding: 10px 10px;
+  padding: 6px 10px;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -558,10 +558,17 @@
 }
 
 .f1-table td {
-  padding: 11px 10px;
+  padding: 5px 10px;
+  line-height: 1.25;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   vertical-align: middle;
+}
+
+.f1-table th:first-child,
+.f1-table td:first-child {
+  width: 44px;
+  padding-right: 6px;
 }
 
 .f1-table tbody tr:hover {
@@ -580,13 +587,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
-  height: 24px;
-  padding: 0 6px;
+  min-width: 25px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: var(--radius-sm);
   font-family: 'IBM Plex Mono', monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
@@ -607,13 +614,43 @@
   border-left: 3px solid var(--f1-team-color, var(--border-strong));
 }
 
+.f1-driver-cell.is-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  min-height: 20px;
+}
+
+.f1-driver-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.f1-team-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.f1-pts-col {
+  width: 18%;
+  min-width: 110px;
+}
+
 .f1-driver-name {
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .f1-driver-sub {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
@@ -625,11 +662,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: var(--radius-sm);
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
+  line-height: 1.25;
   background-color: rgba(168, 85, 247, 0.18);
   border: 1px solid rgba(192, 132, 252, 0.5);
   color: #D8B4FE;
@@ -649,7 +687,7 @@
   border-radius: 999px;
   background-color: var(--bg-surface-elevated);
   overflow: hidden;
-  margin-top: 5px;
+  margin-top: 0;
 }
 
 .f1-pts-bar {

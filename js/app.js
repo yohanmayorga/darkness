@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=6.9.37';
+import { initRouter, getActiveRoute } from './router.js?v=6.9.38';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -15,7 +15,7 @@ import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.4.0';
+} from './components/cyberArt.js?v=1.4.3';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';

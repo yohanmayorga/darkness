@@ -13,6 +13,8 @@ let txHistoryRange = 'recent'; // 'recent' | 'month' | 'all' | 'custom'
 let txCustomStart = '';
 let txCustomEnd = '';
 let chartScope = 'all';
+let selectedExpenseCategory = null;
+let catStripScrollLeft = 0;
 let dailyChartRange = 'all';
 let dailyChartZoom = 1;
 let activeOutsideTooltipHandler = null;
@@ -250,6 +252,10 @@ export function renderFinance(container) {
     .map(([category, data]) => ({ category, ...data }))
     .sort((a, b) => b.amount - a.amount);
   const chartTotalExpense = chartItems.reduce((acc, i) => acc + i.amount, 0);
+
+  if (selectedExpenseCategory && !chartItems.some(i => i.category === selectedExpenseCategory)) {
+    selectedExpenseCategory = null;
+  }
 
   // Cálculo de días del período seleccionado para el promedio diario por categoría
   let scopeDaysCount = 1;
@@ -546,13 +552,21 @@ export function renderFinance(container) {
               const barPct = Math.max(4, Math.round((item.amount / maxCatAmount) * 100));
               const avgPerMove = item.count > 0 ? item.amount / item.count : 0;
               const avgPerDay = item.amount / scopeDaysCount;
+              const isSelected = selectedExpenseCategory === item.category;
               return `
-                <article class="fin-cat-card ${idx === 0 ? 'is-top' : ''}" role="listitem">
+                <article
+                  class="fin-cat-card ${idx === 0 ? 'is-top' : ''} ${isSelected ? 'is-selected' : ''}"
+                  role="button"
+                  tabindex="0"
+                  aria-pressed="${isSelected}"
+                  data-select-cat="${escapeHtml(item.category)}"
+                  title="Ver movimientos de ${escapeHtml(item.category)}"
+                >
                   <div class="fin-cat-card-top mono">
                     <span class="fin-cat-pos">#${String(idx + 1).padStart(2, '0')}</span>
                     <span class="fin-cat-share">${pct}%</span>
                   </div>
-                  <div class="fin-cat-title" title="${escapeHtml(item.category)}">${escapeHtml(item.category)}</div>
+                  <div class="fin-cat-title">${escapeHtml(item.category)}</div>
                   <div class="fin-cat-amount mono">${fmtMoney(item.amount, currency)}</div>
                   <div class="finance-chart-track">
                     <div class="finance-chart-fill" style="width:${barPct}%"></div>
@@ -576,6 +590,67 @@ export function renderFinance(container) {
             }).join('');
           })()}
         </div>
+
+        ${(() => {
+          if (!selectedExpenseCategory) return '';
+          const catTxs = expenseTxsForChart
+            .filter(t => (t.category || 'No recuerdo') === selectedExpenseCategory)
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          if (!catTxs.length) return '';
+
+          const catTotal = catTxs.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+          const catShare = chartTotalExpense > 0 ? Math.round((catTotal / chartTotalExpense) * 100) : 0;
+          const byDay = new Map();
+          catTxs.forEach(tx => {
+            const dKey = tx.date || 'Sin fecha';
+            if (!byDay.has(dKey)) byDay.set(dKey, []);
+            byDay.get(dKey).push(tx);
+          });
+
+          const daysHTML = [...byDay.entries()].map(([iso, list]) => {
+            const daySum = list.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+            const dayLabel = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? formatDayWithWeekday(iso) : escapeHtml(iso);
+            return `
+              <div class="fin-cat-day-group">
+                <div class="fin-cat-day-head mono">
+                  <span class="fin-cat-day-date">${dayLabel}</span>
+                  <span class="fin-cat-day-sub">${list.length} mov · <strong class="text-danger">-${fmtMoney(daySum, currency)}</strong></span>
+                </div>
+                <div class="fin-cat-day-rows">
+                  ${list.map(tx => `
+                    <div class="fin-cat-tx-row">
+                      <span class="fin-cat-tx-desc">${escapeHtml(tx.description || 'Sin descripción')}</span>
+                      <div class="fin-cat-tx-right">
+                        <span class="mono text-danger fin-cat-tx-amt">-${fmtMoney(tx.amount, currency)}</span>
+                        <button type="button" class="btn-icon fin-cat-tx-btn" data-edit-tx="${tx.id}" title="Editar" aria-label="Editar">${icon('edit')}</button>
+                        <button type="button" class="btn-icon fin-cat-tx-btn" data-delete-tx="${tx.id}" title="Eliminar" aria-label="Eliminar">${icon('trash')}</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="fin-cat-detail">
+              <div class="fin-cat-detail-head">
+                <div class="fin-cat-detail-title">
+                  <span class="cyber-tag">DETALLE</span>
+                  <strong>${escapeHtml(selectedExpenseCategory)}</strong>
+                  <span class="text-muted mono">${catTxs.length} mov · ${byDay.size} día(s) · ${catShare}% del gasto</span>
+                </div>
+                <div class="fin-cat-detail-actions">
+                  <span class="badge badge-danger mono">-${fmtMoney(catTotal, currency)}</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-close-cat-detail" title="Cerrar detalle">Cerrar ✕</button>
+                </div>
+              </div>
+              <div class="fin-cat-detail-body">
+                ${daysHTML}
+              </div>
+            </div>
+          `;
+        })()}
       `}
     </section>
 
@@ -786,9 +861,16 @@ export function renderFinance(container) {
     });
   }
 
-  // Desplazamiento horizontal del carrusel de categorías (botones ‹ › y rueda del ratón)
+  // Desplazamiento horizontal del carrusel de categorías (arrastre con mouse, botones ‹ ›, rueda y clic de selección)
   const catStripEl = container.querySelector('#fin-cat-strip');
   if (catStripEl) {
+    if (catStripScrollLeft > 0) {
+      catStripEl.scrollLeft = catStripScrollLeft;
+    }
+    catStripEl.addEventListener('scroll', () => {
+      catStripScrollLeft = catStripEl.scrollLeft;
+    }, { passive: true });
+
     const stepPx = () => Math.max(220, Math.round(catStripEl.clientWidth * 0.72));
     container.querySelector('#btn-fin-cat-prev')?.addEventListener('click', () => {
       catStripEl.scrollBy({ left: -stepPx(), behavior: 'smooth' });
@@ -803,6 +885,73 @@ export function renderFinance(container) {
         catStripEl.scrollLeft += e.deltaY;
       }
     }, { passive: false });
+
+    // Arrastre con clic sostenido del mouse (grab & drag)
+    let isPointerDown = false;
+    let dragMoved = false;
+    let suppressClick = false;
+    let startX = 0;
+    let startScroll = 0;
+
+    catStripEl.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isPointerDown = true;
+      dragMoved = false;
+      startX = e.pageX;
+      startScroll = catStripEl.scrollLeft;
+    });
+
+    const onMouseMove = (e) => {
+      if (!isPointerDown) return;
+      const dx = e.pageX - startX;
+      if (!dragMoved && Math.abs(dx) > 5) {
+        dragMoved = true;
+        catStripEl.classList.add('is-dragging');
+      }
+      if (dragMoved) {
+        e.preventDefault();
+        catStripEl.scrollLeft = startScroll - dx;
+        catStripScrollLeft = catStripEl.scrollLeft;
+      }
+    };
+
+    const onMouseUp = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      catStripEl.classList.remove('is-dragging');
+      if (dragMoved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 60);
+      }
+    };
+
+    catStripEl.addEventListener('mousemove', onMouseMove);
+    catStripEl.addEventListener('mouseup', onMouseUp);
+    catStripEl.addEventListener('mouseleave', onMouseUp);
+
+    // Selección de tarjeta para desplegar el historial de esa categoría
+    catStripEl.querySelectorAll('[data-select-cat]').forEach(cardEl => {
+      const toggleCard = () => {
+        if (suppressClick) return;
+        const catName = cardEl.getAttribute('data-select-cat');
+        catStripScrollLeft = catStripEl.scrollLeft;
+        selectedExpenseCategory = selectedExpenseCategory === catName ? null : catName;
+        renderFinance(container);
+      };
+      cardEl.addEventListener('click', toggleCard);
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCard();
+        }
+      });
+    });
+
+    container.querySelector('#btn-close-cat-detail')?.addEventListener('click', () => {
+      catStripScrollLeft = catStripEl.scrollLeft;
+      selectedExpenseCategory = null;
+      renderFinance(container);
+    });
   }
 
   // Filtros de tabla

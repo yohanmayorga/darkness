@@ -24,8 +24,68 @@
   left: 0;
   bottom: 0;
   z-index: 40;
+  overflow: hidden;
   transition: width var(--transition-normal), background-color var(--transition-normal);
   padding: 14px 10px;
+}
+
+.sidebar-cyber-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sidebar-cyber-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  opacity: 0.19;
+  filter: brightness(0.82) contrast(1.06);
+}
+
+.sidebar-cyber-vignette {
+  position: absolute;
+  inset: 0;
+  background-image:
+    var(--cyber-grid),
+    var(--sidebar-art-veil),
+    linear-gradient(
+      180deg,
+      var(--bg-surface) 0%,
+      transparent 20%,
+      transparent 68%,
+      var(--bg-surface) 96%
+    ),
+    radial-gradient(ellipse 120% 55% at 50% 34%, transparent 15%, var(--bg-surface) 92%);
+  background-size: 18px 18px, 18px 18px, 100% 100%, 100% 100%, 100% 100%;
+  opacity: 0.92;
+}
+
+.sidebar-cyber-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--border-strong);
+  opacity: 0.38;
+}
+
+.app-shell.sidebar-collapsed .sidebar-cyber-img {
+  opacity: 0.13;
+}
+
+.sidebar-header,
+.sidebar-hud-bar,
+.sidebar-nav,
+.cyber-hazard-divider,
+.sidebar-footer {
+  position: relative;
+  z-index: 2;
 }
 
 .app-shell.sidebar-collapsed .sidebar {
@@ -139,8 +199,10 @@
   gap: 10px;
   min-height: 36px;
   padding: 0 10px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--sidebar-nav-fg, var(--text-secondary));
+  text-shadow: var(--sidebar-nav-shadow, none);
   font-size: 0.84rem;
   font-weight: 400;
   transition: all var(--transition-fast);
@@ -156,14 +218,17 @@
 
 .nav-item:hover {
   background-color: var(--bg-surface-hover);
+  border-color: var(--border-subtle);
   color: var(--text-primary);
 }
 
 .nav-item.active {
   background-color: var(--bg-surface-active);
+  background-image: var(--row-sheen);
+  border-color: var(--border-default);
   color: var(--text-primary);
   font-weight: 500;
-  box-shadow: inset 3px 0 0 var(--accent-primary);
+  box-shadow: inset 3px 0 0 var(--cyber-yellow);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
 

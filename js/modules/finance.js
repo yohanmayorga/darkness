@@ -4,7 +4,7 @@ import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
-import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
 import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.3.0';
 
@@ -251,6 +251,23 @@ export function renderFinance(container) {
     .sort((a, b) => b.amount - a.amount);
   const chartTotalExpense = chartItems.reduce((acc, i) => acc + i.amount, 0);
 
+  // Cálculo de días del período seleccionado para el promedio diario por categoría
+  let scopeDaysCount = 1;
+  if (chartScope === 'month') {
+    const dayOfMonth = Number(today.slice(8, 10)) || 1;
+    scopeDaysCount = Math.max(1, dayOfMonth);
+  } else {
+    const validScopeDates = expenseTxsForChart
+      .map(t => t.date)
+      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || ''))
+      .sort();
+    if (validScopeDates.length > 0) {
+      const firstD = parseISODate(validScopeDates[0]);
+      const lastIso = validScopeDates[validScopeDates.length - 1] > today ? validScopeDates[validScopeDates.length - 1] : today;
+      const lastD = parseISODate(lastIso);
+      scopeDaysCount = Math.max(1, Math.round((lastD - firstD) / (1000 * 60 * 60 * 24)) + 1);
+    }
+  }
   // Datos para el gráfico de barras de gastos diarios (historial de movimientos)
   const validExpenseTxs = txs.filter(t => t.type === 'expense' && /^\d{4}-\d{2}-\d{2}$/.test(t.date || ''));
   const dailyMap = new Map();
@@ -411,52 +428,50 @@ export function renderFinance(container) {
       </div>
     </section>
 
-    <section class="grid-2" style="margin-bottom:20px;">
-      <div class="grid-2" style="gap:14px;">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">${icon('plus')} Ingresos Proyectados</h2>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="badge badge-success mono">+${fmtMoney(totalProjectedIncome, currency)}</span>
-              <button type="button" class="btn btn-secondary btn-sm" data-add-list="projectedIncome">${icon('plus')}</button>
-            </div>
+    <section class="fin-tri-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">${icon('plus')} Ingresos Proyectados</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-success mono">+${fmtMoney(totalProjectedIncome, currency)}</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-add-list="projectedIncome">${icon('plus')}</button>
           </div>
-          ${renderSimpleListHTML(finance.projectedIncome, 'projectedIncome', currency, 'Sin ingresos proyectados.', 'text-success')}
         </div>
+        ${renderSimpleListHTML(finance.projectedIncome, 'projectedIncome', currency, 'Sin ingresos proyectados.', 'text-success')}
+      </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">${icon('finance')} Lo que me deben</h2>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="badge badge-silver mono">${fmtMoney(totalOwedToMe, currency)}</span>
-              <button type="button" class="btn btn-secondary btn-sm" data-add-list="receivables">${icon('plus')}</button>
-            </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">${icon('finance')} Lo que me deben</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-silver mono">${fmtMoney(totalOwedToMe, currency)}</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-add-list="receivables">${icon('plus')}</button>
           </div>
-          ${finance.receivables.length === 0 ? `
-            <div class="empty-state">No tienes cobros pendientes registrados.</div>
-          ` : `
-            <div class="finance-items-list">
-              ${finance.receivables.map(item => `
-                <div class="finance-list-item">
-                  <div class="finance-list-item-info">
-                    <div class="finance-list-item-title">${escapeHtml(item.person || item.title)}</div>
-                    <div class="finance-list-item-meta">${escapeHtml(item.note || item.date || 'Por cobrar')}</div>
-                  </div>
-                  <div class="finance-list-item-right">
-                    <span class="mono text-success" style="font-weight:600;">${fmtMoney(item.amount, currency)}</span>
-                    <button type="button" class="btn btn-secondary btn-sm" data-collect-receivable="${item.id}" title="Marcar como cobrado" style="min-height:28px;padding:3px 8px;font-size:0.72rem;">Cobrado</button>
-                    <button type="button" class="btn-icon" data-edit-list="receivables" data-edit-id="${item.id}" title="Editar" aria-label="Editar" style="width:28px;height:28px;">
-                      ${icon('edit')}
-                    </button>
-                    <button type="button" class="btn-icon" data-del-list="receivables" data-del-id="${item.id}" title="Eliminar" aria-label="Eliminar" style="width:28px;height:28px;">
-                      ${icon('trash')}
-                    </button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `}
         </div>
+        ${finance.receivables.length === 0 ? `
+          <div class="empty-state">No tienes cobros pendientes registrados.</div>
+        ` : `
+          <div class="finance-items-list">
+            ${finance.receivables.map(item => `
+              <div class="finance-list-item">
+                <div class="finance-list-item-info">
+                  <div class="finance-list-item-title">${escapeHtml(item.person || item.title)}</div>
+                  <div class="finance-list-item-meta">${escapeHtml(item.note || item.date || 'Por cobrar')}</div>
+                </div>
+                <div class="finance-list-item-right">
+                  <span class="mono text-success" style="font-weight:600;">${fmtMoney(item.amount, currency)}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" data-collect-receivable="${item.id}" title="Marcar como cobrado" style="min-height:28px;padding:3px 8px;font-size:0.72rem;">Cobrado</button>
+                  <button type="button" class="btn-icon" data-edit-list="receivables" data-edit-id="${item.id}" title="Editar" aria-label="Editar" style="width:28px;height:28px;">
+                    ${icon('edit')}
+                  </button>
+                  <button type="button" class="btn-icon" data-del-list="receivables" data-del-id="${item.id}" title="Eliminar" aria-label="Eliminar" style="width:28px;height:28px;">
+                    ${icon('trash')}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
       </div>
 
       <div class="card">
@@ -501,33 +516,65 @@ export function renderFinance(container) {
     <section class="card" style="margin-bottom:20px;">
       <div class="card-header">
         <h2 class="card-title">${icon('finance')} En qué estoy gastando (Categorías)</h2>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="badge badge-danger mono">${fmtMoney(chartTotalExpense, currency)}</span>
-          <select class="form-select" id="fin-chart-scope" style="width:auto;min-height:34px;padding:4px 10px;font-size:0.8rem;" aria-label="Período de gráfica">
+          ${chartItems.length > 3 ? `
+            <div class="fin-cat-nav" role="group" aria-label="Desplazar categorías">
+              <button type="button" class="btn-icon fin-cat-nav-btn" id="btn-fin-cat-prev" title="Desplazar a la izquierda" aria-label="Desplazar a la izquierda">${icon('chevronLeft')}</button>
+              <button type="button" class="btn-icon fin-cat-nav-btn" id="btn-fin-cat-next" title="Desplazar a la derecha" aria-label="Desplazar a la derecha">${icon('chevronRight')}</button>
+            </div>
+          ` : ''}
+          <select class="form-select" id="fin-chart-scope" style="width:auto;min-height:32px;padding:3px 10px;font-size:0.78rem;" aria-label="Período de gráfica">
             <option value="all" ${chartScope === 'all' ? 'selected' : ''}>Todo el historial</option>
             <option value="month" ${chartScope === 'month' ? 'selected' : ''}>Este mes</option>
           </select>
         </div>
       </div>
       ${chartItems.length === 0 ? `
-        <div class="empty-state">No hay gastos registrados en este período para graficar.</div>
+        <div class="empty-state">No hay gastos registrados en este período para mostrar.</div>
       ` : `
-        <div class="finance-chart-list">
-          ${chartItems.map(item => {
-            const pct = chartTotalExpense > 0 ? Math.round((item.amount / chartTotalExpense) * 100) : 0;
-            const avg = item.count > 0 ? item.amount / item.count : 0;
-            return `
-              <div class="finance-chart-row">
-                <div class="finance-chart-meta">
-                  <span class="finance-chart-cat">${escapeHtml(item.category)} <span class="text-muted">(${item.count})</span> <span class="finance-chart-avg mono">· Promedio: ${fmtMoney(avg, currency)}</span></span>
-                  <span class="finance-chart-val">${fmtMoney(item.amount, currency)} · ${pct}%</span>
-                </div>
-                <div class="finance-chart-track">
-                  <div class="finance-chart-fill" style="width:${pct}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('')}
+        <div class="fin-cat-strip" id="fin-cat-strip" role="list" aria-label="Categorías ordenadas de mayor a menor gasto">
+          ${(() => {
+            const maxCatAmount = Math.max(1, ...chartItems.map(i => i.amount));
+            const fmtDaily = (val) => {
+              if (val <= 0) return `${currency} 0`;
+              if (val >= 10) return fmtMoney(val, currency);
+              return `${currency} ${val.toFixed(1)}`;
+            };
+            return chartItems.map((item, idx) => {
+              const pct = chartTotalExpense > 0 ? Math.round((item.amount / chartTotalExpense) * 100) : 0;
+              const barPct = Math.max(4, Math.round((item.amount / maxCatAmount) * 100));
+              const avgPerMove = item.count > 0 ? item.amount / item.count : 0;
+              const avgPerDay = item.amount / scopeDaysCount;
+              return `
+                <article class="fin-cat-card ${idx === 0 ? 'is-top' : ''}" role="listitem">
+                  <div class="fin-cat-card-top mono">
+                    <span class="fin-cat-pos">#${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="fin-cat-share">${pct}%</span>
+                  </div>
+                  <div class="fin-cat-title" title="${escapeHtml(item.category)}">${escapeHtml(item.category)}</div>
+                  <div class="fin-cat-amount mono">${fmtMoney(item.amount, currency)}</div>
+                  <div class="finance-chart-track">
+                    <div class="finance-chart-fill" style="width:${barPct}%"></div>
+                  </div>
+                  <div class="fin-cat-metrics mono">
+                    <div class="fin-cat-metric">
+                      <span>Movimientos</span>
+                      <strong>${item.count}</strong>
+                    </div>
+                    <div class="fin-cat-metric">
+                      <span>Prom / mov</span>
+                      <strong>${fmtMoney(avgPerMove, currency)}</strong>
+                    </div>
+                    <div class="fin-cat-metric">
+                      <span>Prom / día</span>
+                      <strong>${fmtDaily(avgPerDay)}</strong>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('');
+          })()}
         </div>
       `}
     </section>
@@ -737,6 +784,25 @@ export function renderFinance(container) {
       chartScope = scopeSelect.value;
       renderFinance(container);
     });
+  }
+
+  // Desplazamiento horizontal del carrusel de categorías (botones ‹ › y rueda del ratón)
+  const catStripEl = container.querySelector('#fin-cat-strip');
+  if (catStripEl) {
+    const stepPx = () => Math.max(220, Math.round(catStripEl.clientWidth * 0.72));
+    container.querySelector('#btn-fin-cat-prev')?.addEventListener('click', () => {
+      catStripEl.scrollBy({ left: -stepPx(), behavior: 'smooth' });
+    });
+    container.querySelector('#btn-fin-cat-next')?.addEventListener('click', () => {
+      catStripEl.scrollBy({ left: stepPx(), behavior: 'smooth' });
+    });
+    catStripEl.addEventListener('wheel', (e) => {
+      if (catStripEl.scrollWidth <= catStripEl.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        catStripEl.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
   }
 
   // Filtros de tabla

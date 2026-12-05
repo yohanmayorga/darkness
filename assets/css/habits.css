@@ -1135,7 +1135,7 @@
   .hman-actions { grid-area: actions; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px), (max-height: 540px) and (max-width: 1080px) {
   .habit-layout {
     display: flex;
     flex-direction: column;

@@ -926,7 +926,7 @@
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -988,22 +988,16 @@
 /* ==========================================
    Adaptación Responsiva y Teléfonos (100% Responsive)
    ========================================== */
-@media (max-width: 1080px) and (min-width: 769px) {
+@media (max-width: 1180px) and (min-width: 961px) {
   :root {
-    --memento-sidebar-width: 256px;
-    --right-sidebar-width: 256px;
-    --habits-sidebar-width: 256px;
-    --body-sidebar-width: 256px;
+    --memento-sidebar-width: 252px;
+    --right-sidebar-width: 252px;
+    --habits-sidebar-width: 252px;
+    --body-sidebar-width: 252px;
   }
 }
 
-@media (max-width: 920px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 960px), (max-height: 540px) and (max-width: 1080px) {
   .sidebar {
     display: none;
   }
@@ -1096,8 +1090,46 @@
   }
 
   .grid-kpi {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
     gap: 10px;
+  }
+}
+
+/* Modo horizontal en teléfonos: barras móviles ultracompactas para ganar altura útil */
+@media (max-height: 540px) and (max-width: 1080px) {
+  :root {
+    --mobile-topbar-height: 44px;
+    --mobile-nav-height: 46px;
+  }
+
+  .mobile-topbar {
+    padding: 4px max(14px, var(--safe-right)) 4px max(14px, var(--safe-left));
+  }
+
+  .mobile-topbar .btn-icon {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .mobile-bottom-nav {
+    padding: 3px max(8px, var(--safe-right)) calc(var(--safe-bottom) + 3px) max(8px, var(--safe-left));
+  }
+
+  .mobile-tab {
+    flex-direction: row;
+    min-height: 36px;
+    padding: 2px 6px;
+    gap: 5px;
+    font-size: 0.66rem;
+  }
+
+  .mobile-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .main-content {
+    padding: 12px max(14px, var(--safe-right)) calc(var(--mobile-nav-height) + var(--safe-bottom) + 18px) max(14px, var(--safe-left));
   }
 }
 

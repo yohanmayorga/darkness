@@ -89,7 +89,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin: -4px -4px 12px;
   padding: 8px 10px;
   background-color: var(--hud-bg-header);
@@ -420,6 +421,8 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
   background-color: var(--bg-surface-active);
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
@@ -517,14 +520,14 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .data-table th {
-  padding: 9px 12px;
+  padding: 5px 10px;
   color: var(--text-muted);
   font-weight: 500;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   border-bottom: 1px solid var(--border-default);
@@ -532,9 +535,27 @@
 }
 
 .data-table td {
-  padding: 10px 12px;
+  padding: 3px 10px;
+  line-height: 1.25;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+}
+
+.data-table .btn-icon {
+  min-width: 25px;
+  min-height: 25px;
+  width: 25px;
+  height: 25px;
+}
+
+.data-table .btn-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.data-table .badge {
+  padding: 1px 6px;
+  font-size: 0.61rem;
 }
 
 .data-table tr:last-child td {
@@ -777,7 +798,7 @@
   gap: 8px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px), (max-height: 540px) and (max-width: 1080px) {
   .toast-container {
     right: 14px;
     left: 14px;
@@ -1243,7 +1264,7 @@
   font-size: 0.72rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px), (max-height: 540px) and (max-width: 1080px) {
   .body-aside,
   .section-aside {
     position: static;
@@ -1435,7 +1456,7 @@
 
 .finance-account-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 118px;
+  grid-template-columns: minmax(92px, 1fr) minmax(96px, 122px);
   align-items: center;
   gap: 8px;
   padding: 5px 9px;
@@ -1549,36 +1570,147 @@
   }
 }
 
-.finance-chart-list {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+.fin-tri-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
-.finance-chart-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+/* Carrusel horizontal de tarjetas de categorías (ordenado de mayor a menor gasto) */
+.fin-cat-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.finance-chart-meta {
+.fin-cat-nav-btn {
+  min-width: 28px;
+  min-height: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.fin-cat-strip {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: row;
+  align-items: stretch;
   gap: 10px;
-  font-size: 0.78rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
-.finance-chart-cat {
+.fin-cat-card {
+  flex: 0 0 192px;
+  min-width: 192px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  background-color: var(--hud-bg-elevated);
+  background-image: var(--row-hatch), var(--row-sheen), var(--hud-metal-subpanel);
+  background-repeat: no-repeat;
+  background-size: 38px 3px, 100% 100%, 100% 100%;
+  background-position: right 8px top 0, 0 0, 0 0;
+  border: 1px solid var(--hud-border);
+  border-top: 2px solid var(--hud-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--hud-subpanel-highlight);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.fin-cat-card:hover {
+  border-color: var(--hud-border-strong);
+  transform: translateY(-1px);
+}
+
+.fin-cat-card.is-top {
+  border-top-color: var(--accent-primary);
+}
+
+.fin-cat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-cat-pos {
   font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.fin-cat-card.is-top .fin-cat-pos {
   color: var(--text-primary);
 }
 
-.finance-chart-avg {
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--text-muted);
+.fin-cat-share {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-active);
+  border: 1px solid var(--hud-border-subtle);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.65rem;
+}
+
+.fin-cat-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fin-cat-amount {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.fin-cat-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--hud-border-subtle);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-cat-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.fin-cat-metric strong {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .fin-cat-card {
+    flex: 0 0 172px;
+    min-width: 172px;
+    padding: 9px 10px;
+  }
 }
 
 /* Layout superior Finanzas: Radar de Fugas Cyberpunk (1/4 izq) + Gráfica principal (3/4 der) */
@@ -2270,15 +2402,24 @@
 .finance-chart-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.finance-chart-val small {
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
 .finance-chart-track {
   width: 100%;
-  height: 8px;
+  height: 5px;
   background-color: var(--hud-chart-grid);
   border: 1px solid var(--hud-border-subtle);
+  border-radius: 1px;
   overflow: hidden;
 }
 

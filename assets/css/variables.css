@@ -285,7 +285,9 @@
   --hud-metal-well: linear-gradient(170deg, #ECEEF3 0%, #E3E6ED 58%, #DBDFe8 100%);
   --hud-metal-subpanel: linear-gradient(162deg, #F7F8FB 0%, #E9ECF2 100%);
   --hud-metal-kpi: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 242, 247, 0.96) 58%, rgba(228, 232, 240, 0.98) 100%);
-  --hud-metal-sidebar: linear-gradient(180deg, #F4F5F9 0%, #E5E8F0 100%);
+  --hud-metal-sidebar: linear-gradient(180deg, #F6F7FA 0%, #EAECEF 100%);
+  --sidebar-nav-fg: #3F434D;
+  --sidebar-nav-shadow: none;
   --hud-kpi-value: #111114;
   --hud-text: #111114;
   --hud-text-secondary: #4B4B55;
@@ -405,26 +407,4 @@
   --cyber-stage-border: rgba(17, 17, 20, 0.38);
   --cyber-stage-border-strong: rgba(17, 17, 20, 0.65);
   --cyber-stage-shadow: 0 12px 28px rgba(17, 17, 24, 0.18);
-}
-
-/* Barra lateral oscura metálica en Modo Claro */
-[data-theme="light"] .sidebar {
-  --bg-surface: #0C0E13;
-  --bg-surface-elevated: rgba(24, 28, 36, 0.86);
-  --bg-surface-hover: rgba(34, 39, 50, 0.88);
-  --bg-surface-active: rgba(42, 48, 62, 0.92);
-  --hud-metal-sidebar: linear-gradient(180deg, #12151C 0%, #08090D 100%);
-  --sidebar-art-veil: linear-gradient(90deg, rgba(6, 7, 11, 0.76) 0%, rgba(6, 7, 11, 0.36) 58%, rgba(6, 7, 11, 0.48) 100%);
-  --sidebar-nav-fg: #C8CED9;
-  --sidebar-nav-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-  --text-primary: #F4F4F5;
-  --text-secondary: #B4B4BE;
-  --text-muted: #7C7C88;
-  --accent-primary: #E4E4E7;
-  --cyber-yellow-bg: #14151A;
-  --cyber-yellow-border: rgba(245, 230, 66, 0.45);
-  --border-subtle: rgba(255, 255, 255, 0.10);
-  --border-default: rgba(255, 255, 255, 0.18);
-  --cyber-stripe-strong: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.20) 0 5px, transparent 5px 10px);
-  color: var(--text-primary);
 }

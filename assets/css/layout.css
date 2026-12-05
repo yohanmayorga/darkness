@@ -215,8 +215,11 @@
 }
 
 [data-theme="light"] .sidebar .nav-item.active {
-  color: var(--cyber-yellow);
-  box-shadow: inset 3px 0 0 var(--cyber-yellow);
+  background-color: var(--accent-primary);
+  background-image: none;
+  border-color: var(--accent-primary);
+  color: var(--text-inverse);
+  box-shadow: inset 3px 0 0 var(--cyber-yellow), var(--shadow-sm);
 }
 
 .nav-item.active::after {
@@ -257,6 +260,18 @@
   gap: 6px;
 }
 
+[data-theme="light"] .sidebar-actions .btn-icon {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-inverse);
+}
+
+[data-theme="light"] .sidebar-actions .btn-icon:hover {
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+  color: var(--cyber-yellow);
+}
+
 .user-pill {
   display: flex;
   align-items: center;
@@ -266,6 +281,27 @@
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+[data-theme="light"] .sidebar .user-pill {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-inverse);
+}
+
+[data-theme="light"] .sidebar .user-pill:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+[data-theme="light"] .sidebar .user-avatar {
+  background-color: var(--cyber-hud-armor);
+  border-color: var(--cyber-stage-border-strong);
+  color: var(--text-inverse);
+}
+
+[data-theme="light"] .sidebar .user-status {
+  color: var(--cyber-clock-muted);
 }
 
 .app-shell.sidebar-collapsed .user-pill {

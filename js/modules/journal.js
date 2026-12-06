@@ -12,9 +12,9 @@ import {
 import { icon } from '../components/icons.js?v=1.5.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
-import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
 import { buildUnifiedCalendarHTML } from '../components/calendar.js?v=2.6.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.8.1';
 import {
   escapeHTML,
   stripHTML,
@@ -275,6 +275,12 @@ function renderList(container) {
         <button type="button" class="btn-voice-rec btn-voice-quick" id="btn-quick-voice">${icon('mic')} <span>Nuevo audio</span></button>
         <a href="#/journal/new" class="btn btn-primary">${icon('plus')} Nueva Entrada</a>
       `
+    })}
+
+    ${cyberSubStrip({
+      code: 'SYS.06 // LOG',
+      spec: 'NEURAL_CORTEX // ENCRYPTED MEMORY VAULT',
+      tag: 'U06 · RX-06'
     })}
 
     <div id="journal-voice-hud-slot">${buildVoiceHudHTML(entries)}</div>

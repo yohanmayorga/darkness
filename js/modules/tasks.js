@@ -4,8 +4,8 @@ import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
-import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.8.1';
 
 let statusFilter = 'all';
 const calState = { year: null, month: null, selectedDate: '' };
@@ -126,6 +126,12 @@ export function renderTasks(container) {
       `
     })}
 
+    ${cyberSubStrip({
+      code: 'SYS.03 // OPS',
+      spec: 'TACTICAL_QUEUE // PRIORITY EXECUTION ENGINE',
+      tag: 'U03 · RX-03'
+    })}
+
     <section class="grid-kpi">
       <div class="kpi-card">
         <div class="kpi-top"><span>Progreso Global</span>${icon('target')}</div>
@@ -149,7 +155,8 @@ export function renderTasks(container) {
       </div>
     </section>
 
-    <section class="card" style="margin-bottom:20px;">
+    <section class="card cyber-frame-wrap" style="margin-bottom:20px;">
+      ${hudFrameOrnaments()}
       <div class="card-header">
         <h2 class="card-title">${icon('target')} Gráfico General de Avance</h2>
         <span class="badge badge-silver mono">${globalStats.done}/${globalStats.total} (${globalStats.donePct}%)</span>

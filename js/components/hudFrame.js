@@ -16,10 +16,15 @@ export function hudFrameOrnaments() {
       </g>
     </svg>
 
-    <svg class="cyber-frame-ornament cyber-frame-top-trace" viewBox="0 0 160 28" aria-hidden="true">
-      <polyline points="4,10 92,10 108,2" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.2"/>
+    <svg class="cyber-frame-ornament cyber-frame-top-trace" viewBox="0 0 180 28" aria-hidden="true">
+      <polyline points="4,10 92,10 108,2 172,2" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.2"/>
+      <polyline points="4,10 92,10 108,2 172,2" fill="none" class="cyber-ornament-pulse"/>
       <circle cx="4" cy="10" r="2.2" fill="var(--cyber-hud-line)"/>
-      <rect x="28" y="13" width="38" height="2.5" fill="var(--cyber-hud-accent)"/>
+      <circle cx="172" cy="2" r="2" fill="var(--cyber-hud-accent)"/>
+      <rect x="24" y="14" width="36" height="2.5" fill="var(--cyber-hud-accent)"/>
+      <g fill="var(--cyber-hud-line)" opacity="0.78">
+        <circle cx="68" cy="15" r="1.2"/><circle cx="73" cy="15" r="1.2"/><circle cx="78" cy="15" r="1.2"/>
+      </g>
       <g stroke="var(--cyber-hud-accent)" stroke-width="1.8">
         <line x1="92" y1="25" x2="99" y2="16"/>
         <line x1="97" y1="25" x2="104" y2="16"/>
@@ -29,11 +34,10 @@ export function hudFrameOrnaments() {
 
     <svg class="cyber-frame-ornament cyber-frame-tr-reticle" viewBox="0 0 36 36" aria-hidden="true">
       <path d="M2,10 V2 H10 M26,2 H34 V10 M34,26 V34 H26 M10,34 H2 V26" fill="none" stroke="var(--cyber-hud-line)" stroke-width="1.4"/>
-      <g stroke="var(--cyber-hud-line)" stroke-width="2.2">
-        <line x1="9" y1="16" x2="16" y2="9"/>
-        <line x1="9" y1="23" x2="23" y2="9"/>
-        <line x1="12" y1="27" x2="27" y2="12"/>
-        <line x1="19" y1="27" x2="27" y2="19"/>
+      <path d="M15,18 H21 M18,15 V21" stroke="var(--cyber-hud-accent)" stroke-width="1.3"/>
+      <g stroke="var(--cyber-hud-line)" stroke-width="1.9" opacity="0.68">
+        <line x1="7" y1="13" x2="13" y2="7"/>
+        <line x1="23" y1="29" x2="29" y2="23"/>
       </g>
     </svg>
 
@@ -160,7 +164,22 @@ export function asideCyberDecal({
         </svg>
       </div>
 
-      <!-- Pie tipográfico estilo streetwear/cyberpunk -->
+      <!-- Pie tipográfico estilo streetwear/cyberpunk + código de barras (Ref. 4) -->
+      <div class="aside-cyber-barcode-row">
+        <svg class="aside-cyber-barcode-svg" viewBox="0 0 148 16" preserveAspectRatio="none" height="14" fill="currentColor">
+          <rect x="0" y="0" width="4" height="16"/><rect x="6" y="0" width="1.5" height="16"/><rect x="10" y="0" width="5" height="16"/>
+          <rect x="18" y="0" width="2" height="16"/><rect x="22" y="0" width="1.5" height="16"/><rect x="26" y="0" width="6" height="16"/>
+          <rect x="35" y="0" width="2" height="16"/><rect x="40" y="0" width="4.5" height="16"/><rect x="47" y="0" width="1.5" height="16"/>
+          <rect x="51" y="0" width="5" height="16"/><rect x="59" y="0" width="2" height="16"/><rect x="64" y="0" width="3.5" height="16"/>
+          <rect x="70" y="0" width="1.5" height="16"/><rect x="74" y="0" width="6" height="16"/><rect x="83" y="0" width="2" height="16"/>
+          <rect x="88" y="0" width="4.5" height="16"/><rect x="95" y="0" width="1.5" height="16"/><rect x="99" y="0" width="3" height="16"/>
+          <rect x="105" y="0" width="5" height="16"/><rect x="113" y="0" width="2" height="16"/><rect x="118" y="0" width="4" height="16"/>
+          <rect x="125" y="0" width="2" height="16"/><rect x="130" y="0" width="5" height="16"/><rect x="138" y="0" width="2" height="16"/>
+          <rect x="143" y="0" width="5" height="16"/>
+        </svg>
+        <div class="aside-cyber-halftone" aria-hidden="true"></div>
+      </div>
+
       <div class="aside-cyber-footer-meta">
         <div class="aside-cyber-quote">"ALL AROUND US"</div>
         <div class="aside-cyber-glyphs">
@@ -172,5 +191,45 @@ export function asideCyberDecal({
       </div>
       <div class="aside-cyber-subcopy">THE UNKNOWN IS ALSO THE REALM OF INFINITE POTENTIAL.</div>
     </div>
+  `;
+}
+
+/**
+ * Franja táctica de telemetría reutilizable para cualquier módulo de Darkness.
+ * Inspirada en las referencias RX-09 / SHIFT U01 / Brand Guide 04 / DOPE [X]:
+ * código de barras, cinta diagonal de peligro, trama halftone, retícula [X][X] y escáner sutil.
+ */
+export function cyberSubStrip({
+  code = 'SEC.01',
+  spec = 'TELEMETRY // ONLINE',
+  tag = 'U01 · RX',
+  rightCode = '04 // PALETTE'
+} = {}) {
+  return `
+    <section class="cyber-hud-strip" aria-hidden="true">
+      <span class="cyber-strip-scanline"></span>
+      <div class="cyber-hud-left">
+        <span class="cyber-tag">${code}</span>
+        <svg class="cyber-barcode" viewBox="0 0 88 12" width="60" height="10" fill="currentColor">
+          <rect x="0" y="0" width="3" height="12"/><rect x="5" y="0" width="1" height="12"/><rect x="8" y="0" width="4" height="12"/>
+          <rect x="14" y="0" width="2" height="12"/><rect x="18" y="0" width="1" height="12"/><rect x="21" y="0" width="5" height="12"/>
+          <rect x="28" y="0" width="2" height="12"/><rect x="32" y="0" width="3" height="12"/><rect x="37" y="0" width="1" height="12"/>
+          <rect x="40" y="0" width="4" height="12"/><rect x="46" y="0" width="2" height="12"/><rect x="50" y="0" width="3" height="12"/>
+          <rect x="55" y="0" width="1" height="12"/><rect x="58" y="0" width="5" height="12"/><rect x="65" y="0" width="2" height="12"/>
+          <rect x="69" y="0" width="4" height="12"/><rect x="75" y="0" width="1" height="12"/><rect x="78" y="0" width="3" height="12"/>
+          <rect x="83" y="0" width="5" height="12"/>
+        </svg>
+        <span class="cyber-strip-spec cyber-hud-hide-sm">&gt;&gt; ${spec}</span>
+      </div>
+      <div class="cyber-hazard-bar cyber-hud-hide-sm"></div>
+      <div class="cyber-strip-halftone cyber-hud-hide-sm"></div>
+      <div class="cyber-hud-right">
+        <span class="cyber-strip-tag cyber-hud-hide-sm">${tag}</span>
+        <span class="cyber-xbox-trio" title="${rightCode}">
+          <i>✕</i><i>✕</i><i>✕</i>
+        </span>
+        <span class="cyber-strip-chevrons">»»»</span>
+      </div>
+    </section>
   `;
 }

@@ -143,21 +143,44 @@
   margin-top: 0;
 }
 
-/* Tarjeta de entrada */
+/* Tarjeta de entrada estilo Dossier Cyberpunk */
 .journal-entry-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   gap: 14px;
   padding: 14px 16px;
   margin-bottom: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  background-color: var(--hud-bg);
+  background-image: var(--row-hatch), var(--card-trace-art), var(--hud-metal-card);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-size: 42px 3px, 190px 104px, 100% 100%;
+  background-position: right 14px top 0, right 0 bottom 0, 0 0;
+  border: 1px solid var(--hud-border);
+  border-left: 3px solid var(--hud-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--hud-card-highlight), var(--hud-shadow);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.journal-entry-card::after {
+  content: 'LOG // ENC';
+  position: absolute;
+  bottom: 5px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  color: var(--hud-text-muted);
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .journal-entry-card:hover {
-  border-color: var(--border-strong);
-  background-color: var(--bg-surface-elevated);
+  border-color: var(--hud-border-strong);
+  border-left-color: var(--cyber-yellow);
+  transform: translateX(2px);
 }
 
 .je-date {
@@ -391,10 +414,17 @@ mark.search-hit {
 }
 
 .jstat {
-  padding: 8px 10px;
-  background-color: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  position: relative;
+  padding: 9px 10px;
+  background-color: var(--hud-bg-elevated);
+  background-image: var(--row-hatch), var(--hud-metal-subpanel);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 28px 2.5px, 100% 100%;
+  background-position: right 6px top 0, 0 0;
+  border: 1px solid var(--hud-border);
+  border-left: 2px solid var(--hud-border-strong);
+  border-radius: var(--radius-sm);
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
 }
 
 .jstat-value {

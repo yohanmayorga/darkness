@@ -4,8 +4,8 @@ import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY, escapeHTML } from '../utils/text.js?v=4.3.0';
-import { asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.8.1';
 
 let activeFilter = 'Todos';
 let activeModality = 'Todos';
@@ -217,16 +217,32 @@ export function renderReading(container) {
       `
     })}
 
+    ${cyberSubStrip({
+      code: 'SYS.05 // DATA',
+      spec: 'COGNITIVE_ARCHIVE // KNOWLEDGE INDEX',
+      tag: 'U05 · RX-05'
+    })}
+
     <section class="grid-kpi">
-      <div class="kpi-card">
+      <div class="kpi-card cyber-reticle-wrap">
         <div class="kpi-top"><span>Leyendo Ahora</span>${icon('reading')}</div>
         <div class="kpi-value">${readingCount}</div>
         <div class="kpi-meta">En progreso activo</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card cyber-reticle-wrap">
         <div class="kpi-top"><span>Libros Terminados</span>${icon('check')}</div>
-        <div class="kpi-value">${finishedCount}</div>
+        <div class="kpi-value text-success">${finishedCount}</div>
         <div class="kpi-meta">Completados en tu biblioteca</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Por Leer / Cola</span>${icon('list')}</div>
+        <div class="kpi-value">${toReadCount}</div>
+        <div class="kpi-meta"><span class="mono">${pausedCount}</span> en pausa</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>Total en Archivo</span>${icon('target')}</div>
+        <div class="kpi-value">${books.length}</div>
+        <div class="kpi-meta">${topRatedBook ? `Top: ★${topRatedBook.rating}/10` : 'Biblioteca personal'}</div>
       </div>
     </section>
 

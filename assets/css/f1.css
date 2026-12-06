@@ -438,13 +438,20 @@
 }
 
 .f1-session-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--row-hatch), var(--hud-metal-subpanel);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 36px 3px, 100% 100%;
+  background-position: right 8px top 0, 0 0;
   border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-strong);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
 
 .f1-session-item.is-main {
@@ -476,11 +483,17 @@
 }
 
 .f1-podium-card {
+  position: relative;
   padding: 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--row-hatch), var(--hud-metal-subpanel);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 42px 3px, 100% 100%;
+  background-position: right 10px top 0, 0 0;
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--f1-team-color, var(--accent-primary));
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -704,15 +717,27 @@
 }
 
 .f1-race-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--row-hatch), var(--hud-metal-subpanel);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 46px 3px, 100% 100%;
+  background-position: right 12px top 0, 0 0;
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  border-left: 3px solid var(--border-strong);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.f1-race-row:hover {
+  border-color: var(--border-strong);
+  transform: translateX(2px);
 }
 
 .f1-race-row.is-next {
@@ -868,10 +893,17 @@
 }
 
 .f1-weather-box {
+  position: relative;
   padding: 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-surface-elevated);
+  background-image: var(--row-hatch), var(--hud-metal-subpanel);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 32px 2.5px, 100% 100%;
+  background-position: right 8px top 0, 0 0;
   border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-strong);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
 
 .f1-weather-label {

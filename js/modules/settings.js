@@ -15,12 +15,12 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { ALL_DAYS, normalizeHabit } from '../utils/habits.js?v=3.3.0';
-import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
 import {
   areCyberHeadersEnabled,
   setCyberHeadersEnabled,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.7.0';
+} from '../components/cyberArt.js?v=1.8.1';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -77,9 +77,16 @@ export function renderSettings(container) {
       `
     })}
 
+    ${cyberSubStrip({
+      code: 'SYS.09 // ROOT',
+      spec: 'SYSTEM_KERNEL // CLOUD & SECURITY PROTOCOL',
+      tag: 'U09 · RX-09'
+    })}
+
     <div class="grid-2">
       <!-- Apariencia y Perfil -->
-      <section class="card">
+      <section class="card cyber-frame-wrap">
+        ${hudFrameOrnaments()}
         <div class="card-header">
           <h2 class="card-title">${icon('sun')} Apariencia & Perfil Personal</h2>
         </div>
@@ -144,7 +151,8 @@ export function renderSettings(container) {
       </section>
 
       <!-- Base de Datos en la Nube (Google Firebase) y Usuario -->
-      <section class="card">
+      <section class="card cyber-frame-wrap">
+        ${hudFrameOrnaments()}
         <div class="card-header">
           <h2 class="card-title">${icon('cloud')} Google Firebase (Firestore & Auth)</h2>
           <span class="badge ${isFirebaseConfigured() ? 'badge-success' : 'badge-silver'}">

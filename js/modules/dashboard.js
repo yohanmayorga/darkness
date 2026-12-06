@@ -1,16 +1,16 @@
 import { getStore, saveStore, todayISO } from '../services/db.js?v=6.9.5';
 import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
-import { renderMementoSidebar } from '../components/memento.js?v=1.6.0';
+import { renderMementoSidebar } from '../components/memento.js?v=7.0.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.3.0';
-import { hudFrameOrnaments } from '../components/hudFrame.js?v=1.0.0';
+import { hudFrameOrnaments, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import {
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.7.0';
+} from '../components/cyberArt.js?v=1.8.1';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',
@@ -265,26 +265,11 @@ export function renderDashboard(container) {
 
     ${heroStageHTML}
 
-    <section class="cyber-hud-strip" aria-hidden="true">
-      <div class="cyber-hud-left">
-        <span class="cyber-tag">SYS // ACTIVE</span>
-        <svg class="cyber-barcode" viewBox="0 0 88 12" width="62" height="10" fill="currentColor">
-          <rect x="0" y="0" width="3" height="12"/><rect x="5" y="0" width="1" height="12"/><rect x="8" y="0" width="4" height="12"/>
-          <rect x="14" y="0" width="2" height="12"/><rect x="18" y="0" width="1" height="12"/><rect x="21" y="0" width="5" height="12"/>
-          <rect x="28" y="0" width="2" height="12"/><rect x="32" y="0" width="3" height="12"/><rect x="37" y="0" width="1" height="12"/>
-          <rect x="40" y="0" width="4" height="12"/><rect x="46" y="0" width="2" height="12"/><rect x="50" y="0" width="3" height="12"/>
-          <rect x="55" y="0" width="1" height="12"/><rect x="58" y="0" width="5" height="12"/><rect x="65" y="0" width="2" height="12"/>
-          <rect x="69" y="0" width="4" height="12"/><rect x="75" y="0" width="1" height="12"/><rect x="78" y="0" width="3" height="12"/>
-          <rect x="83" y="0" width="5" height="12"/>
-        </svg>
-        <span class="cyber-hud-hide-sm">&gt;&gt; SURVIVAL_INDEX // SEC_01</span>
-      </div>
-      <div class="cyber-hazard-bar cyber-hud-hide-sm"></div>
-      <div class="cyber-hud-right">
-        <span class="cyber-crosses">✕ ✕</span>
-        <span>»»»</span>
-      </div>
-    </section>
+    ${cyberSubStrip({
+      code: 'SYS // ACTIVE',
+      spec: 'SURVIVAL_INDEX // SEC_01 · DOMINION',
+      tag: 'U01 · CORE'
+    })}
 
     <section class="grid-kpi">
       <div class="kpi-card cyber-reticle-wrap">

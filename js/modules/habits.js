@@ -3,9 +3,9 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
-import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.8.1';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
@@ -91,6 +91,12 @@ export function renderHabits(container) {
         <button type="button" class="btn btn-secondary" id="btn-manage-habits">${icon('settings')} Gestionar hábitos</button>
         <button type="button" class="btn btn-primary" id="btn-new-habit">${icon('plus')} Nuevo hábito</button>
       `
+    })}
+
+    ${cyberSubStrip({
+      code: 'SYS.02 // SYNC',
+      spec: 'HABIT_PROTOCOL // DAILY DISCIPLINE MATRIX',
+      tag: 'U02 · RX-02'
     })}
 
     <section class="habit-visual-grid">

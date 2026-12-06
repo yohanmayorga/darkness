@@ -11,54 +11,81 @@ export const LOCK_COSMOS_IMG = `assets/img/cyber/lock_cyber.jpg?v=${ASSET_VER}`;
  */
 export const MODULE_HERO_META = {
   dashboard: {
+    num: '01',
+    unit: 'U01 // RX-01',
+    jp: '統制 // CORE',
     sys: 'SYS.01',
     protocol: 'DOMINION // DISCIPLINE',
     img: `assets/img/cyber/settings.jpg?v=${ASSET_VER}`,
     focal: '76% 45%'
   },
   habits: {
+    num: '02',
+    unit: 'U02 // RX-02',
+    jp: '習慣 // SYNC',
     sys: 'SYS.02',
     protocol: 'PROTOCOL // EVOLUTION',
     img: `assets/img/cyber/reborn.jpg?v=${ASSET_VER}`,
     focal: '76% 30%'
   },
   tasks: {
+    num: '03',
+    unit: 'U03 // RX-03',
+    jp: '作戦 // OPS',
     sys: 'SYS.03',
     protocol: 'TACTICAL // EXECUTION',
     img: `assets/img/cyber/body.jpg?v=${ASSET_VER}`,
     focal: '74% 24%'
   },
   body: {
+    num: '04',
+    unit: 'U04 // RX-04',
+    jp: '生体 // BIO',
     sys: 'SYS.04',
     protocol: 'BIOMETRICS // CHASSIS',
     img: `assets/img/cyber/tasks.jpg?v=${ASSET_VER}`,
     focal: '74% 24%'
   },
   reading: {
+    num: '05',
+    unit: 'U05 // RX-05',
+    jp: '知識 // DATA',
     sys: 'SYS.05',
     protocol: 'ARCHIVE // COGNITION',
     img: `assets/img/cyber/reading.jpg?v=${ASSET_VER}`,
     focal: '76% 48%'
   },
   journal: {
+    num: '06',
+    unit: 'U06 // RX-06',
+    jp: '記憶 // LOG',
     sys: 'SYS.06',
     protocol: 'MEMORY // CORTEX',
     img: `assets/img/cyber/memento.jpg?v=${ASSET_VER}`,
     focal: '72% 26%'
   },
   finance: {
+    num: '07',
+    unit: 'U07 // RX-07',
+    jp: '資産 // VAULT',
     sys: 'SYS.07',
     protocol: 'FORTRESS // COLD LOGIC',
     img: `assets/img/cyber/shiver.jpg?v=${ASSET_VER}`,
     focal: '74% 28%'
   },
   f1: {
+    num: '08',
+    unit: 'U08 // RX-08',
+    jp: '計測 // AERO',
     sys: 'SYS.08',
     protocol: 'TELEMETRY // PADDOCK',
     img: `assets/img/cyber/f1.jpg?v=${ASSET_VER}`,
     focal: '76% 52%'
   },
   settings: {
+    num: '09',
+    unit: 'U09 // RX-09',
+    jp: '中枢 // ROOT',
     sys: 'SYS.09',
     protocol: 'SYSTEM // KERNEL',
     img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
@@ -245,6 +272,32 @@ export function renderModuleHero({
           decoding="async"
         />
         <div class="cyber-stage-fade"></div>
+
+        <!-- Overlay HUD vectorial estilo RX-09 / SHIFT U01 / Brand 04 -->
+        <svg class="cyber-stage-hud-svg" viewBox="0 0 900 220" preserveAspectRatio="none">
+          <path d="M 320 14 H 510 L 548 52 H 740" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.34" />
+          <path d="M 320 14 H 510 L 548 52 H 740" fill="none" class="cyber-stage-trace-pulse" />
+          <line x1="518" y1="22" x2="540" y2="44" stroke="currentColor" stroke-width="2.6" opacity="0.6" />
+          <circle cx="320" cy="14" r="2.2" fill="currentColor" opacity="0.6" />
+          <circle cx="740" cy="52" r="2.2" fill="currentColor" opacity="0.6" />
+
+          <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" class="cyber-stage-chevrons">
+            <polygon points="562,64 571,64 571,73" />
+            <polygon points="574,76 583,76 583,85" />
+            <polygon points="586,88 595,88 595,97" />
+          </g>
+
+          <!-- Mira cuadrada [ + ] -->
+          <g fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.48" class="cyber-stage-reticle">
+            <path d="M 652 132 V 125 H 659 M 675 125 H 682 V 132 M 682 148 V 155 H 675 M 659 155 H 652 V 148" />
+            <path d="M 664 140 H 670 M 667 137 V 143" />
+          </g>
+
+          <!-- Marcas + -->
+          <path d="M 862 110 H 874 M 868 104 V 116" stroke="currentColor" stroke-width="1" opacity="0.45" />
+        </svg>
+
+        <span class="cyber-stage-outline-num" aria-hidden="true">${meta.num || '01'}</span>
       </div>
 
       <div class="cyber-stage-topbar">
@@ -252,6 +305,8 @@ export function renderModuleHero({
           <span class="cyber-stage-brand-strong">DARKNESS</span>
           <span class="cyber-stage-brand-sep" aria-hidden="true"></span>
           <span class="cyber-stage-brand-sub">${meta.protocol}</span>
+          <span class="cyber-stage-unit-pill mono" aria-hidden="true">${meta.unit || meta.sys}</span>
+          <span class="cyber-stage-jp mono" aria-hidden="true">${meta.jp || ''}</span>
           <span class="cyber-stage-brand-sep cyber-stage-time-sep" aria-hidden="true"></span>
           <span class="cyber-stage-timecode mono" data-cyber-timecode>${formatCyberTimecode()}</span>
         </div>
@@ -259,6 +314,7 @@ export function renderModuleHero({
         <div class="cyber-stage-topright">
           ${actionsHTML ? `<div class="cyber-stage-actions">${actionsHTML}</div>` : ''}
           <div class="cyber-stage-status" aria-hidden="true">
+            <span class="cyber-stage-xbox">✕</span>
             <span class="cyber-stage-sys mono">${meta.sys}</span>
             <span class="cyber-stage-sigil">${cyberSigilSVG(20)}</span>
           </div>
@@ -267,7 +323,7 @@ export function renderModuleHero({
 
       <div class="cyber-stage-body">
         <div class="cyber-stage-greeting">
-          ${eyebrow ? `<span class="cyber-stage-eyebrow mono">${eyebrow}</span>` : ''}
+          ${eyebrow ? `<span class="cyber-stage-eyebrow mono"><i class="cyber-eyebrow-tri" aria-hidden="true"></i>${eyebrow}</span>` : ''}
           <h1 class="cyber-stage-display">${displayTitle}</h1>
           ${subtitleHTML ? `<p class="cyber-stage-sub">${subtitleHTML}</p>` : ''}
         </div>
@@ -280,6 +336,12 @@ export function renderModuleHero({
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="cyber-stage-footrail" aria-hidden="true">
+        <span class="cyber-stage-foot-stripes"></span>
+        <span class="cyber-stage-foot-dots"><i></i><i></i><i></i><i></i></span>
+        <span class="cyber-stage-foot-code mono">${meta.unit || meta.sys} // STREAM.LIVE</span>
       </div>
     </section>
   `;

@@ -1,6 +1,6 @@
 import { getStore } from '../services/db.js?v=6.9.0';
 import { icon } from './icons.js?v=3.3.0';
-import { hudFrameOrnaments } from './hudFrame.js?v=1.0.0';
+import { hudFrameOrnaments } from './hudFrame.js?v=1.3.0';
 
 function normalizeText(value) {
   return String(value || '')

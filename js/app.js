@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=6.9.54';
+import { initRouter, getActiveRoute } from './router.js?v=7.0.1';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -8,14 +8,14 @@ import {
   isValidPin
 } from './services/auth.js?v=6.9.5';
 import { icon } from './components/icons.js?v=3.4.0';
-import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=6.9.0';
-import { initGlobalSearch } from './components/search.js?v=1.3.1';
-import { hudFrameOrnaments } from './components/hudFrame.js?v=1.2.0';
+import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=7.0.0';
+import { initGlobalSearch } from './components/search.js?v=1.4.0';
+import { hudFrameOrnaments } from './components/hudFrame.js?v=1.3.0';
 import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.7.0';
+} from './components/cyberArt.js?v=1.8.1';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';

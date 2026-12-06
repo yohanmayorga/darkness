@@ -485,6 +485,172 @@
   animation: hudNodePulse 3.2s ease-in-out infinite;
 }
 
+/* Riel lateral de pestañas biseladas estilo SHIFT / U01 (Ref. 1) */
+.hud-shift-rail {
+  position: absolute;
+  left: 0;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 1;
+  user-select: none;
+}
+
+.hud-shift-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 9px 3px 9px 4px;
+  background-color: var(--hud-panel-fill);
+  border: 1px solid var(--hud-panel-stroke);
+  border-right: none;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--hud-watermark-meta);
+  clip-path: polygon(0 5px, 5px 0, 100% 0, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  opacity: 0.72;
+}
+
+.hud-shift-tab i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  background-color: var(--hud-graphic-ink);
+}
+
+.hud-shift-tab.is-lit {
+  background-color: var(--cyber-yellow-bg);
+  color: var(--cyber-yellow);
+  border-color: var(--cyber-yellow-border);
+  opacity: 0.92;
+}
+
+.hud-shift-tab.is-lit i {
+  background-color: var(--cyber-yellow);
+  animation: hudLedPulse 2.1s ease-in-out infinite;
+}
+
+/* Trazos RX-09: paquetes viajeros, tramos gruesos y retículas U01 */
+.hud-trace-thick {
+  stroke: var(--hud-graphic-accent);
+  stroke-width: 3.6;
+  stroke-linecap: square;
+}
+
+.hud-trace-packet {
+  stroke: var(--hud-data-pulse);
+  stroke-width: 1.3;
+  stroke-dasharray: 26 480;
+  stroke-dashoffset: 506;
+  stroke-linecap: round;
+  opacity: 0.55;
+  animation: hudTraceTravel 12s linear infinite;
+}
+
+.hud-trace-packet.is-delayed {
+  animation-duration: 12s;
+  animation-delay: -4.2s;
+}
+
+.hud-trace-packet.is-spine {
+  stroke: var(--hud-graphic-accent);
+  stroke-width: 2.2;
+  stroke-dasharray: 38 720;
+  stroke-dashoffset: 758;
+  animation-duration: 14s;
+}
+
+.hud-mecha-chevrons {
+  color: var(--hud-graphic-ink);
+  animation: hudChevronCascade 3.8s ease-in-out infinite;
+}
+
+.hud-mecha-chevrons.is-alt {
+  animation-delay: -1.9s;
+}
+
+.hud-reticle-box {
+  color: var(--hud-reticle-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hudReticleBreathe 5.2s ease-in-out infinite;
+}
+
+.hud-reticle-box.is-alt {
+  animation-delay: -2.6s;
+}
+
+.hud-diamond-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hudCorePulse 4.4s ease-in-out infinite;
+}
+
+/* Medidores RX-09 + Bloque Halftone (Ref. 2 & 4) */
+.hud-rx-gauges {
+  position: absolute;
+  left: 148px;
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  user-select: none;
+  opacity: 0.88;
+}
+
+.hud-halftone-swatch {
+  width: 26px;
+  height: 36px;
+  border: 1px solid var(--hud-panel-stroke);
+  background-image: var(--hud-halftone-dense);
+  background-size: 4px 4px;
+}
+
+.hud-vpillars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 36px;
+}
+
+.hud-vpillar {
+  width: 5px;
+  height: 100%;
+  border: 1px solid var(--hud-graphic-ink);
+  border-radius: 99px;
+  padding: 1px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hud-vpillar i {
+  display: block;
+  width: 100%;
+  height: var(--vp-h, 60%);
+  background-color: var(--hud-graphic-accent);
+  border-radius: 99px;
+  transform-origin: bottom;
+  animation: hudPillarLevel 4.2s ease-in-out infinite;
+}
+
+.hud-vpillar:nth-child(2) i { animation-delay: -1.4s; }
+.hud-vpillar:nth-child(3) i { animation-delay: -2.8s; }
+
+.hud-rx-code {
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
+  color: var(--hud-watermark-meta);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
 /* Bloque Airlock / Telemetría (Inferior Izquierdo) */
 .hud-airlock-widget {
   position: absolute;
@@ -1120,7 +1286,9 @@
   }
 
   .hud-vbarcode-widget,
-  .hud-airlock-widget {
+  .hud-airlock-widget,
+  .hud-shift-rail,
+  .hud-rx-gauges {
     display: none;
   }
 
@@ -1273,6 +1441,26 @@
   75% { transform: scaleY(0.45); opacity: 0.65; }
 }
 
+@keyframes hudTraceTravel {
+  from { stroke-dashoffset: 520; }
+  to { stroke-dashoffset: -240; }
+}
+
+@keyframes hudChevronCascade {
+  0%, 100% { opacity: 0.28; transform: translate(0, 0); }
+  50% { opacity: 0.92; transform: translate(2px, 2px); }
+}
+
+@keyframes hudReticleBreathe {
+  0%, 100% { opacity: 0.38; transform: scale(0.96); }
+  50% { opacity: 0.95; transform: scale(1.04); }
+}
+
+@keyframes hudPillarLevel {
+  0%, 100% { transform: scaleY(0.62); }
+  50% { transform: scaleY(1); }
+}
+
 @keyframes hudGlitchShift {
   0%, 88%, 100% {
     transform: translate(0, 0) skewX(0deg);
@@ -1418,7 +1606,13 @@
   .hud-led,
   .hud-vbarcode-widget,
   .hud-giant-num,
-  .hud-watermark-code {
+  .hud-watermark-code,
+  .hud-trace-packet,
+  .hud-mecha-chevrons,
+  .hud-reticle-box,
+  .hud-diamond-node,
+  .hud-vpillar i,
+  .hud-shift-tab.is-lit i {
     animation: none !important;
   }
 }

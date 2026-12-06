@@ -17,7 +17,7 @@ import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import { openModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=4.3.0';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -1497,6 +1497,34 @@ function paintView(container) {
     syncCalendarInitialState(state.data.races);
   }
 
+  let f1CyberSummaryHTML = '';
+  if (state.loading && !state.data) {
+    f1CyberSummaryHTML = `FIA.TELEMETRY // Estableciendo enlace satelital con servidores del campeonato mundial · <span class="cyber-tw-warn">sincronizando paquetes...</span>`;
+  } else if (state.error && !state.data) {
+    f1CyberSummaryHTML = `FIA.TELEMETRY // Enlace interrumpido: <span class="cyber-tw-err">${escapeHTML(state.error)}</span> · Pulsa Actualizar para reintentar conexión.`;
+  } else if (state.data) {
+    const topDrv = state.data.driverStandings?.[0];
+    const p2Drv = state.data.driverStandings?.[1];
+    const topCon = state.data.constructorStandings?.[0];
+    const { nextRace } = resolveRaceTimeline(state.data.races || []);
+    const leaderSpan = topDrv
+      ? `<span class="cyber-tw-ok">${escapeHTML(topDrv.Driver.familyName)} (${escapeHTML(topDrv.points)} pts)</span>`
+      : `<span class="cyber-tw-warn">parrilla sin puntos</span>`;
+    const gapPts = topDrv && p2Drv ? Number(topDrv.points) - Number(p2Drv.points) : null;
+    const chaserFragment = p2Drv && gapPts !== null
+      ? `, perseguidor <span class="cyber-tw-err">${escapeHTML(p2Drv.Driver.familyName)} (-${gapPts} pts)</span>`
+      : '';
+    const conFragment = topCon
+      ? `, dominio constructor en <span class="cyber-tw-ok">${escapeHTML(topCon.Constructor.name)}</span>`
+      : '';
+    const nextFragment = nextRace
+      ? `Próximo vector: <span class="cyber-tw-hi">R${escapeHTML(nextRace.round)} · ${escapeHTML(nextRace.raceName)} (${escapeHTML(nextRace.date)})</span>.`
+      : `Calendario ${escapeHTML(state.data.season)} finalizado · <span class="cyber-tw-ok">${(state.data.races || []).length} rondas completadas</span>.`;
+    f1CyberSummaryHTML = `FIA.TELEMETRY // Liderato mundial en ${leaderSpan}${chaserFragment}${conFragment}. ${nextFragment}`;
+  } else {
+    f1CyberSummaryHTML = `FIA.TELEMETRY // Paddock en espera de telemetría oficial · <span class="cyber-tw-hi">${escapeHTML(syncText)}</span>.`;
+  }
+
   container.innerHTML = `
     <section class="page-section">
       ${renderModuleHero({
@@ -1504,7 +1532,7 @@ function paintView(container) {
         eyebrow: 'PADDOCK & TELEMETRÍA FIA',
         title: 'Fórmula 1',
         subtitleHTML: `Resultados, campeonato mundial, circuitos y sesiones en vivo · <span class="mono">${escapeHTML(syncText)}</span>`,
-        spectrumBars: computeTelemetryWave(8, 0.78, 46),
+        cyberSummaryHTML: f1CyberSummaryHTML,
         actionsHTML: `
           <span class="f1-sync-meta">
             <span class="f1-sync-dot ${state.data?.stale ? 'is-stale' : ''}"></span>

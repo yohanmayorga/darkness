@@ -14,7 +14,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import { buildUnifiedCalendarHTML } from '../components/calendar.js?v=2.6.0';
-import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 import {
   escapeHTML,
   stripHTML,
@@ -236,13 +236,41 @@ function renderList(container) {
 
   const todayIso = toISO(now.getFullYear(), now.getMonth(), now.getDate());
 
+  const hasTodayEntry = countsByDate.has(todayIso);
+  const sortedDates = [...countsByDate.keys()].sort();
+  const lastEntryDate = sortedDates.length ? sortedDates[sortedDates.length - 1] : null;
+  let daysSinceLast = null;
+  if (lastEntryDate) {
+    const [ly, lm, ld] = lastEntryDate.split('-').map(Number);
+    const lastD = new Date(ly, (lm || 1) - 1, ld || 1);
+    const currD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    daysSinceLast = Math.max(0, Math.round((currD - lastD) / 86400000));
+  }
+
+  let journalCyberSummaryHTML = '';
+  if (!entries.length) {
+    journalCyberSummaryHTML = `MEMORY.LOG // Córtex de memoria sin registros · Graba un audio o redacta tu primera entrada para abrir bitácora.`;
+  } else {
+    const streakSpan = streak >= 3
+      ? `<span class="cyber-tw-ok">racha activa de ${streak}d</span>`
+      : streak > 0
+        ? `<span class="cyber-tw-warn">racha de ${streak}d</span>`
+        : `<span class="cyber-tw-err">racha interrumpida (0d)</span>`;
+    const todayLogSpan = hasTodayEntry
+      ? `<span class="cyber-tw-ok">nodo de hoy sincronizado</span>`
+      : daysSinceLast !== null && daysSinceLast > 2
+        ? `<span class="cyber-tw-err">${daysSinceLast} días sin volcado neural</span>`
+        : `<span class="cyber-tw-warn">pendiente volcado de hoy</span>`;
+    journalCyberSummaryHTML = `MEMORY.LOG // <span class="cyber-tw-hi">${entries.length} entradas</span> indexadas (${thisMonth} este mes · ${totalWords.toLocaleString('es-ES')} palabras), ${streakSpan} y ${todayLogSpan}.`;
+  }
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'journal',
       eyebrow: 'BITÁCORA PERSONAL',
       title: 'Diario',
       subtitleHTML: `<strong class="mono">${entries.length}</strong> entradas · <strong class="mono">${thisMonth}</strong> este mes · Racha <strong class="mono">${streak}d</strong> · <strong class="mono">${totalWords.toLocaleString('es-ES')}</strong> palabras`,
-      spectrumBars: computeDateActivitySpectrum(entries.map(e => e.date), todayIso, 46, 'entrada(s)'),
+      cyberSummaryHTML: journalCyberSummaryHTML,
       actionsHTML: `
         <button type="button" class="btn-voice-rec btn-voice-quick" id="btn-quick-voice">${icon('mic')} <span>Nuevo audio</span></button>
         <a href="#/journal/new" class="btn btn-primary">${icon('plus')} Nueva Entrada</a>

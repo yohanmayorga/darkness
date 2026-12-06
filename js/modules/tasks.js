@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 
 let statusFilter = 'all';
 const calState = { year: null, month: null, selectedDate: '' };
@@ -77,13 +77,48 @@ export function renderTasks(container) {
   const globalStats = calcStats(allTasks);
   const highPriorityCount = allTasks.filter(t => t.priority === 'high' && t.status !== 'done').length;
 
+  const listPerf = lists.map(l => {
+    const items = allTasks.filter(t => t.listId === l.id);
+    return { list: l, ...calcStats(items) };
+  }).filter(x => x.total > 0).sort((a, b) => b.donePct - a.donePct);
+
+  const overdueOrHigh = allTasks.filter(t => t.status !== 'done' && t.priority === 'high');
+  const topUrgent = overdueOrHigh[0] || allTasks.find(t => t.status !== 'done') || null;
+
+  let tasksCyberSummaryHTML = '';
+  if (!allTasks.length) {
+    tasksCyberSummaryHTML = `QUEUE.SCAN // Cola táctica sin misiones activas · Crea una lista o directiva para iniciar el rastreo operativo.`;
+  } else {
+    const rateSpan = globalStats.donePct >= 70
+      ? `<span class="cyber-tw-ok">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`
+      : globalStats.donePct >= 40
+        ? `<span class="cyber-tw-warn">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`
+        : `<span class="cyber-tw-err">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`;
+
+    const parts = [`QUEUE.SCAN // Resolución global al ${rateSpan}`];
+    if (listPerf.length >= 2) {
+      const bestL = listPerf[0];
+      const worstL = listPerf[listPerf.length - 1];
+      parts.push(`mayor avance en <span class="cyber-tw-ok">${escapeHtml(bestL.list.name)} (${bestL.donePct}%)</span>`);
+      if (worstL.list.id !== bestL.list.id) {
+        parts.push(`mayor carga abierta en <span class="cyber-tw-err">${escapeHtml(worstL.list.name)} (${worstL.pending + worstL.inProgress} pend.)</span>`);
+      }
+    }
+    const tail = highPriorityCount > 0
+      ? `Alerta táctica: <span class="cyber-tw-err">${highPriorityCount} misión(es) de prioridad alta</span> sin sellar${topUrgent ? ` — atacar primero <span class="cyber-tw-hi">${escapeHtml(topUrgent.title || topUrgent.text || 'objetivo principal')}</span>` : ''}.`
+      : globalStats.pending + globalStats.inProgress > 0
+        ? `Sin alertas rojas · <span class="cyber-tw-warn">${globalStats.inProgress} en ejecución</span> y <span class="cyber-tw-hi">${globalStats.pending} en espera</span>.`
+        : `<span class="cyber-tw-ok">100% de objetivos tácticos despejados</span> · sistema listo.`;
+    tasksCyberSummaryHTML = `${parts.join(', ')}. ${tail}`;
+  }
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'tasks',
       eyebrow: 'EJECUCIÓN Y PENDIENTES',
       title: 'Gestión de Tareas',
       subtitleHTML: `<strong class="mono">${globalStats.done}/${globalStats.total}</strong> completadas (${globalStats.donePct}%) · <strong class="mono">${highPriorityCount}</strong> de prioridad alta`,
-      spectrumBars: computeTelemetryWave(3, globalStats.total > 0 ? Math.max(0.15, globalStats.done / globalStats.total) : 0.35, 46),
+      cyberSummaryHTML: tasksCyberSummaryHTML,
       actionsHTML: `
         <button type="button" class="btn btn-primary" id="btn-new-task-list">
           ${icon('plus')} Nueva Lista

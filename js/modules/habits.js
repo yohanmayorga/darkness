@@ -5,15 +5,16 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeHabitSpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.4';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
   TIME_OF_DAY, TIME_ORDER, HABIT_CATEGORIES, HABIT_ICONS,
   isScheduled, isDone, offReason, dayStats, rangeSeries, aggregate,
   habitRate, habitStreak, bestStreak,
-  formatShort, formatLong, scheduleLabel, pctText, generateAdvice, generateHabitSummary
-} from '../utils/habits.js?v=5.1.0';
+  formatShort, formatLong, scheduleLabel, pctText, generateAdvice, generateHabitSummary,
+  generateCyberHabitTelemetry
+} from '../utils/habits.js?v=5.2.0';
 
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const CAL_WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -85,7 +86,7 @@ export function renderHabits(container) {
       title: 'Hábitos',
       titleHTML: `Hábitos${headerAvgHTML}`,
       subtitleHTML: `Sólo cuentan los programados para cada día · Hoy <strong class="mono">${todayStat.done}/${todayStat.total}</strong> completados`,
-      spectrumBars: computeHabitSpectrum(store, today, 46),
+      cyberSummaryHTML: generateCyberHabitTelemetry(habits, today, allTimeDailyAvg),
       actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-manage-habits">${icon('settings')} Gestionar hábitos</button>
         <button type="button" class="btn btn-primary" id="btn-new-habit">${icon('plus')} Nuevo hábito</button>

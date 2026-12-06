@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { formatDateDMY, escapeHTML } from '../utils/text.js?v=4.3.0';
 import { asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
-import { computeTelemetryWave, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 
 let activeFilter = 'Todos';
 let activeModality = 'Todos';
@@ -176,13 +176,40 @@ export function renderReading(container) {
   const statuses = ['Todos', 'Leyendo', 'Terminado', 'Por leer', 'Pausado'];
   const modalities = ['Todos', 'Físico', 'Kindle', 'Audiolibro', 'PDF/Digital'];
 
+  const pausedCount = books.filter(b => b.status === 'Pausado').length;
+  const toReadCount = books.filter(b => b.status === 'Por leer').length;
+  const activeReadingBook = books.find(b => b.status === 'Leyendo') || null;
+  const topRatedBook = [...books]
+    .filter(b => Number(b.rating) > 0)
+    .sort((a, b) => Number(b.rating) - Number(a.rating))[0] || null;
+
+  let readingCyberSummaryHTML = '';
+  if (!books.length) {
+    readingCyberSummaryHTML = `CORTEX.LIB // Archivo cognitivo vacío · Indexa tu primer volumen para iniciar telemetría de lectura.`;
+  } else {
+    const ratioPct = Math.round((finishedCount / books.length) * 100);
+    const finSpan = finishedCount > 0
+      ? `<span class="cyber-tw-ok">${finishedCount} completado(s) (${ratioPct}%)</span>`
+      : `<span class="cyber-tw-warn">0 completados</span>`;
+    const activeSpan = activeReadingBook
+      ? `descarga activa en <span class="cyber-tw-ok">${escapeHTML(activeReadingBook.title)}</span>`
+      : `<span class="cyber-tw-err">sin lectura activa en curso</span>`;
+    const topSpan = topRatedBook
+      ? `, mejor nodo valorado: <span class="cyber-tw-hi">${escapeHTML(topRatedBook.title)} (★${topRatedBook.rating}/10)</span>`
+      : '';
+    const queueTail = pausedCount > 0
+      ? `Atención: <span class="cyber-tw-err">${pausedCount} volumen(es) en pausa</span> y <span class="cyber-tw-warn">${toReadCount} en cola</span>.`
+      : `Cola pendiente: <span class="cyber-tw-hi">${toReadCount} volumen(es)</span> listos para ingesta.`;
+    readingCyberSummaryHTML = `CORTEX.LIB // Archivo con ${finSpan}, ${activeSpan}${topSpan}. ${queueTail}`;
+  }
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'reading',
       eyebrow: 'BIBLIOTECA INTELECTUAL',
       title: 'Registro de Lectura',
       subtitleHTML: `<strong class="mono">${readingCount}</strong> leyendo ahora · <strong class="mono">${finishedCount}</strong> terminados · <strong class="mono">${books.length}</strong> en archivo`,
-      spectrumBars: computeTelemetryWave(5, books.length > 0 ? Math.max(0.25, finishedCount / books.length) : 0.4, 46),
+      cyberSummaryHTML: readingCyberSummaryHTML,
       actionsHTML: `
         <button type="button" class="btn btn-primary" id="btn-new-book">
           ${icon('plus')} Agregar Libro

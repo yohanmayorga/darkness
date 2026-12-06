@@ -6,7 +6,7 @@ import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/cal
 import { formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { hudFrameOrnaments, asideCyberDecal } from '../components/hudFrame.js?v=1.2.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { computeDateActivitySpectrum, renderModuleHero } from '../components/cyberArt.js?v=1.4.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.7.0';
 
 let txFilter = 'all';
 let txHistoryRange = 'recent'; // 'recent' | 'month' | 'all' | 'custom'
@@ -335,13 +335,49 @@ export function renderFinance(container) {
     rangeLabel: dailyChartRange === 'all' ? 'ALL' : `${dailyChartRange}D`
   });
 
+  const dowNamesPlural = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
+  const dowDrain = [0, 0, 0, 0, 0, 0, 0];
+  validExpenseTxs.forEach(t => {
+    const d = parseISODate(t.date);
+    if (!Number.isNaN(d.getTime())) {
+      dowDrain[d.getDay()] += Number(t.amount) || 0;
+    }
+  });
+  let peakDowIdx = -1;
+  let peakDowAmt = 0;
+  dowDrain.forEach((amt, idx) => {
+    if (amt > peakDowAmt) {
+      peakDowAmt = amt;
+      peakDowIdx = idx;
+    }
+  });
+
+  const availSpan = availableToSpend >= 0
+    ? `<span class="cyber-tw-ok">${escapeHtml(fmtMoney(availableToSpend, currency))}</span>`
+    : `<span class="cyber-tw-err">${escapeHtml(fmtMoney(availableToSpend, currency))}</span>`;
+
+  const topDrainCat = chartItems[0] || null;
+  const drainCatFragment = topDrainCat
+    ? `, mayor fuga en <span class="cyber-tw-err">${escapeHtml(topDrainCat.category)} (${escapeHtml(fmtMoney(topDrainCat.amount, currency))})</span>`
+    : '';
+
+  const obligFragment = totalObligations > 0
+    ? `, compromisos por <span class="cyber-tw-warn">${escapeHtml(fmtMoney(totalObligations, currency))}</span>`
+    : `, <span class="cyber-tw-ok">0 deudas activas</span>`;
+
+  const dowTail = peakDowIdx >= 0
+    ? `Alerta de drenaje: los <span class="cyber-tw-hi">${dowNamesPlural[peakDowIdx]}</span> concentran tu mayor salida histórica (<span class="cyber-tw-err">${escapeHtml(fmtMoney(peakDowAmt, currency))}</span>).`
+    : `Registra movimientos para calibrar el radar de fugas por día.`;
+
+  const financeCyberSummaryHTML = `LEDGER.AUDIT // Liquidez disponible en ${availSpan} (bóveda total <span class="cyber-tw-hi">${escapeHtml(fmtMoney(totalTengo, currency))}</span>)${obligFragment}${drainCatFragment}. ${dowTail}`;
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'finance',
       eyebrow: 'CONTROL PATRIMONIAL',
       title: 'Finanzas Personales',
       subtitleHTML: `Disponible: <strong class="mono">${fmtMoney(availableToSpend, currency)}</strong> · En cuentas: <strong class="mono">${fmtMoney(totalTengo, currency)}</strong>`,
-      spectrumBars: computeDateActivitySpectrum((store.transactions || []).map(t => t.date), today, 46, 'movimiento(s)'),
+      cyberSummaryHTML: financeCyberSummaryHTML,
       actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-manage-categories">
           ${icon('settings')} Categorías

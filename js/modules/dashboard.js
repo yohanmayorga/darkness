@@ -3,15 +3,14 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { renderMementoSidebar } from '../components/memento.js?v=1.6.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
-import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.1.0';
+import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.2.0';
 import { hudFrameOrnaments } from '../components/hudFrame.js?v=1.0.0';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import {
-  computeHabitSpectrum,
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.4.0';
+} from '../components/cyberArt.js?v=1.7.0';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',
@@ -191,7 +190,6 @@ export function renderDashboard(container) {
     </div>
   `;
 
-  const spectrumBars = computeHabitSpectrum(store, today, 46);
   const streakSummaryHTML = dailyStreak > 0
     ? (totalLoggedDays > dailyStreak
         ? `Racha actual: <strong class="mono">${dailyStreak}</strong> ${dailyStreak === 1 ? 'día seguido' : 'días seguidos'} (<strong class="mono">${totalLoggedDays}</strong> días cumplidos en total)`
@@ -207,12 +205,48 @@ export function renderDashboard(container) {
       ? rawProfileName.replace(/^yohan/i, 'ヨハン')
       : rawProfileName;
 
+  const pendingHabitsCount = Math.max(0, totalHabits - completedToday);
+  const pendingTasksCount = (store.tasks || []).filter(t => t.status !== 'done').length;
+  const highTasksCount = (store.tasks || []).filter(t => t.priority === 'high' && t.status !== 'done').length;
+  const liqAmount = realMoney !== null ? realMoney : balance;
+  const fmtQuickMoney = val => new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0
+  }).format(Number(val) || 0);
+
+  const dashHabSpan = habitsPct >= 80
+    ? `<span class="cyber-tw-ok">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`
+    : habitsPct >= 40
+      ? `<span class="cyber-tw-warn">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`
+      : `<span class="cyber-tw-err">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`;
+
+  const dashLiqSpan = liqAmount >= 0
+    ? `<span class="cyber-tw-ok">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`
+    : `<span class="cyber-tw-err">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`;
+
+  const dashTaskSpan = highTasksCount > 0
+    ? `<span class="cyber-tw-err">${highTasksCount} tarea(s) crítica(s)</span>`
+    : pendingTasksCount > 0
+      ? `<span class="cyber-tw-warn">${pendingTasksCount} tarea(s) en cola</span>`
+      : `<span class="cyber-tw-ok">cola táctica despejada</span>`;
+
+  const dashBookFragment = activeBook
+    ? ` · enlace cognitivo en <span class="cyber-tw-hi">${escapeHTML(activeBook.title)}</span>`
+    : '';
+
+  const dashBodyFragment = latestBody.weightKg > 0
+    ? ` · chasis en <span class="cyber-tw-hi">${latestBody.weightKg} kg</span>`
+    : '';
+
+  const dashCyberSummaryHTML = `CORE.OVERVIEW // Sincronización diaria en ${dashHabSpan}, racha activa de <span class="cyber-tw-hi">${dailyStreak}d</span>, liquidez neta en ${dashLiqSpan} y ${dashTaskSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Foco inmediato: cerrar <span class="cyber-tw-err">${pendingHabitsCount} protocolo(s)</span> antes del corte nocturno.` : `Todos los sistemas del día operan al <span class="cyber-tw-ok">100% de eficiencia</span>.`}`;
+
   const heroStageHTML = renderModuleHero({
     moduleKey: 'dashboard',
     eyebrow: `${today} · OPERADOR: ${escapeHTML(rawProfileName || 'DARKNESS')}`,
     title: `こんにちは、${escapeHTML(jpDisplayName)}`,
     subtitleHTML: `${streakSummaryHTML} · Hoy: <strong class="mono">${completedToday}/${totalHabits}</strong> hábitos (${habitsPct}%)`,
-    spectrumBars,
+    cyberSummaryHTML: dashCyberSummaryHTML,
     actionsHTML: `
       <a href="#/journal/new" class="btn btn-secondary">${icon('journal')} Escribir en Diario</a>
       <a href="#/habits" class="btn btn-primary">${icon('habits')} Ir a Hábitos</a>

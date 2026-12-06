@@ -470,3 +470,114 @@ export function generateHabitSummary(habit, today) {
 
   return lines;
 }
+
+/**
+ * Genera el log diagnóstico cyberpunk para el encabezado de Hábitos:
+ * ejecución promedio diaria, nodo más sólido (verde), nodo crítico (rojo)
+ * y vulnerabilidad específica del día de la semana actual (ej. "los jueves tiendes a fallar en...").
+ */
+export function generateCyberHabitTelemetry(habits, today, allTimeDailyAvg = null) {
+  const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const green = s => `<span class="cyber-tw-ok">${escHtml(s)}</span>`;
+  const red = s => `<span class="cyber-tw-err">${escHtml(s)}</span>`;
+  const warn = s => `<span class="cyber-tw-warn">${escHtml(s)}</span>`;
+  const hi = s => `<span class="cyber-tw-hi">${escHtml(s)}</span>`;
+
+  const activeHabits = (habits || []).filter(h => !h.endDate || h.endDate >= today);
+  if (!activeHabits.length) {
+    return `SYS.DIAG // SIN PROTOCOLOS ACTIVOS EN MEMORIA · INICIALIZA UN HÁBITO PARA ACTIVAR EL ESCANEO CONDUCTUAL.`;
+  }
+
+  // 1. Ejecución promedio histórica o de los últimos 30 días
+  let avgVal = allTimeDailyAvg;
+  if (avgVal === null || avgVal === undefined) {
+    const m = aggregate(rangeSeries(activeHabits, addDays(today, -29), today));
+    avgVal = m.rate;
+  }
+  const avgStr = avgVal !== null && avgVal !== undefined ? pctText(avgVal) : '0%';
+  const avgSpan = avgVal === null
+    ? hi(avgStr)
+    : avgVal >= 0.8
+      ? green(avgStr)
+      : avgVal >= 0.45
+        ? warn(avgStr)
+        : red(avgStr);
+
+  const chunks = [`SYS.DIAG // Ejecución promedio al ${avgSpan} diario`];
+
+  // 2. Mejor cumplimiento (verde) y desempeño más bajo (rojo)
+  const yesterday = addDays(today, -1);
+  const scored = activeHabits
+    .map(h => {
+      const start = h.startDate && h.startDate < today ? h.startDate : addDays(today, -60);
+      let r = habitRate(h, start, today);
+      if (!r.total && yesterday >= start) r = habitRate(h, start, yesterday);
+      return { h, rate: r.rate ?? 0, total: r.total };
+    })
+    .filter(x => x.total >= 1)
+    .sort((a, b) => b.rate - a.rate);
+
+  if (scored.length >= 2) {
+    const best = scored[0];
+    const worst = scored[scored.length - 1];
+    chunks.push(`mejor cumplimiento en ${green(`${best.h.name} (${pctText(best.rate)})`)}`);
+    if (worst.h.id !== best.h.id) {
+      chunks.push(`desempeño más bajo en ${red(`${worst.h.name} (${pctText(worst.rate)})`)}`);
+    }
+  } else if (scored.length === 1) {
+    const only = scored[0];
+    chunks.push(`protocolo monitorizado: ${only.rate >= 0.6 ? green(`${only.h.name} (${pctText(only.rate)})`) : red(`${only.h.name} (${pctText(only.rate)})`)}`);
+  }
+
+  // 3. Análisis del día de la semana actual (ej. "los jueves tiendes a fallar en...")
+  const wd = weekdayOf(today);
+  const tomorrow = addDays(today, 1);
+  const tomorrowWd = weekdayOf(tomorrow);
+  let dayWeak = null;
+
+  activeHabits.forEach(h => {
+    const isSleep = isNextDaySleepHabit(h);
+    const anchor = isSleep ? tomorrow : today;
+    if (isSleep && !isScheduled(h, tomorrow)) return;
+    if (!isSleep && !isScheduled(h, today)) return;
+
+    let n = 0;
+    let done = 0;
+    for (let k = 1; k <= 12; k++) {
+      const iso = addDays(anchor, -7 * k);
+      if (iso < h.startDate) break;
+      if (!isScheduled(h, iso)) continue;
+      n++;
+      if (isDone(h, iso)) done++;
+    }
+    if (n < 2) return;
+    const rateW = done / n;
+    const overall = habitRate(h, addDays(today, -84), yesterday);
+    const baseRate = overall.rate ?? rateW;
+    // Priorizamos el hábito con menor tasa ese día de la semana (< 70%)
+    if (rateW < 0.7 && (!dayWeak || rateW < dayWeak.rateW || (rateW === dayWeak.rateW && (baseRate - rateW) > dayWeak.gap))) {
+      dayWeak = { h, rateW, gap: baseRate - rateW, isSleep };
+    }
+  });
+
+  let tailSentence = '';
+  if (dayWeak) {
+    if (dayWeak.isSleep) {
+      tailSentence = `Alerta de patrón: las noches de ${DAY_SINGULAR[wd]} a ${DAY_SINGULAR[tomorrowWd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). Corrige el vector esta noche.`;
+    } else {
+      tailSentence = `Alerta de patrón: los ${DAY_PLURAL[wd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). Blindar ejecución hoy.`;
+    }
+  } else {
+    const todays = activeHabits.filter(h => isScheduled(h, today));
+    const pending = todays.filter(h => !isDone(h, today));
+    if (todays.length && !pending.length) {
+      tailSentence = `Los ${DAY_PLURAL[wd]} operan en sincronía óptima: ${green(`${todays.length}/${todays.length} nodos sellados hoy`)}.`;
+    } else if (pending.length > 0) {
+      tailSentence = `Vector de ${DAY_SINGULAR[wd]} estable · ${warn(`${pending.length} protocolo(s) pendiente(s)`)} — prioridad táctica: ${hi(pending[0].name)}.`;
+    } else {
+      tailSentence = `Sin carga programada para ${DAY_SINGULAR[wd]} · sistema en espera activa.`;
+    }
+  }
+
+  return `${chunks.join(', ')}. ${tailSentence}`;
+}

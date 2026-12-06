@@ -19,9 +19,8 @@ import { asideCyberDecal } from '../components/hudFrame.js?v=1.1.1';
 import {
   areCyberHeadersEnabled,
   setCyberHeadersEnabled,
-  computeTelemetryWave,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.4.0';
+} from '../components/cyberArt.js?v=1.7.0';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -40,13 +39,39 @@ export function renderSettings(container) {
 
   const headersOn = areCyberHeadersEnabled();
 
+  const cloudActive = isFirebaseConfigured();
+  const storageStats = getStoreStorageStats(store);
+  const fmtBytesQuick = bytes => bytes >= 1048576
+    ? `${(bytes / 1048576).toFixed(2)} MB`
+    : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`;
+  const localLimitBytes = 5 * 1024 * 1024;
+  const memPct = Math.min(100, Math.round(((storageStats?.totalBytes || 0) / localLimitBytes) * 100));
+  const totalRecords = (store.habits?.length || 0)
+    + (store.tasks?.length || 0)
+    + (store.bodyMetrics?.length || 0)
+    + (store.books?.length || 0)
+    + (store.journalEntries?.length || 0)
+    + (store.transactions?.length || 0);
+
+  const cloudSpan = cloudActive
+    ? `<span class="cyber-tw-ok">FIREBASE CLOUD ACTIVO</span>`
+    : `<span class="cyber-tw-err">MODO SÓLO LOCAL (SIN NUBE)</span>`;
+  const memSpan = memPct < 75
+    ? `<span class="cyber-tw-ok">${fmtBytesQuick(storageStats?.totalBytes || 0)} (${memPct}%)</span>`
+    : `<span class="cyber-tw-err">${fmtBytesQuick(storageStats?.totalBytes || 0)} (${memPct}% carga alta)</span>`;
+  const authSpan = session?.email
+    ? `<span class="cyber-tw-hi">${session.email}</span>`
+    : `<span class="cyber-tw-warn">sesión local protegida por PIN</span>`;
+
+  const settingsCyberSummaryHTML = `KERNEL.CFG // Enlace de red en ${cloudSpan}, memoria ocupada ${memSpan}, identidad ${authSpan} · <span class="cyber-tw-hi">${totalRecords} registros totales</span> custodiados en el núcleo.`;
+
   container.innerHTML = `
     ${renderModuleHero({
       moduleKey: 'settings',
       eyebrow: 'SISTEMA & NUBE',
       title: 'Ajustes y Sincronización',
-      subtitleHTML: `Núcleo de configuración · Modo <strong class="mono">${isFirebaseConfigured() ? 'FIREBASE CLOUD' : 'LOCAL'}</strong> · <strong class="mono">${store.habits.length}</strong> hábitos y <strong class="mono">${store.transactions.length}</strong> movimientos`,
-      spectrumBars: computeTelemetryWave(9, 0.72, 46),
+      subtitleHTML: `Núcleo de configuración · Modo <strong class="mono">${cloudActive ? 'FIREBASE CLOUD' : 'LOCAL'}</strong> · <strong class="mono">${store.habits.length}</strong> hábitos y <strong class="mono">${store.transactions.length}</strong> movimientos`,
+      cyberSummaryHTML: settingsCyberSummaryHTML,
       actionsHTML: `
         <button type="button" class="btn btn-secondary" id="btn-hero-lock">${icon('lock')} Bloquear Terminal</button>
       `

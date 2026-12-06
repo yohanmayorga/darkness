@@ -213,11 +213,13 @@ export function renderModuleHero({
   title = '',
   titleHTML = '',
   subtitleHTML = '',
-  spectrumBars = null,
+  cyberSummaryHTML = '',
   actionsHTML = ''
 }) {
   const meta = MODULE_HERO_META[moduleKey] || MODULE_HERO_META.dashboard;
   const displayTitle = titleHTML || title;
+  const fallbackLog = subtitleHTML || `SYS.LOG // PROTOCOLO ${meta.protocol} EN LÍNEA · TELEMETRÍA ACTIVA.`;
+  const summaryMarkup = cyberSummaryHTML || fallbackLog;
 
   if (!areCyberHeadersEnabled()) {
     return `
@@ -231,8 +233,6 @@ export function renderModuleHero({
       </header>
     `;
   }
-
-  const bars = spectrumBars || computeTelemetryWave(moduleKey.length, 0.6, 46);
 
   return `
     <section class="cyber-stage" data-module-stage="${moduleKey}" aria-label="${title}">
@@ -252,11 +252,16 @@ export function renderModuleHero({
           <span class="cyber-stage-brand-strong">DARKNESS</span>
           <span class="cyber-stage-brand-sep" aria-hidden="true"></span>
           <span class="cyber-stage-brand-sub">${meta.protocol}</span>
+          <span class="cyber-stage-brand-sep cyber-stage-time-sep" aria-hidden="true"></span>
+          <span class="cyber-stage-timecode mono" data-cyber-timecode>${formatCyberTimecode()}</span>
         </div>
 
-        <div class="cyber-stage-status" aria-hidden="true">
-          <span class="cyber-stage-sys mono">${meta.sys}</span>
-          <span class="cyber-stage-sigil">${cyberSigilSVG(21)}</span>
+        <div class="cyber-stage-topright">
+          ${actionsHTML ? `<div class="cyber-stage-actions">${actionsHTML}</div>` : ''}
+          <div class="cyber-stage-status" aria-hidden="true">
+            <span class="cyber-stage-sys mono">${meta.sys}</span>
+            <span class="cyber-stage-sigil">${cyberSigilSVG(20)}</span>
+          </div>
         </div>
       </div>
 
@@ -268,13 +273,13 @@ export function renderModuleHero({
         </div>
 
         <div class="cyber-stage-telemetry">
-          <div class="cyber-stage-wave-row">
-            ${renderSpectrumBarsHTML(bars)}
-            <span class="cyber-stage-timecode mono" data-cyber-timecode>${formatCyberTimecode()}</span>
+          <div class="cyber-stage-log">
+            <span class="cyber-tw-prompt mono" aria-hidden="true">&gt;_</span>
+            <div class="cyber-tw-body mono">
+              <span class="cyber-tw-out">${summaryMarkup}</span><span class="cyber-tw-caret is-idle" aria-hidden="true"></span>
+            </div>
           </div>
         </div>
-
-        ${actionsHTML ? `<div class="cyber-stage-actions">${actionsHTML}</div>` : ''}
       </div>
     </section>
   `;

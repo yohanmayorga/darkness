@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=6.9.40';
+import { initRouter, getActiveRoute } from './router.js?v=6.9.53';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -15,17 +15,17 @@ import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.4.4';
+} from './components/cyberArt.js?v=1.7.0';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
 const PIN_UNLOCKED_KEY = 'darkness_pin_unlocked';
-const THEME_DARK_DEFAULT_FLAG = 'darkness_theme_dark_default_v1';
+const THEME_DARK_DEFAULT_FLAG = 'darkness_theme_dark_default_v2';
 let shellInitialized = false;
 
 /**
- * Modo Oscuro por defecto. La migración única fuerza 'dark' una sola vez
- * (antes se guardaba 'light' automáticamente); luego se respeta la elección del usuario.
+ * Modo Oscuro por defecto siempre que no se haya elegido explícitamente otro,
+ * con migración a 'dark' y opción libre para cambiar a 'light' cuando el usuario quiera.
  */
 function getInitialTheme() {
   if (!localStorage.getItem(THEME_DARK_DEFAULT_FLAG)) {
@@ -33,7 +33,8 @@ function getInitialTheme() {
     localStorage.setItem(THEME_KEY, 'dark');
     return 'dark';
   }
-  return localStorage.getItem(THEME_KEY) || 'dark';
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved === 'light' ? 'light' : 'dark';
 }
 
 const NAV_ITEMS = [

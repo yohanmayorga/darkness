@@ -401,6 +401,9 @@
   --cyber-stage-lvl-high: #34D399;
   --cyber-stage-lvl-mid: #F5E642;
   --cyber-stage-lvl-low: #F87171;
+  --cyber-tw-panel-bg: rgba(12, 14, 19, 0.72);
+  --cyber-tw-panel-border: rgba(244, 244, 245, 0.22);
+  --cyber-tw-caret: #F4F4F5;
 }
 
 [data-theme="light"] {

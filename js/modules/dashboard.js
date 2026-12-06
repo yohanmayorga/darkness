@@ -3,7 +3,7 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { renderMementoSidebar } from '../components/memento.js?v=1.6.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
-import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.2.0';
+import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.3.0';
 import { hudFrameOrnaments } from '../components/hudFrame.js?v=1.0.0';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
@@ -216,30 +216,30 @@ export function renderDashboard(container) {
   }).format(Number(val) || 0);
 
   const dashHabSpan = habitsPct >= 80
-    ? `<span class="cyber-tw-ok">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`
+    ? `<span class="cyber-tw-ok">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`
     : habitsPct >= 40
-      ? `<span class="cyber-tw-warn">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`
-      : `<span class="cyber-tw-err">${completedToday}/${totalHabits} hábitos (${habitsPct}%)</span>`;
+      ? `<span class="cyber-tw-warn">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`
+      : `<span class="cyber-tw-err">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`;
 
   const dashLiqSpan = liqAmount >= 0
     ? `<span class="cyber-tw-ok">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`
     : `<span class="cyber-tw-err">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`;
 
   const dashTaskSpan = highTasksCount > 0
-    ? `<span class="cyber-tw-err">${highTasksCount} tarea(s) crítica(s)</span>`
+    ? `<span class="cyber-tw-err">${highTasksCount} tarea(s) de prioridad alta</span>`
     : pendingTasksCount > 0
-      ? `<span class="cyber-tw-warn">${pendingTasksCount} tarea(s) en cola</span>`
-      : `<span class="cyber-tw-ok">cola táctica despejada</span>`;
+      ? `<span class="cyber-tw-warn">${pendingTasksCount} tarea(s) pendiente(s)</span>`
+      : `<span class="cyber-tw-ok">sin tareas pendientes</span>`;
 
   const dashBookFragment = activeBook
-    ? ` · enlace cognitivo en <span class="cyber-tw-hi">${escapeHTML(activeBook.title)}</span>`
+    ? `, lectura actual: <span class="cyber-tw-hi">${escapeHTML(activeBook.title)}</span>`
     : '';
 
   const dashBodyFragment = latestBody.weightKg > 0
-    ? ` · chasis en <span class="cyber-tw-hi">${latestBody.weightKg} kg</span>`
+    ? `, peso corporal en <span class="cyber-tw-hi">${latestBody.weightKg} kg</span>`
     : '';
 
-  const dashCyberSummaryHTML = `CORE.OVERVIEW // Sincronización diaria en ${dashHabSpan}, racha activa de <span class="cyber-tw-hi">${dailyStreak}d</span>, liquidez neta en ${dashLiqSpan} y ${dashTaskSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Foco inmediato: cerrar <span class="cyber-tw-err">${pendingHabitsCount} protocolo(s)</span> antes del corte nocturno.` : `Todos los sistemas del día operan al <span class="cyber-tw-ok">100% de eficiencia</span>.`}`;
+  const dashCyberSummaryHTML = `Resumen del día: llevas ${dashHabSpan}, dinero disponible en ${dashLiqSpan}, ${dashTaskSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Te faltan <span class="cyber-tw-err">${pendingHabitsCount} hábito(s)</span> por completar hoy.` : `<span class="cyber-tw-ok">Ya completaste todos tus hábitos de hoy.</span>`}`;
 
   const heroStageHTML = renderModuleHero({
     moduleKey: 'dashboard',

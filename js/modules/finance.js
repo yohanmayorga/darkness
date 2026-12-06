@@ -358,18 +358,18 @@ export function renderFinance(container) {
 
   const topDrainCat = chartItems[0] || null;
   const drainCatFragment = topDrainCat
-    ? `, mayor fuga en <span class="cyber-tw-err">${escapeHtml(topDrainCat.category)} (${escapeHtml(fmtMoney(topDrainCat.amount, currency))})</span>`
+    ? `, mayor gasto en <span class="cyber-tw-err">${escapeHtml(topDrainCat.category)} (${escapeHtml(fmtMoney(topDrainCat.amount, currency))})</span>`
     : '';
 
   const obligFragment = totalObligations > 0
-    ? `, compromisos por <span class="cyber-tw-warn">${escapeHtml(fmtMoney(totalObligations, currency))}</span>`
-    : `, <span class="cyber-tw-ok">0 deudas activas</span>`;
+    ? `, deudas y gastos pendientes por <span class="cyber-tw-warn">${escapeHtml(fmtMoney(totalObligations, currency))}</span>`
+    : `, <span class="cyber-tw-ok">sin deudas pendientes</span>`;
 
   const dowTail = peakDowIdx >= 0
-    ? `Alerta de drenaje: los <span class="cyber-tw-hi">${dowNamesPlural[peakDowIdx]}</span> concentran tu mayor salida histórica (<span class="cyber-tw-err">${escapeHtml(fmtMoney(peakDowAmt, currency))}</span>).`
-    : `Registra movimientos para calibrar el radar de fugas por día.`;
+    ? `Los <span class="cyber-tw-hi">${dowNamesPlural[peakDowIdx]}</span> suelen ser tu día de mayor gasto (<span class="cyber-tw-err">${escapeHtml(fmtMoney(peakDowAmt, currency))}</span> acumulados).`
+    : `Registra tus movimientos para detectar en qué días gastas más.`;
 
-  const financeCyberSummaryHTML = `LEDGER.AUDIT // Liquidez disponible en ${availSpan} (bóveda total <span class="cyber-tw-hi">${escapeHtml(fmtMoney(totalTengo, currency))}</span>)${obligFragment}${drainCatFragment}. ${dowTail}`;
+  const financeCyberSummaryHTML = `Dinero disponible para gastar: ${availSpan} (total en cuentas: <span class="cyber-tw-hi">${escapeHtml(fmtMoney(totalTengo, currency))}</span>)${obligFragment}${drainCatFragment}. ${dowTail}`;
 
   container.innerHTML = `
     ${renderModuleHero({

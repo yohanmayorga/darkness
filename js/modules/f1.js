@@ -1499,9 +1499,9 @@ function paintView(container) {
 
   let f1CyberSummaryHTML = '';
   if (state.loading && !state.data) {
-    f1CyberSummaryHTML = `FIA.TELEMETRY // Estableciendo enlace satelital con servidores del campeonato mundial · <span class="cyber-tw-warn">sincronizando paquetes...</span>`;
+    f1CyberSummaryHTML = `Consultando datos oficiales de la temporada de Fórmula 1 · <span class="cyber-tw-warn">cargando resultados...</span>`;
   } else if (state.error && !state.data) {
-    f1CyberSummaryHTML = `FIA.TELEMETRY // Enlace interrumpido: <span class="cyber-tw-err">${escapeHTML(state.error)}</span> · Pulsa Actualizar para reintentar conexión.`;
+    f1CyberSummaryHTML = `No se pudo conectar: <span class="cyber-tw-err">${escapeHTML(state.error)}</span> · Pulsa Actualizar para intentarlo de nuevo.`;
   } else if (state.data) {
     const topDrv = state.data.driverStandings?.[0];
     const p2Drv = state.data.driverStandings?.[1];
@@ -1509,20 +1509,20 @@ function paintView(container) {
     const { nextRace } = resolveRaceTimeline(state.data.races || []);
     const leaderSpan = topDrv
       ? `<span class="cyber-tw-ok">${escapeHTML(topDrv.Driver.familyName)} (${escapeHTML(topDrv.points)} pts)</span>`
-      : `<span class="cyber-tw-warn">parrilla sin puntos</span>`;
+      : `<span class="cyber-tw-warn">sin puntos aún</span>`;
     const gapPts = topDrv && p2Drv ? Number(topDrv.points) - Number(p2Drv.points) : null;
     const chaserFragment = p2Drv && gapPts !== null
-      ? `, perseguidor <span class="cyber-tw-err">${escapeHTML(p2Drv.Driver.familyName)} (-${gapPts} pts)</span>`
+      ? `, seguido por <span class="cyber-tw-err">${escapeHTML(p2Drv.Driver.familyName)} (a ${gapPts} pts)</span>`
       : '';
     const conFragment = topCon
-      ? `, dominio constructor en <span class="cyber-tw-ok">${escapeHTML(topCon.Constructor.name)}</span>`
+      ? `, líder en constructores: <span class="cyber-tw-ok">${escapeHTML(topCon.Constructor.name)}</span>`
       : '';
     const nextFragment = nextRace
-      ? `Próximo vector: <span class="cyber-tw-hi">R${escapeHTML(nextRace.round)} · ${escapeHTML(nextRace.raceName)} (${escapeHTML(nextRace.date)})</span>.`
-      : `Calendario ${escapeHTML(state.data.season)} finalizado · <span class="cyber-tw-ok">${(state.data.races || []).length} rondas completadas</span>.`;
-    f1CyberSummaryHTML = `FIA.TELEMETRY // Liderato mundial en ${leaderSpan}${chaserFragment}${conFragment}. ${nextFragment}`;
+      ? `Próxima carrera: <span class="cyber-tw-hi">Ronda ${escapeHTML(nextRace.round)} · ${escapeHTML(nextRace.raceName)} (${escapeHTML(nextRace.date)})</span>.`
+      : `Temporada ${escapeHTML(state.data.season)} terminada · <span class="cyber-tw-ok">${(state.data.races || []).length} carreras disputadas</span>.`;
+    f1CyberSummaryHTML = `Líder del mundial: ${leaderSpan}${chaserFragment}${conFragment}. ${nextFragment}`;
   } else {
-    f1CyberSummaryHTML = `FIA.TELEMETRY // Paddock en espera de telemetría oficial · <span class="cyber-tw-hi">${escapeHTML(syncText)}</span>.`;
+    f1CyberSummaryHTML = `Esperando actualización del campeonato · <span class="cyber-tw-hi">${escapeHTML(syncText)}</span>.`;
   }
 
   container.innerHTML = `

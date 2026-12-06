@@ -485,7 +485,7 @@ export function generateCyberHabitTelemetry(habits, today, allTimeDailyAvg = nul
 
   const activeHabits = (habits || []).filter(h => !h.endDate || h.endDate >= today);
   if (!activeHabits.length) {
-    return `SYS.DIAG // SIN PROTOCOLOS ACTIVOS EN MEMORIA · INICIALIZA UN HÁBITO PARA ACTIVAR EL ESCANEO CONDUCTUAL.`;
+    return `Aún no tienes hábitos activos registrados · Crea tu primer hábito para ver tu análisis diario.`;
   }
 
   // 1. Ejecución promedio histórica o de los últimos 30 días
@@ -503,7 +503,7 @@ export function generateCyberHabitTelemetry(habits, today, allTimeDailyAvg = nul
         ? warn(avgStr)
         : red(avgStr);
 
-  const chunks = [`SYS.DIAG // Ejecución promedio al ${avgSpan} diario`];
+  const chunks = [`Cumplimiento promedio al ${avgSpan} diario`];
 
   // 2. Mejor cumplimiento (verde) y desempeño más bajo (rojo)
   const yesterday = addDays(today, -1);
@@ -526,7 +526,7 @@ export function generateCyberHabitTelemetry(habits, today, allTimeDailyAvg = nul
     }
   } else if (scored.length === 1) {
     const only = scored[0];
-    chunks.push(`protocolo monitorizado: ${only.rate >= 0.6 ? green(`${only.h.name} (${pctText(only.rate)})`) : red(`${only.h.name} (${pctText(only.rate)})`)}`);
+    chunks.push(`hábito seguido: ${only.rate >= 0.6 ? green(`${only.h.name} (${pctText(only.rate)})`) : red(`${only.h.name} (${pctText(only.rate)})`)}`);
   }
 
   // 3. Análisis del día de la semana actual (ej. "los jueves tiendes a fallar en...")
@@ -563,19 +563,19 @@ export function generateCyberHabitTelemetry(habits, today, allTimeDailyAvg = nul
   let tailSentence = '';
   if (dayWeak) {
     if (dayWeak.isSleep) {
-      tailSentence = `Alerta de patrón: las noches de ${DAY_SINGULAR[wd]} a ${DAY_SINGULAR[tomorrowWd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). Corrige el vector esta noche.`;
+      tailSentence = `Las noches de ${DAY_SINGULAR[wd]} a ${DAY_SINGULAR[tomorrowWd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). Cuídalo esta noche.`;
     } else {
-      tailSentence = `Alerta de patrón: los ${DAY_PLURAL[wd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). Blindar ejecución hoy.`;
+      tailSentence = `Los ${DAY_PLURAL[wd]} tiendes a fallar en ${red(dayWeak.h.name)} (${pctText(dayWeak.rateW)}). No lo dejes pasar hoy.`;
     }
   } else {
     const todays = activeHabits.filter(h => isScheduled(h, today));
     const pending = todays.filter(h => !isDone(h, today));
     if (todays.length && !pending.length) {
-      tailSentence = `Los ${DAY_PLURAL[wd]} operan en sincronía óptima: ${green(`${todays.length}/${todays.length} nodos sellados hoy`)}.`;
+      tailSentence = `Hoy ${DAY_SINGULAR[wd]} ya cumpliste ${green(`los ${todays.length} hábitos del día`)}.`;
     } else if (pending.length > 0) {
-      tailSentence = `Vector de ${DAY_SINGULAR[wd]} estable · ${warn(`${pending.length} protocolo(s) pendiente(s)`)} — prioridad táctica: ${hi(pending[0].name)}.`;
+      tailSentence = `Hoy ${DAY_SINGULAR[wd]} te faltan ${warn(`${pending.length} hábito(s)`)} · empieza por ${hi(pending[0].name)}.`;
     } else {
-      tailSentence = `Sin carga programada para ${DAY_SINGULAR[wd]} · sistema en espera activa.`;
+      tailSentence = `No tienes hábitos programados para hoy ${DAY_SINGULAR[wd]}.`;
     }
   }
 

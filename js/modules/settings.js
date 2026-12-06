@@ -54,16 +54,16 @@ export function renderSettings(container) {
     + (store.transactions?.length || 0);
 
   const cloudSpan = cloudActive
-    ? `<span class="cyber-tw-ok">FIREBASE CLOUD ACTIVO</span>`
-    : `<span class="cyber-tw-err">MODO SÓLO LOCAL (SIN NUBE)</span>`;
+    ? `<span class="cyber-tw-ok">sincronización con Firebase activa</span>`
+    : `<span class="cyber-tw-err">guardado sólo en local (sin nube)</span>`;
   const memSpan = memPct < 75
-    ? `<span class="cyber-tw-ok">${fmtBytesQuick(storageStats?.totalBytes || 0)} (${memPct}%)</span>`
-    : `<span class="cyber-tw-err">${fmtBytesQuick(storageStats?.totalBytes || 0)} (${memPct}% carga alta)</span>`;
+    ? `<span class="cyber-tw-ok">${fmtBytesQuick(storageStats?.totalBytes || 0)} usados (${memPct}%)</span>`
+    : `<span class="cyber-tw-err">${fmtBytesQuick(storageStats?.totalBytes || 0)} usados (${memPct}% almacenamiento alto)</span>`;
   const authSpan = session?.email
     ? `<span class="cyber-tw-hi">${session.email}</span>`
-    : `<span class="cyber-tw-warn">sesión local protegida por PIN</span>`;
+    : `<span class="cyber-tw-warn">acceso local con PIN</span>`;
 
-  const settingsCyberSummaryHTML = `KERNEL.CFG // Enlace de red en ${cloudSpan}, memoria ocupada ${memSpan}, identidad ${authSpan} · <span class="cyber-tw-hi">${totalRecords} registros totales</span> custodiados en el núcleo.`;
+  const settingsCyberSummaryHTML = `Estado de tu cuenta: ${cloudSpan}, espacio local en ${memSpan}, cuenta: ${authSpan} · <span class="cyber-tw-hi">${totalRecords} registros guardados</span> en total.`;
 
   container.innerHTML = `
     ${renderModuleHero({

@@ -185,22 +185,22 @@ export function renderReading(container) {
 
   let readingCyberSummaryHTML = '';
   if (!books.length) {
-    readingCyberSummaryHTML = `CORTEX.LIB // Archivo cognitivo vacío · Indexa tu primer volumen para iniciar telemetría de lectura.`;
+    readingCyberSummaryHTML = `Tu biblioteca está vacía · Agrega tu primer libro para llevar el registro de tus lecturas.`;
   } else {
     const ratioPct = Math.round((finishedCount / books.length) * 100);
     const finSpan = finishedCount > 0
-      ? `<span class="cyber-tw-ok">${finishedCount} completado(s) (${ratioPct}%)</span>`
-      : `<span class="cyber-tw-warn">0 completados</span>`;
+      ? `<span class="cyber-tw-ok">${finishedCount} terminado(s) (${ratioPct}%)</span>`
+      : `<span class="cyber-tw-warn">0 terminados aún</span>`;
     const activeSpan = activeReadingBook
-      ? `descarga activa en <span class="cyber-tw-ok">${escapeHTML(activeReadingBook.title)}</span>`
-      : `<span class="cyber-tw-err">sin lectura activa en curso</span>`;
+      ? `lectura actual: <span class="cyber-tw-ok">${escapeHTML(activeReadingBook.title)}</span>`
+      : `<span class="cyber-tw-err">sin ningún libro en curso ahora</span>`;
     const topSpan = topRatedBook
-      ? `, mejor nodo valorado: <span class="cyber-tw-hi">${escapeHTML(topRatedBook.title)} (★${topRatedBook.rating}/10)</span>`
+      ? `, mejor calificado: <span class="cyber-tw-hi">${escapeHTML(topRatedBook.title)} (★${topRatedBook.rating}/10)</span>`
       : '';
     const queueTail = pausedCount > 0
-      ? `Atención: <span class="cyber-tw-err">${pausedCount} volumen(es) en pausa</span> y <span class="cyber-tw-warn">${toReadCount} en cola</span>.`
-      : `Cola pendiente: <span class="cyber-tw-hi">${toReadCount} volumen(es)</span> listos para ingesta.`;
-    readingCyberSummaryHTML = `CORTEX.LIB // Archivo con ${finSpan}, ${activeSpan}${topSpan}. ${queueTail}`;
+      ? `Tienes <span class="cyber-tw-err">${pausedCount} libro(s) en pausa</span> y <span class="cyber-tw-warn">${toReadCount} por leer</span>.`
+      : `Tienes <span class="cyber-tw-hi">${toReadCount} libro(s)</span> pendientes por leer.`;
+    readingCyberSummaryHTML = `Llevas ${finSpan}, ${activeSpan}${topSpan}. ${queueTail}`;
   }
 
   container.innerHTML = `

@@ -249,19 +249,19 @@ function renderList(container) {
 
   let journalCyberSummaryHTML = '';
   if (!entries.length) {
-    journalCyberSummaryHTML = `MEMORY.LOG // Córtex de memoria sin registros · Graba un audio o redacta tu primera entrada para abrir bitácora.`;
+    journalCyberSummaryHTML = `Aún no tienes entradas en tu diario · Graba un audio o escribe hoy tu primera nota personal.`;
   } else {
     const streakSpan = streak >= 3
-      ? `<span class="cyber-tw-ok">racha activa de ${streak}d</span>`
+      ? `<span class="cyber-tw-ok">racha de ${streak} días escribiendo</span>`
       : streak > 0
-        ? `<span class="cyber-tw-warn">racha de ${streak}d</span>`
-        : `<span class="cyber-tw-err">racha interrumpida (0d)</span>`;
+        ? `<span class="cyber-tw-warn">racha de ${streak} día(s)</span>`
+        : `<span class="cyber-tw-err">sin racha activa (0 días)</span>`;
     const todayLogSpan = hasTodayEntry
-      ? `<span class="cyber-tw-ok">nodo de hoy sincronizado</span>`
+      ? `<span class="cyber-tw-ok">ya escribiste hoy</span>`
       : daysSinceLast !== null && daysSinceLast > 2
-        ? `<span class="cyber-tw-err">${daysSinceLast} días sin volcado neural</span>`
-        : `<span class="cyber-tw-warn">pendiente volcado de hoy</span>`;
-    journalCyberSummaryHTML = `MEMORY.LOG // <span class="cyber-tw-hi">${entries.length} entradas</span> indexadas (${thisMonth} este mes · ${totalWords.toLocaleString('es-ES')} palabras), ${streakSpan} y ${todayLogSpan}.`;
+        ? `<span class="cyber-tw-err">llevas ${daysSinceLast} días sin escribir</span>`
+        : `<span class="cyber-tw-warn">aún no has escrito hoy</span>`;
+    journalCyberSummaryHTML = `Tienes <span class="cyber-tw-hi">${entries.length} entradas</span> guardadas (${thisMonth} este mes · ${totalWords.toLocaleString('es-ES')} palabras), ${streakSpan} y ${todayLogSpan}.`;
   }
 
   container.innerHTML = `

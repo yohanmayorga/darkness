@@ -684,7 +684,7 @@ export function renderBody(container) {
 
   let bodyCyberSummaryHTML = '';
   if (!sorted.length) {
-    bodyCyberSummaryHTML = `BIO.SCAN // Chasis sin lecturas antropométricas · Registra tu primera medición para calibrar peso, grasa y masa muscular.`;
+    bodyCyberSummaryHTML = `Aún no hay mediciones corporales registradas · Registra tu primer peso para ver tu evolución hacia la meta.`;
   } else {
     const targetW = Number(store.profile.targetWeightKg || 0);
     const targetFat = Number(store.profile.targetBodyFatPct ?? 15);
@@ -693,19 +693,19 @@ export function renderBody(container) {
     const fatNum = Number(latest.bodyFatPct);
     const deltaNum = !Number.isNaN(wNum) && !Number.isNaN(prevWNum) ? Number((wNum - prevWNum).toFixed(1)) : 0;
 
-    let deltaSpan = `<span class="cyber-tw-hi">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg</span>`;
+    let deltaSpan = `<span class="cyber-tw-hi">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg vs anterior</span>`;
     if (targetW > 0 && !Number.isNaN(wNum) && !Number.isNaN(prevWNum) && deltaNum !== 0) {
       const closer = Math.abs(wNum - targetW) <= Math.abs(prevWNum - targetW);
       deltaSpan = closer
-        ? `<span class="cyber-tw-ok">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg hacia meta</span>`
-        : `<span class="cyber-tw-err">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg lejos de meta</span>`;
+        ? `<span class="cyber-tw-ok">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg acercándote a tu meta de ${targetW} kg</span>`
+        : `<span class="cyber-tw-err">${deltaNum > 0 ? '+' : ''}${deltaNum.toFixed(1)} kg alejándote de tu meta de ${targetW} kg</span>`;
     }
 
     const fatSpan = !Number.isNaN(fatNum) && fatNum > 0
       ? (fatNum <= targetFat + 1.5
-          ? `<span class="cyber-tw-ok">grasa ${fatNum}%</span>`
-          : `<span class="cyber-tw-err">grasa ${fatNum}% (meta ${targetFat}%)</span>`)
-      : `<span class="cyber-tw-hi">grasa s/d</span>`;
+          ? `<span class="cyber-tw-ok">grasa corporal en ${fatNum}%</span>`
+          : `<span class="cyber-tw-err">grasa corporal en ${fatNum}% (meta ${targetFat}%)</span>`)
+      : `<span class="cyber-tw-hi">grasa corporal sin registrar</span>`;
 
     const muscSpan = latest.muscleMassKg
       ? `, masa muscular en <span class="cyber-tw-ok">${latest.muscleMassKg} kg</span>`
@@ -713,10 +713,10 @@ export function renderBody(container) {
 
     const warnAlert = alerts.find(a => a.level === 'danger' || a.level === 'warn');
     const tailBio = warnAlert
-      ? `Alerta biométrica [${warnAlert.tag}]: <span class="cyber-tw-err">${warnAlert.text.replace(/\.$/, '')}</span>.`
-      : `Parámetros vitales en <span class="cyber-tw-ok">rango nominal óptimo</span> · ${sorted.length} escaneos archivados.`;
+      ? `Atención: <span class="cyber-tw-err">${warnAlert.text.replace(/\.$/, '')}</span>.`
+      : `<span class="cyber-tw-ok">Todas tus métricas corporales están dentro de rango saludable.</span>`;
 
-    bodyCyberSummaryHTML = `BIO.SCAN // Chasis en <span class="cyber-tw-hi">${latest.weightKg ?? '--'} kg</span> (${deltaSpan}), ${fatSpan}${muscSpan}. ${tailBio}`;
+    bodyCyberSummaryHTML = `Peso corporal en <span class="cyber-tw-hi">${latest.weightKg ?? '--'} kg</span> (${deltaSpan}), ${fatSpan}${muscSpan}. ${tailBio}`;
   }
 
   container.innerHTML = `

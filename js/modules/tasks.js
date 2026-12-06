@@ -87,7 +87,7 @@ export function renderTasks(container) {
 
   let tasksCyberSummaryHTML = '';
   if (!allTasks.length) {
-    tasksCyberSummaryHTML = `QUEUE.SCAN // Cola táctica sin misiones activas · Crea una lista o directiva para iniciar el rastreo operativo.`;
+    tasksCyberSummaryHTML = `Aún no tienes tareas registradas · Crea una lista o agrega una tarea para llevar tu control.`;
   } else {
     const rateSpan = globalStats.donePct >= 70
       ? `<span class="cyber-tw-ok">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`
@@ -95,20 +95,20 @@ export function renderTasks(container) {
         ? `<span class="cyber-tw-warn">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`
         : `<span class="cyber-tw-err">${globalStats.donePct}% (${globalStats.done}/${globalStats.total})</span>`;
 
-    const parts = [`QUEUE.SCAN // Resolución global al ${rateSpan}`];
+    const parts = [`Avance general al ${rateSpan}`];
     if (listPerf.length >= 2) {
       const bestL = listPerf[0];
       const worstL = listPerf[listPerf.length - 1];
-      parts.push(`mayor avance en <span class="cyber-tw-ok">${escapeHtml(bestL.list.name)} (${bestL.donePct}%)</span>`);
+      parts.push(`mejor avance en <span class="cyber-tw-ok">${escapeHtml(bestL.list.name)} (${bestL.donePct}%)</span>`);
       if (worstL.list.id !== bestL.list.id) {
-        parts.push(`mayor carga abierta en <span class="cyber-tw-err">${escapeHtml(worstL.list.name)} (${worstL.pending + worstL.inProgress} pend.)</span>`);
+        parts.push(`más pendientes en <span class="cyber-tw-err">${escapeHtml(worstL.list.name)} (${worstL.pending + worstL.inProgress} por hacer)</span>`);
       }
     }
     const tail = highPriorityCount > 0
-      ? `Alerta táctica: <span class="cyber-tw-err">${highPriorityCount} misión(es) de prioridad alta</span> sin sellar${topUrgent ? ` — atacar primero <span class="cyber-tw-hi">${escapeHtml(topUrgent.title || topUrgent.text || 'objetivo principal')}</span>` : ''}.`
+      ? `Tienes <span class="cyber-tw-err">${highPriorityCount} tarea(s) de prioridad alta</span> sin terminar${topUrgent ? ` · empieza por <span class="cyber-tw-hi">${escapeHtml(topUrgent.title || topUrgent.text || 'la más urgente')}</span>` : ''}.`
       : globalStats.pending + globalStats.inProgress > 0
-        ? `Sin alertas rojas · <span class="cyber-tw-warn">${globalStats.inProgress} en ejecución</span> y <span class="cyber-tw-hi">${globalStats.pending} en espera</span>.`
-        : `<span class="cyber-tw-ok">100% de objetivos tácticos despejados</span> · sistema listo.`;
+        ? `Sin urgencias altas · <span class="cyber-tw-warn">${globalStats.inProgress} en curso</span> y <span class="cyber-tw-hi">${globalStats.pending} pendiente(s)</span>.`
+        : `<span class="cyber-tw-ok">Todas tus tareas están completadas.</span>`;
     tasksCyberSummaryHTML = `${parts.join(', ')}. ${tail}`;
   }
 

@@ -14,7 +14,7 @@ import {
   habitRate, habitStreak, bestStreak,
   formatShort, formatLong, scheduleLabel, pctText, generateAdvice, generateHabitSummary,
   generateCyberHabitTelemetry
-} from '../utils/habits.js?v=5.2.0';
+} from '../utils/habits.js?v=5.3.0';
 
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const CAL_WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];

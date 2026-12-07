@@ -15,12 +15,12 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { ALL_DAYS, normalizeHabit } from '../utils/habits.js?v=3.3.0';
-import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
 import {
   areCyberHeadersEnabled,
   setCyberHeadersEnabled,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.8.1';
+} from '../components/cyberArt.js?v=1.9.2';
 
 const calState = { year: null, month: null, selectedDate: '' };
 

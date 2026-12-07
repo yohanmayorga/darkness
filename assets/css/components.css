@@ -1003,17 +1003,6 @@
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
-.cyber-strip-scanline {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 96px;
-  background: linear-gradient(90deg, transparent 0%, var(--hud-accent-subtle) 50%, transparent 100%);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: hudStripScan 9s ease-in-out infinite;
-}
-
 .cyber-hud-left {
   position: relative;
   z-index: 1;
@@ -4172,12 +4161,6 @@ html.app-locked .pin-gate {
   100% { transform: translateX(460%); opacity: 0; }
 }
 
-@keyframes hudStripScan {
-  0%, 100% { transform: translateX(-120%); opacity: 0; }
-  15%, 85% { opacity: 1; }
-  50% { transform: translateX(920%); opacity: 0.9; }
-}
-
 @keyframes hudProgressShimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -4207,7 +4190,6 @@ html.app-locked .pin-gate {
 @media (prefers-reduced-motion: reduce) {
   .card:hover::before,
   .card:hover > .card-header::after,
-  .cyber-strip-scanline,
   .cyber-strip-chevrons,
   .cyber-xbox-trio i,
   .progress-fill,
@@ -4235,24 +4217,215 @@ html.app-locked .pin-gate {
   width: 100%;
   min-height: 178px;
   margin-bottom: 14px;
-  padding: 13px 20px 15px;
+  padding: 20px 24px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   background-color: var(--cyber-stage-bg);
   color: var(--cyber-stage-fg);
   border: 1px solid var(--cyber-stage-border);
   box-shadow: var(--cyber-stage-shadow);
   overflow: hidden;
   clip-path: polygon(
-    0 0,
-    calc(100% - var(--cyber-cut-lg)) 0,
-    100% var(--cyber-cut-lg),
-    100% 100%,
-    var(--cyber-cut-md) 100%,
-    0 calc(100% - var(--cyber-cut-md))
+    10px 0,
+    calc(100% - 26px) 0,
+    100% 26px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    26px 100%,
+    0 calc(100% - 26px),
+    0 10px
   );
+}
+
+/* ==========================================
+   Blindaje Técnico Mecha en Bordes de Headers (Esquinas 1:1 sin deformar + rieles elásticos)
+   ========================================== */
+.cyber-hdr-armor {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cyber-hdr-piece {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.cyber-hdr-tl {
+  top: 0;
+  left: 0;
+  width: 192px;
+  height: 41.6px;
+}
+
+.cyber-hdr-tr {
+  top: 0;
+  right: 0;
+  width: 132px;
+  height: 40.6px;
+}
+
+.cyber-hdr-bl {
+  bottom: 0;
+  left: 0;
+  width: 154px;
+  height: 38.5px;
+}
+
+.cyber-hdr-br {
+  bottom: 0;
+  right: 0;
+  width: 184px;
+  height: 41px;
+}
+
+/* Rieles horizontales centrales que conectan las esquinas sin deformar círculos ni diagonales */
+.cyber-hdr-midrail {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cyber-hdr-midrail-top {
+  top: 0;
+  left: 178px;
+  right: 120px;
+  height: 10px;
+  border-top: 2px solid var(--cyber-hdr-plate-hi);
+  background: linear-gradient(180deg, var(--cyber-hdr-plate-mid) 0%, transparent 100%);
+}
+
+.cyber-hdr-midrail-top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 1px;
+  background-color: var(--cyber-hdr-stroke-dim);
+}
+
+.cyber-hdr-midrail-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(136px, 38%);
+  height: 6px;
+  background-color: var(--cyber-hdr-plate-dark);
+  border-left: 1px solid var(--cyber-hdr-edge-hi);
+  border-right: 1px solid var(--cyber-hdr-edge-hi);
+  border-bottom: 1px solid var(--cyber-hdr-edge-hi);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%);
+}
+
+.cyber-hdr-midrail-bottom {
+  bottom: 0;
+  left: 142px;
+  right: 170px;
+  height: 9px;
+  border-bottom: 2px solid var(--cyber-hdr-plate-hi);
+  background: linear-gradient(0deg, var(--cyber-hdr-plate-mid) 0%, transparent 100%);
+}
+
+.cyber-hdr-midrail-bottom::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 1px;
+  background-color: var(--cyber-hdr-stroke-dim);
+}
+
+.cyber-hdr-midrail-bar {
+  position: absolute;
+  bottom: 4px;
+  left: 34%;
+  width: min(76px, 30%);
+  height: 2px;
+  background-color: var(--cyber-hdr-detail);
+  opacity: 0.65;
+}
+
+.cyber-hdr-flank {
+  position: absolute;
+  width: 4px;
+  pointer-events: none;
+}
+
+.cyber-hdr-flank-l {
+  left: 0;
+  top: 34px;
+  bottom: 31px;
+  border-left: 2px solid var(--cyber-hdr-plate-hi);
+}
+
+.cyber-hdr-flank-l::before {
+  content: '';
+  position: absolute;
+  top: 16%;
+  bottom: 42%;
+  left: 1px;
+  width: 2px;
+  background-color: var(--cyber-hdr-edge-hi);
+}
+
+.cyber-hdr-flank-r {
+  right: 0;
+  top: 31px;
+  bottom: 34px;
+  border-right: 2px solid var(--cyber-hdr-plate-hi);
+}
+
+.cyber-hdr-flank-r::before {
+  content: '';
+  position: absolute;
+  top: 42%;
+  bottom: 16%;
+  right: 1px;
+  width: 2px;
+  background-color: var(--cyber-hdr-edge-hi);
+}
+
+/* Modo compacto de header (cuando se desactiva el arte ilustrado en Ajustes) */
+.page-header.cyber-armored-page-header {
+  padding: 20px 22px 24px;
+  background-color: var(--hud-bg-header);
+  background-image: var(--hud-metal-header);
+  border: 1px solid var(--hud-border-strong);
+  box-shadow: var(--hud-subpanel-highlight), var(--hud-shadow);
+  overflow: hidden;
+  clip-path: polygon(
+    10px 0,
+    calc(100% - 24px) 0,
+    100% 24px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    24px 100%,
+    0 calc(100% - 24px),
+    0 10px
+  );
+}
+
+.page-header.cyber-armored-page-header::after {
+  display: none;
+}
+
+.page-header.cyber-armored-page-header > .page-title-group {
+  position: relative;
+  z-index: 4;
+  padding-top: 8px;
+  padding-left: 44px;
+}
+
+.page-header.cyber-armored-page-header > .page-actions {
+  position: relative;
+  z-index: 4;
+  padding-right: 12px;
 }
 
 .cyber-stage-art {
@@ -4366,7 +4539,7 @@ html.app-locked .pin-gate {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-top: 6px;
+  padding: 6px 14px 14px 142px;
   border-top: 1px dashed rgba(255, 255, 255, 0.14);
 }
 
@@ -4396,6 +4569,7 @@ html.app-locked .pin-gate {
 
 .cyber-stage-foot-code {
   margin-left: auto;
+  padding-right: 146px;
   font-size: 0.56rem;
   letter-spacing: 0.16em;
   color: var(--cyber-stage-muted);
@@ -4409,6 +4583,7 @@ html.app-locked .pin-gate {
   justify-content: space-between;
   gap: 10px 14px;
   flex-wrap: wrap;
+  padding: 6px 12px 0 46px;
 }
 
 .cyber-stage-topright {
@@ -4825,8 +5000,62 @@ html.app-locked .pin-gate {
 @media (max-width: 768px) {
   .cyber-stage {
     min-height: 210px;
-    padding: 12px 14px 14px;
-    gap: 10px;
+    padding: 17px 16px 18px;
+    gap: 9px;
+    clip-path: polygon(
+      8px 0,
+      calc(100% - 18px) 0,
+      100% 18px,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      18px 100%,
+      0 calc(100% - 18px),
+      0 8px
+    );
+  }
+
+  /* Escala proporcional 1:1 en móvil para que tampoco se apriete en pantallas angostas */
+  .cyber-hdr-tl { width: 156px; height: 34px; }
+  .cyber-hdr-tr { width: 102px; height: 31px; }
+  .cyber-hdr-bl { width: 120px; height: 30px; }
+  .cyber-hdr-br { width: 146px; height: 33px; }
+
+  .cyber-hdr-midrail-top {
+    left: 146px;
+    right: 94px;
+  }
+
+  .cyber-hdr-midrail-bottom {
+    left: 112px;
+    right: 136px;
+  }
+
+  .cyber-hdr-flank-l { top: 30px; bottom: 26px; }
+  .cyber-hdr-flank-r { top: 26px; bottom: 30px; }
+
+  .page-header.cyber-armored-page-header {
+    padding: 18px 16px 20px;
+  }
+
+  .page-header.cyber-armored-page-header > .page-title-group {
+    padding-top: 12px;
+    padding-left: 8px;
+  }
+
+  .page-header.cyber-armored-page-header > .page-actions {
+    padding-right: 0;
+  }
+
+  .cyber-stage-topbar {
+    padding: 12px 6px 0 34px;
+  }
+
+  .cyber-stage-footrail {
+    padding: 6px 6px 10px 104px;
+  }
+
+  .cyber-stage-foot-code {
+    padding-right: 108px;
   }
 
   .cyber-stage-img {

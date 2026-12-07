@@ -420,10 +420,40 @@
   --cyber-tw-panel-bg: rgba(12, 14, 19, 0.72);
   --cyber-tw-panel-border: rgba(244, 244, 245, 0.22);
   --cyber-tw-caret: #F4F4F5;
+
+  /* Placas y trazos de blindaje mecha para headers — Modo Oscuro: Gunmetal / Obsidiana / Plata Sutil (sin bloques blancos) */
+  --cyber-hdr-plate-hi: #2B303C;
+  --cyber-hdr-plate-mid: #161920;
+  --cyber-hdr-plate-dark: #08090D;
+  --cyber-hdr-edge-hi: rgba(226, 232, 242, 0.42);
+  --cyber-hdr-stroke: rgba(214, 220, 232, 0.52);
+  --cyber-hdr-stroke-dim: rgba(214, 220, 232, 0.22);
+  --cyber-hdr-detail: rgba(226, 232, 242, 0.72);
+  --cyber-hdr-seam: #050608;
 }
 
 [data-theme="light"] {
   --cyber-stage-border: rgba(17, 17, 20, 0.38);
   --cyber-stage-border-strong: rgba(17, 17, 20, 0.65);
   --cyber-stage-shadow: 0 12px 28px rgba(17, 17, 24, 0.18);
+  --cyber-hdr-plate-hi: #343946;
+  --cyber-hdr-plate-mid: #1D2028;
+  --cyber-hdr-plate-dark: #0C0E13;
+  --cyber-hdr-edge-hi: rgba(240, 243, 248, 0.48);
+  --cyber-hdr-stroke: rgba(226, 232, 242, 0.58);
+  --cyber-hdr-stroke-dim: rgba(214, 220, 232, 0.26);
+  --cyber-hdr-detail: rgba(236, 240, 246, 0.80);
+  --cyber-hdr-seam: #07080B;
+}
+
+/* Cuando se desactiva el arte oscuro y se usa .page-header claro en Modo Claro */
+[data-theme="light"] .page-header.cyber-armored-page-header {
+  --cyber-hdr-plate-hi: #C8CDD8;
+  --cyber-hdr-plate-mid: #AEB5C4;
+  --cyber-hdr-plate-dark: #939BAC;
+  --cyber-hdr-edge-hi: rgba(17, 19, 24, 0.44);
+  --cyber-hdr-stroke: rgba(17, 19, 24, 0.52);
+  --cyber-hdr-stroke-dim: rgba(17, 19, 24, 0.24);
+  --cyber-hdr-detail: rgba(17, 19, 24, 0.78);
+  --cyber-hdr-seam: rgba(17, 19, 24, 0.55);
 }

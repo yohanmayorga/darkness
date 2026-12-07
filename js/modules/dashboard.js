@@ -4,13 +4,13 @@ import { showToast } from '../components/toast.js?v=1.4.0';
 import { renderMementoSidebar } from '../components/memento.js?v=7.0.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.3.0';
-import { hudFrameOrnaments, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
+import { hudFrameOrnaments, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
 import { fetchSeasonOverview, parseRaceDateTime, resolveRaceTimeline } from '../services/f1.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import {
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.8.1';
+} from '../components/cyberArt.js?v=1.9.2';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',

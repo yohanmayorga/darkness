@@ -197,7 +197,7 @@ export function asideCyberDecal({
 /**
  * Franja táctica de telemetría reutilizable para cualquier módulo de Darkness.
  * Inspirada en las referencias RX-09 / SHIFT U01 / Brand Guide 04 / DOPE [X]:
- * código de barras, cinta diagonal de peligro, trama halftone, retícula [X][X] y escáner sutil.
+ * código de barras, cinta diagonal de peligro, trama halftone y retícula [X][X].
  */
 export function cyberSubStrip({
   code = 'SEC.01',
@@ -207,7 +207,6 @@ export function cyberSubStrip({
 } = {}) {
   return `
     <section class="cyber-hud-strip" aria-hidden="true">
-      <span class="cyber-strip-scanline"></span>
       <div class="cyber-hud-left">
         <span class="cyber-tag">${code}</span>
         <svg class="cyber-barcode" viewBox="0 0 88 12" width="60" height="10" fill="currentColor">

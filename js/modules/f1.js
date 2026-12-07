@@ -10,14 +10,14 @@ import {
 } from '../services/f1.js?v=1.1.0';
 import { todayISO } from '../services/db.js?v=6.9.0';
 import { icon } from '../components/icons.js?v=3.4.0';
-import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.0';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
 import { renderF1WorldMapHTML, bindF1WorldMap } from '../components/f1Map.js?v=2.2.0';
 import { fetchCircuitTrackSvgData, renderCircuitInfoHTML } from '../components/f1Circuits.js?v=1.1.0';
 import { getTeamMeta } from '../components/f1Teams.js?v=1.0.0';
 import { openModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=4.3.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.8.1';
+import { renderModuleHero } from '../components/cyberArt.js?v=1.9.2';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

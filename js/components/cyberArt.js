@@ -232,6 +232,185 @@ export function renderSpectrumBarsHTML(bars) {
 }
 
 /**
+ * Bordes de blindaje técnico Mecha / Cyberpunk con relación de aspecto 1:1 en las esquinas
+ * (sin deformar ni apretar círculos, cruces, ranuras ni ángulos de 45°) y rieles centrales elásticos.
+ * Utiliza tonos gunmetal/obsidiana oscuros con biseles plata sutiles (sin bloques blancos en modo oscuro).
+ */
+export function renderHeaderArmorSVG() {
+  const ventTicks = Array.from({ length: 11 }, (_, idx) => {
+    const x = 92 + idx * 5;
+    return `<line x1="${x}" y1="3" x2="${x}" y2="11" />`;
+  }).join('');
+
+  return `
+    <div class="cyber-hdr-armor" aria-hidden="true">
+      <!-- ESQUINA SUPERIOR IZQUIERDA (proporción fija 1:1, 240x52 — todas las diagonales a 45° exactos) -->
+      <svg class="cyber-hdr-piece cyber-hdr-tl" viewBox="0 0 240 52">
+        <!-- Placa blindada escalonada en gunmetal oscuro (bisel diagonal: |dx|=|dy|=28) -->
+        <polygon
+          points="10,0 236,0 222,14 82,14 54,42 0,42 0,10"
+          fill="var(--cyber-hdr-plate-hi)"
+          stroke="var(--cyber-hdr-edge-hi)"
+          stroke-width="1"
+        />
+        <!-- Sub-placa interior obsidiana (bordes a 45° exactos: |dx|=|dy|=10) -->
+        <polygon
+          points="92,14 218,14 208,24 102,24"
+          fill="var(--cyber-hdr-plate-mid)"
+          stroke="var(--cyber-hdr-stroke-dim)"
+          stroke-width="0.9"
+        />
+        <!-- Costuras internas de paneles a 45° y 90° exactos -->
+        <g fill="none" stroke="var(--cyber-hdr-seam)" stroke-width="1.4">
+          <polyline points="46,0 46,21 0,21" />
+          <line x1="86" y1="0" x2="86" y2="14" />
+          <line x1="154" y1="0" x2="154" y2="14" />
+          <line x1="40" y1="21" x2="56" y2="37" />
+        </g>
+        <!-- Rejilla de ventilación ||||||||||| -->
+        <g stroke="var(--cyber-hdr-detail)" stroke-width="1.5" opacity="0.85">
+          ${ventTicks}
+        </g>
+        <!-- Cruces (+), cuadro técnico y pernos concéntricos perfectamente redondos -->
+        <g fill="none" stroke="var(--cyber-hdr-detail)" stroke-width="1.25">
+          <path d="M16,7 H24 M20,3 V11" />
+          <path d="M62,19 H70 M66,15 V23" />
+          <rect x="24" y="13" width="9" height="7" />
+          <circle cx="11" cy="31" r="3.4" />
+          <circle cx="172" cy="7" r="3.2" />
+        </g>
+        <circle cx="11" cy="31" r="1.3" fill="var(--cyber-hdr-detail)" />
+        <circle cx="172" cy="7" r="1.2" fill="var(--cyber-hdr-detail)" />
+        <!-- Pernos traseros en sub-placa (5 sensores circulares) -->
+        <g stroke="var(--cyber-hdr-stroke)" stroke-width="1" fill="var(--cyber-hdr-plate-dark)">
+          <circle cx="114" cy="19" r="2.7" />
+          <circle cx="126" cy="19" r="2.7" />
+          <circle cx="138" cy="19" r="2.7" />
+          <circle cx="150" cy="19" r="2.7" />
+          <circle cx="162" cy="19" r="2.7" />
+        </g>
+        <g fill="var(--cyber-hdr-detail)">
+          <circle cx="114" cy="19" r="1" />
+          <circle cx="126" cy="19" r="1" />
+          <circle cx="138" cy="19" r="1" />
+          <circle cx="150" cy="19" r="1" />
+          <circle cx="162" cy="19" r="1" />
+        </g>
+        <!-- Línea guía interior fina paralela a 45° exactos (offset uniforme de 5px; dx=20, dy=-20) -->
+        <polyline points="12,47 56,47 76,27 204,27" fill="none" stroke="var(--cyber-hdr-stroke)" stroke-width="1" />
+        <rect x="118" y="25.8" width="28" height="2.4" fill="var(--cyber-hdr-detail)" />
+      </svg>
+
+      <!-- RIEL CENTRAL SUPERIOR (solo trazos horizontales para estirar sin deformar nada) -->
+      <div class="cyber-hdr-midrail cyber-hdr-midrail-top">
+        <span class="cyber-hdr-midrail-notch"></span>
+      </div>
+
+      <!-- ESQUINA SUPERIOR DERECHA (proporción fija 1:1, 156x48 — todas las diagonales paralelas a 45°) -->
+      <svg class="cyber-hdr-piece cyber-hdr-tr" viewBox="0 0 156 48">
+        <!-- Placa gunmetal superior con caída paralela a 45° (exterior dx=44,dy=44; interior dx=33,dy=33) -->
+        <polygon
+          points="0,0 112,0 156,44 141,44 108,11 11,11"
+          fill="var(--cyber-hdr-plate-hi)"
+          stroke="var(--cyber-hdr-edge-hi)"
+          stroke-width="1"
+        />
+        <!-- Bloque esquinero exterior con franjas diagonales a 45° -->
+        <polygon points="120,0 156,0 156,36" fill="var(--cyber-hdr-plate-mid)" />
+        <g stroke="var(--cyber-hdr-stroke-dim)" stroke-width="1.6">
+          <line x1="128" y1="0" x2="156" y2="28" />
+          <line x1="136" y1="0" x2="156" y2="20" />
+          <line x1="144" y1="0" x2="156" y2="12" />
+        </g>
+        <!-- Perno y línea guía interna paralela a 45° (dx=26, dy=26) -->
+        <circle cx="88" cy="5.5" r="2.6" fill="none" stroke="var(--cyber-hdr-detail)" stroke-width="1.1" />
+        <circle cx="88" cy="5.5" r="1" fill="var(--cyber-hdr-detail)" />
+        <rect x="34" y="4.2" width="26" height="2.4" fill="var(--cyber-hdr-seam)" />
+        <polyline points="4,16 106,16 132,42 140,42" fill="none" stroke="var(--cyber-hdr-stroke)" stroke-width="1" />
+        <rect x="52" y="14.8" width="22" height="2.4" fill="var(--cyber-hdr-detail)" />
+      </svg>
+
+      <!-- ESQUINA INFERIOR IZQUIERDA (proporción fija 1:1, 184x46 — todas las diagonales paralelas a 45°) -->
+      <svg class="cyber-hdr-piece cyber-hdr-bl" viewBox="0 0 184 46">
+        <!-- Triángulo exterior con franjas a 45° -->
+        <polygon points="0,10 36,46 0,46" fill="var(--cyber-hdr-plate-mid)" />
+        <g stroke="var(--cyber-hdr-stroke-dim)" stroke-width="1.6">
+          <line x1="0" y1="18" x2="28" y2="46" />
+          <line x1="0" y1="26" x2="20" y2="46" />
+          <line x1="0" y1="34" x2="12" y2="46" />
+        </g>
+        <!-- Placa diagonal y zócalo inferior en gunmetal (ambos cantos a 45° exactos: dx=dy=33 y dx=dy=44) -->
+        <polygon
+          points="0,2 11,2 44,35 182,35 171,46 44,46"
+          fill="var(--cyber-hdr-plate-hi)"
+          stroke="var(--cyber-hdr-edge-hi)"
+          stroke-width="1"
+        />
+        <!-- Costura a 45° exactos (dx=11, dy=11), cuadro, cruz (+) y chevrons ◄◄◄◄ -->
+        <line x1="86" y1="35" x2="97" y2="46" stroke="var(--cyber-hdr-seam)" stroke-width="1.4" />
+        <rect x="66" y="38.2" width="7" height="5" fill="none" stroke="var(--cyber-hdr-detail)" stroke-width="1.15" />
+        <path d="M104,40.5 H110 M107,37.5 V43.5" stroke="var(--cyber-hdr-detail)" stroke-width="1.2" />
+        <g fill="var(--cyber-hdr-detail)" opacity="0.88">
+          <polygon points="118,40.5 124,37.2 124,43.8" />
+          <polygon points="128,40.5 134,37.2 134,43.8" />
+          <polygon points="138,40.5 144,37.2 144,43.8" />
+          <polygon points="148,40.5 154,37.2 154,43.8" />
+        </g>
+        <!-- Línea guía superior paralela a 45° exactos (offset uniforme de 5px; dx=26, dy=26) -->
+        <polyline points="20,4 46,30 168,30" fill="none" stroke="var(--cyber-hdr-stroke)" stroke-width="1" />
+        <rect x="92" y="28.8" width="26" height="2.4" fill="var(--cyber-hdr-detail)" />
+      </svg>
+
+      <!-- RIEL CENTRAL INFERIOR (elástico sin deformación) -->
+      <div class="cyber-hdr-midrail cyber-hdr-midrail-bottom">
+        <span class="cyber-hdr-midrail-bar"></span>
+      </div>
+
+      <!-- ESQUINA INFERIOR DERECHA (proporción fija 1:1, 224x50 — todas las diagonales paralelas a 45°) -->
+      <svg class="cyber-hdr-piece cyber-hdr-br" viewBox="0 0 224 50">
+        <!-- Placa blindada escalonada inferior derecha (biseles a 45° exactos: |dx|=|dy|=14 y |dx|=|dy|=28) -->
+        <polygon
+          points="0,50 14,36 154,36 182,8 224,8 224,40 214,50"
+          fill="var(--cyber-hdr-plate-hi)"
+          stroke="var(--cyber-hdr-edge-hi)"
+          stroke-width="1"
+        />
+        <!-- Sub-placa gunmetal interior (bordes a 45° exactos: |dx|=|dy|=10) -->
+        <polygon
+          points="24,36 148,36 158,26 34,26"
+          fill="var(--cyber-hdr-plate-mid)"
+          stroke="var(--cyber-hdr-stroke-dim)"
+          stroke-width="0.9"
+        />
+        <!-- Costuras internas a 45° y 90° exactos -->
+        <g fill="none" stroke="var(--cyber-hdr-seam)" stroke-width="1.4">
+          <polyline points="178,50 178,27 224,27" />
+          <line x1="124" y1="36" x2="138" y2="50" />
+          <line x1="166" y1="22" x2="184" y2="40" />
+        </g>
+        <!-- Pernos concéntricos redondos, ranura y cruz (+) -->
+        <g fill="none" stroke="var(--cyber-hdr-detail)" stroke-width="1.2">
+          <circle cx="88" cy="43" r="3.2" />
+          <circle cx="211" cy="39" r="3.3" />
+          <path d="M154,28 H162 M158,24 V32" />
+          <rect x="140" y="40.5" width="26" height="4" />
+        </g>
+        <circle cx="88" cy="43" r="1.2" fill="var(--cyber-hdr-detail)" />
+        <circle cx="211" cy="39" r="1.2" fill="var(--cyber-hdr-detail)" />
+        <rect x="192" y="15" width="20" height="2.6" fill="var(--cyber-hdr-detail)" opacity="0.75" />
+        <!-- Línea guía interna paralela a 45° exactos (dx=17, dy=-17) -->
+        <polyline points="28,21 159,21 176,4 212,4" fill="none" stroke="var(--cyber-hdr-stroke)" stroke-width="1" />
+        <rect x="70" y="19.8" width="30" height="2.4" fill="var(--cyber-hdr-detail)" />
+      </svg>
+
+      <!-- Flancos laterales discretos -->
+      <span class="cyber-hdr-flank cyber-hdr-flank-l"></span>
+      <span class="cyber-hdr-flank cyber-hdr-flank-r"></span>
+    </div>
+  `;
+}
+
+/**
  * Encabezado panorámico Cyberpunk unificado para cualquiera de las 9 pestañas
  */
 export function renderModuleHero({
@@ -247,10 +426,12 @@ export function renderModuleHero({
   const displayTitle = titleHTML || title;
   const fallbackLog = subtitleHTML || `SYS.LOG // PROTOCOLO ${meta.protocol} EN LÍNEA · TELEMETRÍA ACTIVA.`;
   const summaryMarkup = cyberSummaryHTML || fallbackLog;
+  const armorMarkup = renderHeaderArmorSVG();
 
   if (!areCyberHeadersEnabled()) {
     return `
-      <header class="page-header">
+      <header class="page-header cyber-armored-page-header">
+        ${armorMarkup}
         <div class="page-title-group">
           ${eyebrow ? `<span class="page-eyebrow">${eyebrow}</span>` : ''}
           <h1 class="page-title">${displayTitle}</h1>
@@ -263,6 +444,7 @@ export function renderModuleHero({
 
   return `
     <section class="cyber-stage" data-module-stage="${moduleKey}" aria-label="${title}">
+      ${armorMarkup}
       <div class="cyber-stage-art" aria-hidden="true">
         <img
           src="${meta.img}"

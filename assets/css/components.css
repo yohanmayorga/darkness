@@ -4418,8 +4418,8 @@ html.app-locked .pin-gate {
 .page-header.cyber-armored-page-header > .page-title-group {
   position: relative;
   z-index: 4;
-  padding-top: 8px;
-  padding-left: 44px;
+  padding-top: 22px;
+  padding-left: 0;
 }
 
 .page-header.cyber-armored-page-header > .page-actions {
@@ -4583,7 +4583,7 @@ html.app-locked .pin-gate {
   justify-content: space-between;
   gap: 10px 14px;
   flex-wrap: wrap;
-  padding: 6px 12px 0 46px;
+  padding: 20px 12px 0 0;
 }
 
 .cyber-stage-topright {
@@ -5038,8 +5038,8 @@ html.app-locked .pin-gate {
   }
 
   .page-header.cyber-armored-page-header > .page-title-group {
-    padding-top: 12px;
-    padding-left: 8px;
+    padding-top: 18px;
+    padding-left: 0;
   }
 
   .page-header.cyber-armored-page-header > .page-actions {
@@ -5047,7 +5047,7 @@ html.app-locked .pin-gate {
   }
 
   .cyber-stage-topbar {
-    padding: 12px 6px 0 34px;
+    padding: 18px 6px 0 0;
   }
 
   .cyber-stage-footrail {
@@ -5105,7 +5105,7 @@ html.app-locked .pin-gate {
   }
 
   .cyber-stage-body {
-    margin-top: 22px;
+    margin-top: 8px;
   }
 
   .cyber-stage-display {

@@ -353,7 +353,7 @@
   --mobile-nav-height: 62px;
   --mobile-topbar-height: 59px;
   --header-height: 52px;
-  --content-max-width: 1280px;
+  --content-max-width: 1920px;
 
   /* Áreas Seguras Móviles (iOS Notch / Dynamic Island / Home Indicator) */
   --safe-top: env(safe-area-inset-top, 0px);

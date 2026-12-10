@@ -4,7 +4,7 @@ import { renderTasks } from './modules/tasks.js?v=7.1.2';
 import { renderBody } from './modules/body.js?v=7.1.2';
 import { renderReading } from './modules/reading.js?v=7.1.2';
 import { renderJournal } from './modules/journal.js?v=7.1.2';
-import { renderFinance } from './modules/finance.js?v=7.1.2';
+import { renderFinance } from './modules/finance.js?v=7.1.3';
 import { renderF1 } from './modules/f1.js?v=1.7.2';
 import { renderSettings } from './modules/settings.js?v=7.1.2';
 

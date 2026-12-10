@@ -17,6 +17,7 @@ let selectedExpenseCategory = null;
 let catStripScrollLeft = 0;
 let dailyChartRange = 'all';
 let dailyChartZoom = 1;
+let dailyChartCategory = 'all'; // 'all' | nombre de categoría
 let activeOutsideTooltipHandler = null;
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -276,8 +277,25 @@ export function renderFinance(container) {
   }
   // Datos para el gráfico de barras de gastos diarios (historial de movimientos)
   const validExpenseTxs = txs.filter(t => t.type === 'expense' && /^\d{4}-\d{2}-\d{2}$/.test(t.date || ''));
-  const dailyMap = new Map();
+
+  // Categorías disponibles para el filtro del gráfico diario (ordenadas por gasto total)
+  const dailyCategoryTotals = new Map();
   validExpenseTxs.forEach(t => {
+    const cat = t.category || 'No recuerdo';
+    dailyCategoryTotals.set(cat, (dailyCategoryTotals.get(cat) || 0) + (Number(t.amount) || 0));
+  });
+  const dailyCategoryOptions = [...dailyCategoryTotals.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([cat]) => cat);
+  if (dailyChartCategory !== 'all' && !dailyCategoryTotals.has(dailyChartCategory)) {
+    dailyChartCategory = 'all';
+  }
+  const dailyChartTxs = dailyChartCategory === 'all'
+    ? validExpenseTxs
+    : validExpenseTxs.filter(t => (t.category || 'No recuerdo') === dailyChartCategory);
+
+  const dailyMap = new Map();
+  dailyChartTxs.forEach(t => {
     const entry = dailyMap.get(t.date) || { iso: t.date, total: 0, items: [] };
     const amt = Number(t.amount) || 0;
     entry.total += amt;
@@ -323,7 +341,7 @@ export function renderFinance(container) {
     avgPerDay: dailyAvgPerDay,
     maxDay: dailyMaxDay,
     maxVal: dailyMaxVal,
-    hasAnyExpense: validExpenseTxs.length > 0,
+    hasAnyExpense: dailyChartTxs.length > 0,
     currency
   });
 
@@ -545,6 +563,12 @@ export function renderFinance(container) {
         <div class="card-header" style="flex-wrap:wrap;gap:8px;">
           <h2 class="card-title">${icon('finance')} Gastos diarios</h2>
           <div class="fin-daily-controls">
+            <select class="form-select" id="fin-daily-category" style="width:auto;max-width:200px;min-height:32px;padding:3px 10px;font-size:0.78rem;" aria-label="Filtrar gastos diarios por categoría" title="Filtrar por categoría">
+              <option value="all" ${dailyChartCategory === 'all' ? 'selected' : ''}>Todas las categorías</option>
+              ${dailyCategoryOptions.map(cat => `
+                <option value="${escapeHtml(cat)}" ${dailyChartCategory === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>
+              `).join('')}
+            </select>
             <div style="display:inline-flex;align-items:center;gap:2px;" role="group" aria-label="Zoom de la gráfica de gastos">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-fd-zoom-out" title="Alejar zoom">−</button>
               <button type="button" class="btn btn-secondary btn-sm mono" id="btn-fd-zoom-reset" title="Restablecer zoom">${formatZoomLabel(dailyChartZoom)}</button>
@@ -841,6 +865,12 @@ export function renderFinance(container) {
       showToast(`Saldo de ${getAccountLabel(key)} actualizado`);
       renderFinance(container);
     });
+  });
+
+  // Filtro por categoría de la gráfica diaria de gastos
+  container.querySelector('#fin-daily-category')?.addEventListener('change', (e) => {
+    dailyChartCategory = e.target.value || 'all';
+    renderFinance(container);
   });
 
   // Rango de gráfica diaria de gastos

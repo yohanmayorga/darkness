@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=7.1.2';
+import { initRouter, getActiveRoute } from './router.js?v=7.1.3';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,

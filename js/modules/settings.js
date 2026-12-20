@@ -20,7 +20,7 @@ import {
   areCyberHeadersEnabled,
   setCyberHeadersEnabled,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.9.2';
+} from '../components/cyberArt.js?v=1.9.3';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -104,7 +104,7 @@ export function renderSettings(container) {
         </div>
 
         <div class="form-group" style="margin-top:14px;">
-          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 9 pestañas)</label>
+          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 10 pestañas)</label>
           <div style="display:flex;gap:10px;margin-top:4px;">
             <button type="button" class="btn ${headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-on" style="flex:1;">
               Activados (Arte + HUD)

@@ -82,11 +82,20 @@ export const MODULE_HERO_META = {
     img: `assets/img/cyber/f1.jpg?v=${ASSET_VER}`,
     focal: '76% 52%'
   },
-  settings: {
+  universe: {
     num: '09',
     unit: 'U09 // RX-09',
-    jp: '中枢 // ROOT',
+    jp: '宇宙 // COSMOS',
     sys: 'SYS.09',
+    protocol: 'DEEP SPACE // ORBITAL',
+    img: `assets/img/cyber/cosmos.jpg?v=${ASSET_VER}`,
+    focal: '50% 45%'
+  },
+  settings: {
+    num: '10',
+    unit: 'U10 // RX-10',
+    jp: '中枢 // ROOT',
+    sys: 'SYS.10',
     protocol: 'SYSTEM // KERNEL',
     img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
     focal: '74% 26%'

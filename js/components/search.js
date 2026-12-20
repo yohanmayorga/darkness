@@ -1,5 +1,5 @@
-import { getStore } from '../services/db.js?v=6.9.0';
-import { icon } from './icons.js?v=3.3.0';
+import { getStore } from '../services/db.js?v=6.9.6';
+import { icon } from './icons.js?v=3.5.0';
 import { hudFrameOrnaments } from './hudFrame.js?v=1.3.1';
 
 function normalizeText(value) {
@@ -138,10 +138,23 @@ function buildSearchItems(navItems) {
       sub: `${tx.date || ''} · ${tx.category || ''} · ${sign}${tx.amount ?? 0}`,
       badge: tx.account || 'Finanzas',
       keywords: `${tx.description || ''} ${tx.category || ''} ${tx.account || ''} ${tx.amount ?? ''}`,
-      action: () => {
-        window.location.hash = '#/finance';
-      }
-    });
+    action: () => {
+      window.location.hash = '#/finance';
+    }
+  });
+  });
+
+  // 8. Universe / Espacio & Asteroides NASA
+  items.push({
+    group: 'Universe',
+    icon: 'orbit',
+    title: 'Asteroides & Objetos Cercanos (NASA NeoWs)',
+    sub: 'Mapa orbital 3D del Sistema Solar y radar Tierra–Luna',
+    badge: 'NASA API',
+    keywords: 'universe universo espacio nasa asteroides neos cometas orbita 3d radar tierra luna pha cosmos',
+    action: () => {
+      window.location.hash = '#/universe';
+    }
   });
 
   return items;

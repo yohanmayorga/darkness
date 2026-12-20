@@ -168,6 +168,67 @@
   --heat-2: rgba(228, 228, 231, 0.26);
   --heat-3: rgba(228, 228, 231, 0.48);
   --heat-4: #E4E4E7;
+
+  /* Universe: Visor Orbital 3D & Radar Táctico Espacial (Modo Oscuro) */
+  --univ-space-bg: #05060A;
+  --univ-space-grad-inner: #0D1018;
+  --univ-space-grad-outer: #040508;
+  --univ-star-ink: rgba(226, 232, 242, 0.55);
+  --univ-grid-ring: rgba(214, 222, 236, 0.09);
+  --univ-grid-axis: rgba(214, 222, 236, 0.15);
+  --univ-ecliptic-drop: rgba(214, 222, 236, 0.22);
+  --univ-sun-core: #F5E642;
+  --univ-sun-glow: rgba(245, 230, 66, 0.32);
+  --univ-mercury: #9CA3AF;
+  --univ-venus: #D4D8E2;
+  --univ-earth: #38BDF8;
+  --univ-earth-glow: rgba(56, 189, 248, 0.34);
+  --univ-earth-orbit: rgba(56, 189, 248, 0.38);
+  --univ-mars: #E07A5F;
+  --univ-moon: #CBD5E1;
+  --univ-planet-orbit: rgba(214, 222, 236, 0.18);
+  --univ-neo-nominal: #D8DEE9;
+  --univ-neo-nominal-orbit: rgba(216, 222, 233, 0.13);
+  --univ-neo-pha: #F87171;
+  --univ-neo-pha-orbit: rgba(248, 113, 113, 0.26);
+  --univ-neo-pha-glow: rgba(248, 113, 113, 0.40);
+  --univ-neo-selected: #F5E642;
+  --univ-neo-selected-orbit: rgba(245, 230, 66, 0.82);
+  --univ-label-fg: #F2F4F8;
+  --univ-label-muted: rgba(166, 172, 184, 0.86);
+  --univ-label-bg: rgba(7, 8, 12, 0.82);
+  --univ-radar-sweep: rgba(226, 232, 242, 0.10);
+  --univ-tab-active-fg: #07070A;
+
+  /* Universe: Globo Terrestre 3D de Clima (Modo Oscuro) */
+  --univ-globe-ocean-hi: #141C2B;
+  --univ-globe-ocean-mid: #0B101A;
+  --univ-globe-ocean-edge: #05070C;
+  --univ-globe-land: #1E2634;
+  --univ-globe-land-stroke: rgba(203, 213, 225, 0.34);
+  --univ-globe-border: rgba(148, 163, 184, 0.17);
+  --univ-globe-graticule: rgba(226, 232, 242, 0.065);
+  --univ-globe-equator: rgba(245, 230, 66, 0.22);
+  --univ-globe-atmosphere: rgba(56, 189, 248, 0.26);
+  --univ-globe-rim: rgba(226, 232, 242, 0.34);
+  --univ-globe-night: rgba(2, 4, 9, 0.56);
+  --univ-globe-terminator: rgba(245, 230, 66, 0.42);
+  --univ-globe-city-day: #E2E6EE;
+  --univ-globe-city-night: #F5E642;
+  --univ-globe-city-active: #F5E642;
+  --univ-globe-city-glow: rgba(245, 230, 66, 0.42);
+  --univ-globe-panel-bg: rgba(7, 9, 14, 0.84);
+  --univ-globe-panel-border: rgba(214, 222, 236, 0.22);
+  --univ-globe-sun-icon: #F5E642;
+  --univ-globe-rain-icon: #38BDF8;
+  --univ-quake-low: #F87171;
+  --univ-quake-mid: #EF4444;
+  --univ-quake-high: #FF4D4D;
+  --univ-quake-glow-high: rgba(255, 77, 77, 0.45);
+  --univ-quake-glow-mid: rgba(239, 68, 68, 0.34);
+  --univ-spacex-pad: #38BDF8;
+  --univ-spacex-arc: rgba(56, 189, 248, 0.72);
+  --univ-spacex-glow: rgba(56, 189, 248, 0.35);
 }
 
 [data-theme="light"] {
@@ -338,6 +399,67 @@
   --heat-2: rgba(24, 24, 27, 0.2);
   --heat-3: rgba(24, 24, 27, 0.42);
   --heat-4: #18181B;
+
+  /* Universe: Visor Orbital 3D & Radar Táctico Espacial (Modo Claro Técnico) */
+  --univ-space-bg: #ECEEF4;
+  --univ-space-grad-inner: #F7F8FB;
+  --univ-space-grad-outer: #E1E4EE;
+  --univ-star-ink: rgba(24, 24, 30, 0.22);
+  --univ-grid-ring: rgba(17, 19, 24, 0.11);
+  --univ-grid-axis: rgba(17, 19, 24, 0.18);
+  --univ-ecliptic-drop: rgba(17, 19, 24, 0.26);
+  --univ-sun-core: #D97706;
+  --univ-sun-glow: rgba(217, 119, 6, 0.24);
+  --univ-mercury: #52525B;
+  --univ-venus: #3F3F46;
+  --univ-earth: #0284C7;
+  --univ-earth-glow: rgba(2, 132, 199, 0.24);
+  --univ-earth-orbit: rgba(2, 132, 199, 0.45);
+  --univ-mars: #C2410C;
+  --univ-moon: #475569;
+  --univ-planet-orbit: rgba(17, 19, 24, 0.22);
+  --univ-neo-nominal: #27272A;
+  --univ-neo-nominal-orbit: rgba(24, 24, 27, 0.15);
+  --univ-neo-pha: #DC2626;
+  --univ-neo-pha-orbit: rgba(220, 38, 38, 0.30);
+  --univ-neo-pha-glow: rgba(220, 38, 38, 0.28);
+  --univ-neo-selected: #111114;
+  --univ-neo-selected-orbit: rgba(17, 17, 20, 0.85);
+  --univ-label-fg: #111114;
+  --univ-label-muted: rgba(75, 75, 85, 0.88);
+  --univ-label-bg: rgba(255, 255, 255, 0.88);
+  --univ-radar-sweep: rgba(17, 19, 24, 0.08);
+  --univ-tab-active-fg: #07070A;
+
+  /* Universe: Globo Terrestre 3D de Clima (Modo Claro Técnico) */
+  --univ-globe-ocean-hi: #DDE7F2;
+  --univ-globe-ocean-mid: #C4D4E6;
+  --univ-globe-ocean-edge: #9DB4CF;
+  --univ-globe-land: #F4F5F8;
+  --univ-globe-land-stroke: rgba(17, 19, 24, 0.42);
+  --univ-globe-border: rgba(17, 19, 24, 0.18);
+  --univ-globe-graticule: rgba(17, 19, 24, 0.09);
+  --univ-globe-equator: rgba(2, 132, 199, 0.34);
+  --univ-globe-atmosphere: rgba(2, 132, 199, 0.22);
+  --univ-globe-rim: rgba(17, 19, 24, 0.28);
+  --univ-globe-night: rgba(15, 23, 42, 0.32);
+  --univ-globe-terminator: rgba(217, 119, 6, 0.46);
+  --univ-globe-city-day: #111114;
+  --univ-globe-city-night: #D97706;
+  --univ-globe-city-active: #0284C7;
+  --univ-globe-city-glow: rgba(2, 132, 199, 0.35);
+  --univ-globe-panel-bg: rgba(255, 255, 255, 0.88);
+  --univ-globe-panel-border: rgba(17, 19, 24, 0.22);
+  --univ-globe-sun-icon: #D97706;
+  --univ-globe-rain-icon: #0284C7;
+  --univ-quake-low: #DC2626;
+  --univ-quake-mid: #B91C1C;
+  --univ-quake-high: #991B1B;
+  --univ-quake-glow-high: rgba(220, 38, 38, 0.34);
+  --univ-quake-glow-mid: rgba(185, 28, 28, 0.26);
+  --univ-spacex-pad: #0284C7;
+  --univ-spacex-arc: rgba(2, 132, 199, 0.72);
+  --univ-spacex-glow: rgba(2, 132, 199, 0.28);
 }
 
 :root {

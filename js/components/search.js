@@ -1,5 +1,5 @@
-import { getStore } from '../services/db.js?v=6.9.6';
-import { icon } from './icons.js?v=3.5.0';
+import { getStore } from '../services/db.js?v=6.9.0';
+import { icon } from './icons.js?v=3.3.0';
 import { hudFrameOrnaments } from './hudFrame.js?v=1.3.1';
 
 function normalizeText(value) {
@@ -80,23 +80,7 @@ function buildSearchItems(navItems) {
     });
   });
 
-  // 4. Tareas
-  (store.tasks || []).forEach((t) => {
-    const title = t.title || t.text || 'Tarea';
-    items.push({
-      group: 'Tareas',
-      icon: 'list',
-      title,
-      sub: t.completed ? 'Completada' : (t.dueDate ? `Fecha: ${t.dueDate}` : 'Pendiente'),
-      badge: t.priority || 'Tarea',
-      keywords: `${title} ${t.notes || ''} ${t.priority || ''}`,
-      action: () => {
-        window.location.hash = '#/tasks';
-      }
-    });
-  });
-
-  // 5. Lectura / Biblioteca
+  // 4. Lectura / Biblioteca
   (store.books || []).forEach((b) => {
     items.push({
       group: 'Lectura',
@@ -138,23 +122,10 @@ function buildSearchItems(navItems) {
       sub: `${tx.date || ''} · ${tx.category || ''} · ${sign}${tx.amount ?? 0}`,
       badge: tx.account || 'Finanzas',
       keywords: `${tx.description || ''} ${tx.category || ''} ${tx.account || ''} ${tx.amount ?? ''}`,
-    action: () => {
-      window.location.hash = '#/finance';
-    }
-  });
-  });
-
-  // 8. Universe / Espacio & Asteroides NASA
-  items.push({
-    group: 'Universe',
-    icon: 'orbit',
-    title: 'Asteroides & Objetos Cercanos (NASA NeoWs)',
-    sub: 'Mapa orbital 3D del Sistema Solar y radar Tierra–Luna',
-    badge: 'NASA API',
-    keywords: 'universe universo espacio nasa asteroides neos cometas orbita 3d radar tierra luna pha cosmos',
-    action: () => {
-      window.location.hash = '#/universe';
-    }
+      action: () => {
+        window.location.hash = '#/finance';
+      }
+    });
   });
 
   return items;
@@ -295,7 +266,7 @@ export function initGlobalSearch(navItems) {
               type="text"
               id="cyber-search-input"
               class="cyber-search-input"
-              placeholder="Buscar vistas, hábitos, tareas, libros, diario, finanzas..."
+              placeholder="Buscar vistas, hábitos, libros, diario, finanzas..."
               autocomplete="off"
               spellcheck="false"
             />

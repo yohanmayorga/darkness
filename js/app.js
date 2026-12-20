@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=7.5.1';
+import { initRouter, getActiveRoute } from './router.js?v=7.1.4';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -7,15 +7,15 @@ import {
   loginWithGoogle,
   isValidPin
 } from './services/auth.js?v=6.9.5';
-import { icon } from './components/icons.js?v=3.7.0';
+import { icon } from './components/icons.js?v=3.4.0';
 import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=7.0.0';
-import { initGlobalSearch } from './components/search.js?v=1.5.0';
+import { initGlobalSearch } from './components/search.js?v=1.4.1';
 import { hudFrameOrnaments } from './components/hudFrame.js?v=1.3.1';
 import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.9.3';
+} from './components/cyberArt.js?v=1.9.2';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
@@ -40,13 +40,11 @@ function getInitialTheme() {
 const NAV_ITEMS = [
   { path: '/dashboard', label: 'Dashboard', shortLabel: 'Inicio', icon: 'dashboard' },
   { path: '/habits', label: 'Hábitos', shortLabel: 'Hábitos', icon: 'habits' },
-  { path: '/tasks', label: 'Tareas', shortLabel: 'Tareas', icon: 'list' },
   { path: '/body', label: 'Cuerpo', shortLabel: 'Cuerpo', icon: 'body' },
   { path: '/reading', label: 'Lectura', shortLabel: 'Lectura', icon: 'reading' },
   { path: '/journal', label: 'Diario', shortLabel: 'Diario', icon: 'journal' },
   { path: '/finance', label: 'Finanzas', shortLabel: 'Finanzas', icon: 'finance' },
   { path: '/f1', label: 'Fórmula 1', shortLabel: 'F1', icon: 'flag' },
-  { path: '/universe', label: 'Universe', shortLabel: 'Cosmos', icon: 'orbit' },
   { path: '/settings', label: 'Ajustes', shortLabel: 'Ajustes', icon: 'settings' }
 ];
 
@@ -191,14 +189,12 @@ function initShell() {
   const HUD_MODULES = {
     '/dashboard': { num: '01', code: 'SYS.01', tag: 'CORE // OVERVIEW' },
     '/habits':    { num: '02', code: 'SYS.02', tag: 'HABITS // PROTOCOL' },
-    '/tasks':     { num: '03', code: 'SYS.03', tag: 'TASKS // QUEUE' },
-    '/body':      { num: '04', code: 'SYS.04', tag: 'BIOMETRICS // LOG' },
-    '/reading':   { num: '05', code: 'SYS.05', tag: 'ARCHIVE // LIBRARY' },
-    '/journal':   { num: '06', code: 'SYS.06', tag: 'MEMORY // JOURNAL' },
-    '/finance':   { num: '07', code: 'SYS.07', tag: 'LEDGER // FINANCE' },
-    '/f1':        { num: '08', code: 'SYS.08', tag: 'TELEMETRY // F1' },
-    '/universe':  { num: '09', code: 'SYS.09', tag: 'COSMOS // ORBITAL' },
-    '/settings':  { num: '10', code: 'SYS.10', tag: 'SYSTEM // CONFIG' }
+    '/body':      { num: '03', code: 'SYS.03', tag: 'BIOMETRICS // LOG' },
+    '/reading':   { num: '04', code: 'SYS.04', tag: 'ARCHIVE // LIBRARY' },
+    '/journal':   { num: '05', code: 'SYS.05', tag: 'MEMORY // JOURNAL' },
+    '/finance':   { num: '06', code: 'SYS.06', tag: 'LEDGER // FINANCE' },
+    '/f1':        { num: '07', code: 'SYS.07', tag: 'TELEMETRY // F1' },
+    '/settings':  { num: '08', code: 'SYS.08', tag: 'SYSTEM // CONFIG' }
   };
   const hudNumEl = document.getElementById('hud-giant-num');
   const hudCodeEl = document.getElementById('hud-watermark-code');
@@ -210,7 +206,6 @@ function initShell() {
     shell?.classList.toggle('route-dashboard', activePath === '/dashboard');
     shell?.classList.toggle('route-habits', activePath === '/habits');
     shell?.classList.toggle('route-body', activePath === '/body');
-    shell?.classList.toggle('route-universe', activePath === '/universe');
     shell?.classList.remove('memento-open');
     shell?.classList.remove('focus-mode');
     const mod = HUD_MODULES[activePath] || HUD_MODULES['/dashboard'];

@@ -206,8 +206,6 @@ export function renderDashboard(container) {
       : rawProfileName;
 
   const pendingHabitsCount = Math.max(0, totalHabits - completedToday);
-  const pendingTasksCount = (store.tasks || []).filter(t => t.status !== 'done').length;
-  const highTasksCount = (store.tasks || []).filter(t => t.priority === 'high' && t.status !== 'done').length;
   const liqAmount = realMoney !== null ? realMoney : balance;
   const fmtQuickMoney = val => new Intl.NumberFormat('es-ES', {
     style: 'currency',
@@ -225,12 +223,6 @@ export function renderDashboard(container) {
     ? `<span class="cyber-tw-ok">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`
     : `<span class="cyber-tw-err">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`;
 
-  const dashTaskSpan = highTasksCount > 0
-    ? `<span class="cyber-tw-err">${highTasksCount} tarea(s) de prioridad alta</span>`
-    : pendingTasksCount > 0
-      ? `<span class="cyber-tw-warn">${pendingTasksCount} tarea(s) pendiente(s)</span>`
-      : `<span class="cyber-tw-ok">sin tareas pendientes</span>`;
-
   const dashBookFragment = activeBook
     ? `, lectura actual: <span class="cyber-tw-hi">${escapeHTML(activeBook.title)}</span>`
     : '';
@@ -239,7 +231,7 @@ export function renderDashboard(container) {
     ? `, peso corporal en <span class="cyber-tw-hi">${latestBody.weightKg} kg</span>`
     : '';
 
-  const dashCyberSummaryHTML = `Resumen del día: llevas ${dashHabSpan}, dinero disponible en ${dashLiqSpan}, ${dashTaskSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Te faltan <span class="cyber-tw-err">${pendingHabitsCount} hábito(s)</span> por completar hoy.` : `<span class="cyber-tw-ok">Ya completaste todos tus hábitos de hoy.</span>`}`;
+  const dashCyberSummaryHTML = `Resumen del día: llevas ${dashHabSpan}, dinero disponible en ${dashLiqSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Te faltan <span class="cyber-tw-err">${pendingHabitsCount} hábito(s)</span> por completar hoy.` : `<span class="cyber-tw-ok">Ya completaste todos tus hábitos de hoy.</span>`}`;
 
   const heroStageHTML = renderModuleHero({
     moduleKey: 'dashboard',

@@ -20,7 +20,7 @@ import {
   areCyberHeadersEnabled,
   setCyberHeadersEnabled,
   renderModuleHero
-} from '../components/cyberArt.js?v=1.9.3';
+} from '../components/cyberArt.js?v=1.9.2';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -47,7 +47,6 @@ export function renderSettings(container) {
   const localLimitBytes = 5 * 1024 * 1024;
   const memPct = Math.min(100, Math.round(((storageStats?.totalBytes || 0) / localLimitBytes) * 100));
   const totalRecords = (store.habits?.length || 0)
-    + (store.tasks?.length || 0)
     + (store.bodyMetrics?.length || 0)
     + (store.books?.length || 0)
     + (store.journalEntries?.length || 0)
@@ -104,7 +103,7 @@ export function renderSettings(container) {
         </div>
 
         <div class="form-group" style="margin-top:14px;">
-          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 10 pestañas)</label>
+          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 9 pestañas)</label>
           <div style="display:flex;gap:10px;margin-top:4px;">
             <button type="button" class="btn ${headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-on" style="flex:1;">
               Activados (Arte + HUD)

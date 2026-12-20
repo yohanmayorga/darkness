@@ -28,20 +28,11 @@ export const MODULE_HERO_META = {
     img: `assets/img/cyber/reborn.jpg?v=${ASSET_VER}`,
     focal: '76% 30%'
   },
-  tasks: {
+  body: {
     num: '03',
     unit: 'U03 // RX-03',
-    jp: '作戦 // OPS',
-    sys: 'SYS.03',
-    protocol: 'TACTICAL // EXECUTION',
-    img: `assets/img/cyber/body.jpg?v=${ASSET_VER}`,
-    focal: '74% 24%'
-  },
-  body: {
-    num: '04',
-    unit: 'U04 // RX-04',
     jp: '生体 // BIO',
-    sys: 'SYS.04',
+    sys: 'SYS.03',
     protocol: 'BIOMETRICS // CHASSIS',
     img: `assets/img/cyber/tasks.jpg?v=${ASSET_VER}`,
     focal: '74% 24%'
@@ -82,20 +73,11 @@ export const MODULE_HERO_META = {
     img: `assets/img/cyber/f1.jpg?v=${ASSET_VER}`,
     focal: '76% 52%'
   },
-  universe: {
+  settings: {
     num: '09',
     unit: 'U09 // RX-09',
-    jp: '宇宙 // COSMOS',
-    sys: 'SYS.09',
-    protocol: 'DEEP SPACE // ORBITAL',
-    img: `assets/img/cyber/cosmos.jpg?v=${ASSET_VER}`,
-    focal: '50% 45%'
-  },
-  settings: {
-    num: '10',
-    unit: 'U10 // RX-10',
     jp: '中枢 // ROOT',
-    sys: 'SYS.10',
+    sys: 'SYS.09',
     protocol: 'SYSTEM // KERNEL',
     img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
     focal: '74% 26%'

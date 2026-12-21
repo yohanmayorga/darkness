@@ -14,13 +14,12 @@ Servidor **MCP de solo lectura** para que tu agente en Gemini (Antigravity, Gemi
 
 | Herramienta | Descripción |
 | :--- | :--- |
-| `get_summary` | Resumen ejecutivo (perfil, hábitos hoy/7d/30d, último peso y delta, lectura actual, balance del mes y tareas pendientes). |
+| `get_summary` | Resumen ejecutivo (perfil, hábitos hoy/7d/30d, último peso y delta, lectura actual y balance del mes). |
 | `get_habits` | Hábitos con rachas actuales y porcentaje de cumplimiento en un rango de fechas. |
 | `get_body_metrics` | Historial corporal (peso, % grasa, músculo, cintura, IMC, agua, etc.) con evolución. |
 | `get_reading` | Biblioteca de lectura filtrable por estado o modalidad. |
 | `get_journal` | Entradas del diario filtrables por fecha, ánimo, etiqueta o texto. |
 | `get_finance` | Movimientos financieros, totales por categoría, cuentas, deudas, cuentas por cobrar y proyecciones. |
-| `get_tasks` | Listas y tareas pendientes, completadas o todas. |
 
 ---
 

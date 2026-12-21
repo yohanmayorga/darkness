@@ -248,7 +248,7 @@ function createDarknessMcpServer() {
 
   server.tool(
     'get_summary',
-    'Resumen ejecutivo de Darkness: perfil, cumplimiento de hábitos (hoy/7d/30d), peso actual, lectura en curso, balance financiero del mes y tareas pendientes.',
+    'Resumen ejecutivo de Darkness: perfil, cumplimiento de hábitos (hoy/7d/30d), peso actual, lectura en curso y balance financiero del mes.',
     {
       refresh: z.boolean().optional().describe('Si es true, ignora la caché y lee de nuevo desde Firestore.')
     },
@@ -264,7 +264,6 @@ function createDarknessMcpServer() {
         );
         const books = Array.isArray(data.books) ? data.books : [];
         const transactions = Array.isArray(data.transactions) ? data.transactions : [];
-        const tasks = Array.isArray(data.tasks) ? data.tasks : [];
 
         const lastBody = bodyMetrics.length ? bodyMetrics[bodyMetrics.length - 1] : null;
         const prevBody = bodyMetrics.length > 1 ? bodyMetrics[bodyMetrics.length - 2] : null;
@@ -274,7 +273,6 @@ function createDarknessMcpServer() {
         const monthExpense = monthTx.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
 
         const readingNow = books.filter((b) => String(b.status || '').toLowerCase() === 'leyendo');
-        const pendingTasks = tasks.filter((t) => !t.done && !t.completed);
 
         return okJson({
           updatedAt,
@@ -326,8 +324,7 @@ function createDarknessMcpServer() {
                 : null,
             accounts: data.finance?.accounts || null
           },
-          journalEntriesCount: Array.isArray(data.journalEntries) ? data.journalEntries.length : 0,
-          pendingTasksCount: pendingTasks.length
+          journalEntriesCount: Array.isArray(data.journalEntries) ? data.journalEntries.length : 0
         });
       } catch (err) {
         return errText(err);
@@ -614,36 +611,6 @@ function createDarknessMcpServer() {
     }
   );
 
-  server.tool(
-    'get_tasks',
-    'Consulta listas y tareas de Darkness.',
-    {
-      status: z.enum(['all', 'pending', 'done']).optional().describe('Filtrar por estado (default: pending).'),
-      listId: z.string().optional().describe('Filtrar por ID de lista.'),
-      refresh: z.boolean().optional()
-    },
-    async ({ status = 'pending', listId, refresh = false }) => {
-      try {
-        const { data, updatedAt } = await loadDarknessStore({ refresh });
-        const lists = Array.isArray(data.taskLists) ? data.taskLists : [];
-        let tasks = Array.isArray(data.tasks) ? [...data.tasks] : [];
-
-        if (listId) tasks = tasks.filter((t) => t.listId === listId);
-        if (status === 'pending') tasks = tasks.filter((t) => !t.done && !t.completed);
-        if (status === 'done') tasks = tasks.filter((t) => Boolean(t.done || t.completed));
-
-        return okJson({
-          updatedAt,
-          lists,
-          count: tasks.length,
-          tasks
-        });
-      } catch (err) {
-        return errText(err);
-      }
-    }
-  );
-
   return server;
 }
 
@@ -821,7 +788,7 @@ function renderAuthorizePage({ params, error = '' }) {
   <main class="card">
     <div class="brand">Darkness · MCP</div>
     <h1>Autorizar acceso de solo lectura</h1>
-    <p>Gemini solicita conectarse a tus datos de Darkness en Firestore (hábitos, cuerpo, lectura, diario, finanzas y tareas).</p>
+    <p>Gemini solicita conectarse a tus datos de Darkness en Firestore (hábitos, cuerpo, lectura, diario y finanzas).</p>
     ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
     <form method="POST" action="/oauth/authorize">
       ${hiddenInputs}

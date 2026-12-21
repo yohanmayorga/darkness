@@ -8,6 +8,8 @@ config.local.js
 *.key
 *.pem
 secrets/
+serviceAccountKey.json
+*firebase-adminsdk*.json
 
 # ==========================================
 # Archivos del Sistema Operativo

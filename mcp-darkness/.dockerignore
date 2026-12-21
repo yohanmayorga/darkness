@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+*.key
+*.pem
+*firebase-adminsdk*.json
+serviceAccountKey.json
+README.md

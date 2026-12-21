@@ -1,0 +1,18 @@
+{
+  "name": "darkness-mcp-server",
+  "version": "1.0.0",
+  "description": "Servidor MCP de solo lectura para consultar y analizar datos de Darkness desde Firestore",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "firebase-admin": "^13.0.2",
+    "zod": "^3.24.2"
+  }
+}

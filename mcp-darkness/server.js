@@ -23,6 +23,10 @@ const CACHE_TTL_MS = Number(process.env.DARKNESS_CACHE_TTL_MS ?? 5000);
 const MCP_TRANSPORT = (process.env.MCP_TRANSPORT || (process.env.PORT ? 'http' : 'stdio')).trim().toLowerCase();
 const PORT = Number(process.env.PORT || 8080);
 const MCP_AUTH_TOKEN = (process.env.MCP_AUTH_TOKEN || '').trim();
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
+const ACCESS_TOKEN_TTL_SEC = 3600; // 1 hora
+const REFRESH_TOKEN_TTL_SEC = 60 * 60 * 24 * 30; // 30 días
+const AUTH_CODE_TTL_SEC = 300; // 5 minutos
 
 function logErr(...args) {
   // En MCP stdio, los logs siempre van a stderr para no corromper el canal JSON-RPC de stdout
@@ -644,48 +648,241 @@ function createDarknessMcpServer() {
 }
 
 /* ==========================================================================
-   Autenticación Bearer en modo HTTP (comparación en tiempo constante)
+   Utilidades OAuth 2.1 sin estado (HMAC firmado con clave derivada de MCP_AUTH_TOKEN)
+   Compatible con Gemini Connected Apps (RFC 9728 + RFC 8414 + DCR + PKCE S256)
+   ========================================================================== */
+function getSigningKey() {
+  return crypto.createHash('sha256').update(`darkness-mcp-oauth-v1:${MCP_AUTH_TOKEN}`).digest();
+}
+
+function base64UrlEncode(buf) {
+  return Buffer.from(buf).toString('base64url');
+}
+
+function base64UrlDecode(str) {
+  return Buffer.from(String(str), 'base64url');
+}
+
+function signPayload(obj) {
+  const payload = base64UrlEncode(JSON.stringify(obj));
+  const sig = crypto.createHmac('sha256', getSigningKey()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySignedPayload(token, expectedType) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', getSigningKey()).update(payload).digest('base64url');
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const obj = JSON.parse(base64UrlDecode(payload).toString('utf8'));
+    if (!obj || obj.typ !== expectedType) return null;
+    if (typeof obj.exp === 'number' && Math.floor(Date.now() / 1000) > obj.exp) return null;
+    return obj;
+  } catch {
+    return null;
+  }
+}
+
+function safeEqualText(aText, bText) {
+  const a = Buffer.from(String(aText || ''), 'utf8');
+  const b = Buffer.from(String(bText || ''), 'utf8');
+  if (a.length === 0 || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function verifyPkceS256(codeVerifier, codeChallenge) {
+  if (!codeVerifier || !codeChallenge) return false;
+  const computed = crypto.createHash('sha256').update(String(codeVerifier)).digest('base64url');
+  return safeEqualText(computed, codeChallenge);
+}
+
+function getBaseUrl(req) {
+  if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL;
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function setCorsHeaders(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version');
+  res.setHeader('Access-Control-Expose-Headers', 'WWW-Authenticate, Mcp-Session-Id');
+}
+
+function sendJson(res, status, obj, extraHeaders = {}) {
+  setCorsHeaders(res);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders });
+  res.end(JSON.stringify(obj));
+}
+
+function renderAuthorizePage({ params, error = '' }) {
+  const hiddenInputs = [
+    'client_id',
+    'redirect_uri',
+    'response_type',
+    'state',
+    'scope',
+    'code_challenge',
+    'code_challenge_method',
+    'resource'
+  ]
+    .filter((k) => params[k] !== undefined && params[k] !== '')
+    .map((k) => `<input type="hidden" name="${k}" value="${escapeHtml(params[k])}">`)
+    .join('\n');
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darkness MCP · Autorizar conexión</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0a0a0b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 28px 24px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+    p { font-size: 13px; line-height: 1.5; color: #a1a1aa; margin: 0 0 20px; }
+    label { display: block; font-size: 12px; color: #d4d4d8; margin-bottom: 6px; }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      color: #f4f4f5;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    input[type="password"]:focus { outline: none; border-color: #d4d4d8; }
+    button {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: #f4f4f5;
+      color: #09090b;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #e4e4e7; }
+    .err {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .note { margin-top: 14px; font-size: 11px; color: #71717a; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Darkness · MCP</div>
+    <h1>Autorizar acceso de solo lectura</h1>
+    <p>Gemini solicita conectarse a tus datos de Darkness en Firestore (hábitos, cuerpo, lectura, diario, finanzas y tareas).</p>
+    ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
+    <form method="POST" action="/oauth/authorize">
+      ${hiddenInputs}
+      <label for="secret">Token secreto (MCP_AUTH_TOKEN)</label>
+      <input id="secret" name="secret" type="password" autocomplete="off" required placeholder="Pega tu MCP_AUTH_TOKEN">
+      <button type="submit">Autorizar conexión</button>
+    </form>
+    <div class="note">Acceso de solo lectura · No modifica ni borra tus datos</div>
+  </main>
+</body>
+</html>`;
+}
+
+/* ==========================================================================
+   Autenticación Bearer en modo HTTP:
+   acepta tanto MCP_AUTH_TOKEN estático como access_token OAuth 2.1 firmado
    ========================================================================== */
 function isAuthorized(req) {
   const header = String(req.headers.authorization || '');
   const prefix = 'Bearer ';
   if (!header.startsWith(prefix)) return false;
   const provided = header.slice(prefix.length).trim();
-  const a = Buffer.from(provided, 'utf8');
-  const b = Buffer.from(MCP_AUTH_TOKEN, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  if (!provided) return false;
+  if (safeEqualText(provided, MCP_AUTH_TOKEN)) return true;
+  return Boolean(verifySignedPayload(provided, 'access'));
 }
 
-function readJsonBody(req) {
+function readRawBody(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
-    const MAX_BYTES = 1024 * 1024;
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > MAX_BYTES) {
+      if (size > maxBytes) {
         reject(new Error('Body demasiado grande'));
         req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8').trim();
-      if (!raw) return resolve(undefined);
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(new Error('JSON inválido'));
-      }
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }
 
+async function readParsedBody(req) {
+  const raw = (await readRawBody(req)).trim();
+  if (!raw) return {};
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  if (ct.includes('application/x-www-form-urlencoded')) {
+    return Object.fromEntries(new URLSearchParams(raw).entries());
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error('JSON inválido');
+  }
+}
+
 /* ==========================================================================
-   Arranque: modo stdio (local) o HTTP Streamable (Google Cloud Run)
+   Arranque: modo stdio (local) o HTTP Streamable + OAuth 2.1 (Cloud Run)
    ========================================================================== */
 async function startStdio() {
   const server = createDarknessMcpServer();
@@ -702,38 +899,268 @@ async function startHttp() {
   }
 
   const httpServer = http.createServer(async (req, res) => {
-    const urlPath = (req.url || '/').split('?')[0];
+    const parsedUrl = new URL(req.url || '/', getBaseUrl(req));
+    const urlPath = parsedUrl.pathname;
+    const baseUrl = getBaseUrl(req);
 
-    if (req.method === 'GET' && urlPath === '/health') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, service: 'darkness-mcp' }));
+    if (req.method === 'OPTIONS') {
+      setCorsHeaders(res);
+      res.writeHead(204);
+      res.end();
       return;
     }
 
+    // 1. Health check
+    if (req.method === 'GET' && urlPath === '/health') {
+      sendJson(res, 200, { ok: true, service: 'darkness-mcp' });
+      return;
+    }
+
+    // 2. RFC 9728: OAuth Protected Resource Metadata
+    if (
+      req.method === 'GET' &&
+      (urlPath === '/.well-known/oauth-protected-resource' ||
+        urlPath === '/.well-known/oauth-protected-resource/mcp')
+    ) {
+      sendJson(res, 200, {
+        resource: `${baseUrl}/mcp`,
+        authorization_servers: [baseUrl],
+        bearer_methods_supported: ['header'],
+        scopes_supported: ['darkness:read']
+      });
+      return;
+    }
+
+    // 3. RFC 8414: OAuth Authorization Server Metadata (y alias OpenID)
+    if (
+      req.method === 'GET' &&
+      (urlPath === '/.well-known/oauth-authorization-server' ||
+        urlPath === '/.well-known/oauth-authorization-server/mcp' ||
+        urlPath === '/.well-known/openid-configuration')
+    ) {
+      sendJson(res, 200, {
+        issuer: baseUrl,
+        authorization_endpoint: `${baseUrl}/oauth/authorize`,
+        token_endpoint: `${baseUrl}/oauth/token`,
+        registration_endpoint: `${baseUrl}/oauth/register`,
+        response_types_supported: ['code'],
+        grant_types_supported: ['authorization_code', 'refresh_token'],
+        code_challenge_methods_supported: ['S256'],
+        token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
+        scopes_supported: ['darkness:read']
+      });
+      return;
+    }
+
+    // 4. RFC 7591: Dynamic Client Registration (DCR)
+    if (req.method === 'POST' && urlPath === '/oauth/register') {
+      try {
+        const body = await readParsedBody(req);
+        const redirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
+        const clientId = `darkness-client-${crypto.randomBytes(8).toString('hex')}`;
+        sendJson(res, 201, {
+          client_id: clientId,
+          client_id_issued_at: Math.floor(Date.now() / 1000),
+          client_name: body.client_name || 'Gemini Connected App',
+          redirect_uris: redirectUris,
+          grant_types: ['authorization_code', 'refresh_token'],
+          response_types: ['code'],
+          token_endpoint_auth_method: body.token_endpoint_auth_method || 'none'
+        });
+      } catch (err) {
+        sendJson(res, 400, { error: 'invalid_client_metadata', error_description: err.message });
+      }
+      return;
+    }
+
+    // 5. OAuth Authorization Endpoint (GET muestra formulario; POST valida MCP_AUTH_TOKEN)
+    if (urlPath === '/oauth/authorize') {
+      if (req.method === 'GET') {
+        const params = Object.fromEntries(parsedUrl.searchParams.entries());
+        if (!params.redirect_uri || !params.client_id) {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Faltan client_id o redirect_uri.');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(renderAuthorizePage({ params }));
+        return;
+      }
+
+      if (req.method === 'POST') {
+        let params;
+        try {
+          params = await readParsedBody(req);
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end(err.message);
+          return;
+        }
+
+        if (!params.redirect_uri || !params.client_id) {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Faltan client_id o redirect_uri.');
+          return;
+        }
+
+        if (!safeEqualText(String(params.secret || '').trim(), MCP_AUTH_TOKEN)) {
+          res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(renderAuthorizePage({ params, error: 'Token secreto incorrecto. Verifica tu MCP_AUTH_TOKEN.' }));
+          return;
+        }
+
+        const nowSec = Math.floor(Date.now() / 1000);
+        const code = signPayload({
+          typ: 'code',
+          cid: String(params.client_id),
+          uri: String(params.redirect_uri),
+          cc: String(params.code_challenge || ''),
+          ccm: String(params.code_challenge_method || ''),
+          scp: String(params.scope || 'darkness:read'),
+          iat: nowSec,
+          exp: nowSec + AUTH_CODE_TTL_SEC
+        });
+
+        let redirectUrl;
+        try {
+          redirectUrl = new URL(params.redirect_uri);
+        } catch {
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('redirect_uri inválida.');
+          return;
+        }
+        redirectUrl.searchParams.set('code', code);
+        if (params.state) redirectUrl.searchParams.set('state', params.state);
+
+        res.writeHead(302, { Location: redirectUrl.toString() });
+        res.end();
+        return;
+      }
+
+      sendJson(res, 405, { error: 'method_not_allowed' });
+      return;
+    }
+
+    // 6. OAuth Token Endpoint (authorization_code + refresh_token, PKCE S256)
+    if (req.method === 'POST' && urlPath === '/oauth/token') {
+      try {
+        const body = await readParsedBody(req);
+        const grantType = String(body.grant_type || '');
+        const nowSec = Math.floor(Date.now() / 1000);
+
+        if (grantType === 'authorization_code') {
+          const codeData = verifySignedPayload(String(body.code || ''), 'code');
+          if (!codeData) {
+            sendJson(res, 400, { error: 'invalid_grant', error_description: 'Código inválido o expirado.' });
+            return;
+          }
+          if (body.redirect_uri && body.redirect_uri !== codeData.uri) {
+            sendJson(res, 400, { error: 'invalid_grant', error_description: 'redirect_uri no coincide.' });
+            return;
+          }
+          if (codeData.cc) {
+            if (codeData.ccm && codeData.ccm !== 'S256') {
+              sendJson(res, 400, { error: 'invalid_grant', error_description: 'Solo se soporta PKCE S256.' });
+              return;
+            }
+            if (!verifyPkceS256(body.code_verifier, codeData.cc)) {
+              sendJson(res, 400, { error: 'invalid_grant', error_description: 'Verificación PKCE fallida.' });
+              return;
+            }
+          }
+
+          const accessToken = signPayload({
+            typ: 'access',
+            cid: codeData.cid,
+            scp: codeData.scp || 'darkness:read',
+            iat: nowSec,
+            exp: nowSec + ACCESS_TOKEN_TTL_SEC
+          });
+          const refreshToken = signPayload({
+            typ: 'refresh',
+            cid: codeData.cid,
+            scp: codeData.scp || 'darkness:read',
+            iat: nowSec,
+            exp: nowSec + REFRESH_TOKEN_TTL_SEC
+          });
+
+          sendJson(res, 200, {
+            access_token: accessToken,
+            token_type: 'Bearer',
+            expires_in: ACCESS_TOKEN_TTL_SEC,
+            refresh_token: refreshToken,
+            scope: codeData.scp || 'darkness:read'
+          });
+          return;
+        }
+
+        if (grantType === 'refresh_token') {
+          const refreshData = verifySignedPayload(String(body.refresh_token || ''), 'refresh');
+          if (!refreshData) {
+            sendJson(res, 400, { error: 'invalid_grant', error_description: 'refresh_token inválido o expirado.' });
+            return;
+          }
+
+          const accessToken = signPayload({
+            typ: 'access',
+            cid: refreshData.cid,
+            scp: refreshData.scp || 'darkness:read',
+            iat: nowSec,
+            exp: nowSec + ACCESS_TOKEN_TTL_SEC
+          });
+          const newRefreshToken = signPayload({
+            typ: 'refresh',
+            cid: refreshData.cid,
+            scp: refreshData.scp || 'darkness:read',
+            iat: nowSec,
+            exp: nowSec + REFRESH_TOKEN_TTL_SEC
+          });
+
+          sendJson(res, 200, {
+            access_token: accessToken,
+            token_type: 'Bearer',
+            expires_in: ACCESS_TOKEN_TTL_SEC,
+            refresh_token: newRefreshToken,
+            scope: refreshData.scp || 'darkness:read'
+          });
+          return;
+        }
+
+        sendJson(res, 400, { error: 'unsupported_grant_type' });
+      } catch (err) {
+        sendJson(res, 400, { error: 'invalid_request', error_description: err.message });
+      }
+      return;
+    }
+
+    // 7. MCP Endpoint
     if (urlPath !== '/mcp') {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Not found' }));
+      sendJson(res, 404, { error: 'Not found' });
       return;
     }
 
     if (!isAuthorized(req)) {
-      res.writeHead(401, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Unauthorized' }));
+      sendJson(
+        res,
+        401,
+        { error: 'unauthorized', error_description: 'Se requiere autenticación OAuth Bearer.' },
+        {
+          'WWW-Authenticate': `Bearer realm="darkness-mcp", resource_metadata="${baseUrl}/.well-known/oauth-protected-resource"`
+        }
+      );
       return;
     }
 
     if (req.method !== 'POST') {
-      res.writeHead(405, { 'Content-Type': 'application/json', Allow: 'POST' });
-      res.end(JSON.stringify({ error: 'Method not allowed (stateless MCP HTTP)' }));
+      sendJson(res, 405, { error: 'Method not allowed (stateless MCP HTTP)' }, { Allow: 'POST' });
       return;
     }
 
     let body;
     try {
-      body = await readJsonBody(req);
+      body = await readParsedBody(req);
     } catch (err) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+      sendJson(res, 400, { error: err.message });
       return;
     }
 
@@ -753,14 +1180,13 @@ async function startHttp() {
     } catch (err) {
       logErr('Error procesando solicitud MCP HTTP:', err?.message || err);
       if (!res.headersSent) {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Internal server error' }));
+        sendJson(res, 500, { error: 'Internal server error' });
       }
     }
   });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    logErr(`Servidor MCP de Darkness escuchando en :${PORT}/mcp (solo lectura, HTTPS via Cloud Run).`);
+    logErr(`Servidor MCP de Darkness escuchando en :${PORT}/mcp (OAuth 2.1 + PKCE + DCR, solo lectura).`);
   });
 }
 

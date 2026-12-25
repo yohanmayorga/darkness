@@ -18,7 +18,7 @@ Servidor **MCP de solo lectura** para que tu agente en Gemini (Antigravity, Gemi
 | `get_habits` | Hábitos con rachas actuales y porcentaje de cumplimiento en un rango de fechas. |
 | `get_body_metrics` | Historial corporal (peso, % grasa, músculo, cintura, IMC, agua, etc.) con evolución. |
 | `get_reading` | Biblioteca de lectura filtrable por estado o modalidad. |
-| `get_journal` | Entradas del diario filtrables por fecha, ánimo, etiqueta o texto (incluye transcripciones limpias y resúmenes de notas de voz si ya existen). |
+| `get_journal` | Entradas del diario filtrables por fecha, ánimo, etiqueta o texto. Auto-transcribe hasta 3 audios nuevos pendientes si `GEMINI_API_KEY` está configurada (`autoTranscribe: true`). |
 | `transcribe_journal_audio` | Descarga notas de voz del diario desde Firebase Storage, las transcribe y limpia con Gemini API (sin muletillas, con resumen y temas clave) y guarda el resultado en Firestore. |
 | `get_finance` | Movimientos financieros, totales por categoría, cuentas, deudas, cuentas por cobrar y proyecciones. |
 

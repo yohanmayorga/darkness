@@ -64,20 +64,11 @@ export const MODULE_HERO_META = {
     img: `assets/img/cyber/shiver.jpg?v=${ASSET_VER}`,
     focal: '74% 28%'
   },
-  f1: {
+  settings: {
     num: '08',
     unit: 'U08 // RX-08',
-    jp: '計測 // AERO',
-    sys: 'SYS.08',
-    protocol: 'TELEMETRY // PADDOCK',
-    img: `assets/img/cyber/f1.jpg?v=${ASSET_VER}`,
-    focal: '76% 52%'
-  },
-  settings: {
-    num: '09',
-    unit: 'U09 // RX-09',
     jp: '中枢 // ROOT',
-    sys: 'SYS.09',
+    sys: 'SYS.08',
     protocol: 'SYSTEM // KERNEL',
     img: `assets/img/cyber/dashboard.jpg?v=${ASSET_VER}`,
     focal: '74% 26%'
@@ -176,7 +167,7 @@ export function computeDateActivitySpectrum(datesList = [], todayStr = '', barCo
 }
 
 /**
- * Espectrograma sintético determinista para módulos de estado/telemetría (Tareas, Lectura, F1, Ajustes)
+ * Espectrograma sintético determinista para módulos de estado/telemetría (Tareas, Lectura, Ajustes)
  */
 export function computeTelemetryWave(seed = 1, activeRatio = 0.65, barCount = 46) {
   const litLimit = Math.round(Math.max(0.12, Math.min(1, activeRatio)) * barCount);

@@ -405,10 +405,140 @@ async function transcribeAudioWithGemini({ buffer, mimeType, entryTitle = '', en
   return result;
 }
 
+async function transcribePendingVoiceNotes({
+  entryId,
+  entryIds,
+  from,
+  to,
+  limit = 5,
+  force = false,
+  includeRaw = false
+} = {}) {
+  if (!GEMINI_API_KEY) {
+    throw new Error(
+      'Falta configurar GEMINI_API_KEY en el servidor (Cloud Run). Sin ella no se pueden transcribir los audios.'
+    );
+  }
+
+  initFirebase();
+  const uid = await getTargetUid();
+  const docRef = firestoreDb.collection('users').doc(uid);
+  const snap = await docRef.get();
+  if (!snap.exists) {
+    throw new Error(`No existe el documento users/${uid} en Firestore.`);
+  }
+
+  const allowedIds = Array.isArray(entryIds) ? new Set(entryIds.map(String)) : null;
+  const rawDoc = snap.data() || {};
+  const allEntries = Array.isArray(rawDoc.payload?.journalEntries)
+    ? rawDoc.payload.journalEntries.map((e) => ({
+        ...e,
+        voiceNotes: Array.isArray(e.voiceNotes) ? e.voiceNotes.map((v) => ({ ...v })) : []
+      }))
+    : [];
+
+  const candidates = [];
+  for (let ei = 0; ei < allEntries.length; ei++) {
+    const e = allEntries[ei];
+    if (entryId && String(e.id) !== String(entryId)) continue;
+    if (allowedIds && !allowedIds.has(String(e.id))) continue;
+    if (!entryId && !allowedIds && isValidISO(from) && String(e.date || '') < from) continue;
+    if (!entryId && !allowedIds && isValidISO(to) && String(e.date || '') > to) continue;
+
+    for (let vi = 0; vi < e.voiceNotes.length; vi++) {
+      const vn = e.voiceNotes[vi];
+      if (!vn?.storagePath) continue;
+      const already = Boolean(vn?.transcript?.cleanTranscript || vn?.transcript?.summary);
+      if (already && !force) continue;
+      candidates.push({ ei, vi, date: e.date || '' });
+    }
+  }
+
+  // Procesar primero las más recientes
+  candidates.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const toProcess = candidates.slice(0, limit);
+  const remainingPending = Math.max(0, candidates.length - toProcess.length);
+
+  if (!toProcess.length) {
+    return {
+      ok: true,
+      processed: 0,
+      transcribed: 0,
+      errors: 0,
+      remainingPending: 0,
+      message: 'No hay audios pendientes de transcripción para ese filtro.',
+      results: []
+    };
+  }
+
+  const results = [];
+  let modified = false;
+
+  for (const item of toProcess) {
+    const entry = allEntries[item.ei];
+    const vn = entry.voiceNotes[item.vi];
+    try {
+      const [buffer] = await storageBucket.file(vn.storagePath).download();
+      const mimeType = normalizeVoiceMime(vn.mimeType, vn.storagePath);
+      const transcript = await transcribeAudioWithGemini({
+        buffer,
+        mimeType,
+        entryTitle: entry.title || '',
+        entryDate: entry.date || '',
+        noteTitle: vn.title || '',
+        includeRaw
+      });
+
+      vn.transcript = transcript;
+      modified = true;
+
+      results.push({
+        status: 'transcribed',
+        entryId: entry.id,
+        entryDate: entry.date || '',
+        entryTitle: entry.title || '',
+        voiceNoteId: vn.id || '',
+        voiceNoteTitle: vn.title || '',
+        durationSec: Number(vn.duration) || 0,
+        ...transcript
+      });
+    } catch (err) {
+      results.push({
+        status: 'error',
+        entryId: entry.id,
+        entryDate: entry.date || '',
+        entryTitle: entry.title || '',
+        voiceNoteId: vn.id || '',
+        voiceNoteTitle: vn.title || '',
+        error: err?.message || String(err)
+      });
+    }
+  }
+
+  if (modified) {
+    await docRef.update({
+      'payload.journalEntries': allEntries,
+      updatedAt: new Date().toISOString()
+    });
+    // Invalidar caché en memoria para que get_journal devuelva inmediatamente las transcripciones
+    cache.fetchedAt = 0;
+  }
+
+  return {
+    ok: true,
+    processed: results.length,
+    transcribed: results.filter((r) => r.status === 'transcribed').length,
+    errors: results.filter((r) => r.status === 'error').length,
+    remainingPending,
+    results
+  };
+}
+
 function createDarknessMcpServer() {
   const server = new McpServer({
     name: 'darkness-firestore-mcp',
-    version: '1.2.0'
+    version: '1.3.0'
   });
 
   server.tool(
@@ -646,7 +776,7 @@ function createDarknessMcpServer() {
 
   server.tool(
     'get_journal',
-    'Consulta entradas del diario personal filtrables por fecha, estado de ánimo, etiqueta o texto. Incluye metadatos y transcripciones limpias/resúmenes de notas de voz si ya fueron transcritas.',
+    'Consulta entradas del diario personal filtrables por fecha, estado de ánimo, etiqueta o texto. Incluye transcripciones limpias y resúmenes de notas de voz; si hay audios nuevos pendientes y autoTranscribe está activo (default: true), los transcribe automáticamente y los guarda en Firestore antes de responder.',
     {
       from: z.string().optional().describe('Fecha inicio YYYY-MM-DD.'),
       to: z.string().optional().describe('Fecha fin YYYY-MM-DD.'),
@@ -657,48 +787,114 @@ function createDarknessMcpServer() {
         .boolean()
         .optional()
         .describe('Incluir el texto completo cleanTranscript de las notas de voz (default: true).'),
+      autoTranscribe: z
+        .boolean()
+        .optional()
+        .describe('Si es true (default), transcribe automáticamente audios pendientes encontrados en las entradas devueltas.'),
+      maxAutoTranscribe: z
+        .number()
+        .int()
+        .min(1)
+        .max(5)
+        .optional()
+        .describe('Máximo de audios pendientes a auto-transcribir en una sola consulta de get_journal (default: 3, máx: 5).'),
       limit: z.number().int().min(1).max(200).optional().describe('Máximo de entradas más recientes (default: 30).'),
       refresh: z.boolean().optional()
     },
-    async ({ from, to, mood, tag, search, includeTranscripts = true, limit = 30, refresh = false }) => {
+    async ({
+      from,
+      to,
+      mood,
+      tag,
+      search,
+      includeTranscripts = true,
+      autoTranscribe = true,
+      maxAutoTranscribe = 3,
+      limit = 30,
+      refresh = false
+    }) => {
       try {
-        const { data, updatedAt } = await loadDarknessStore({ refresh });
-        let entries = [...(Array.isArray(data.journalEntries) ? data.journalEntries : [])].sort((a, b) =>
-          String(b.date || '').localeCompare(String(a.date || ''))
-        );
-
-        if (isValidISO(from)) entries = entries.filter((e) => String(e.date || '') >= from);
-        if (isValidISO(to)) entries = entries.filter((e) => String(e.date || '') <= to);
-        if (mood) {
-          const m = mood.trim().toLowerCase();
-          entries = entries.filter((e) => String(e.mood || '').toLowerCase().includes(m));
-        }
-        if (tag) {
-          const t = tag.trim().toLowerCase();
-          entries = entries.filter((e) => Array.isArray(e.tags) && e.tags.some((x) => String(x).toLowerCase() === t));
-        }
-        if (search) {
-          const q = search.trim().toLowerCase();
-          entries = entries.filter((e) => {
-            if (String(e.title || '').toLowerCase().includes(q)) return true;
-            if (String(e.content || '').toLowerCase().includes(q)) return true;
-            const voices = Array.isArray(e.voiceNotes) ? e.voiceNotes : [];
-            return voices.some((v) => {
-              const t = v?.transcript || {};
-              return (
-                String(v?.title || '').toLowerCase().includes(q) ||
-                String(t.summary || '').toLowerCase().includes(q) ||
-                String(t.cleanTranscript || '').toLowerCase().includes(q) ||
-                (Array.isArray(t.keyTopics) && t.keyTopics.some((k) => String(k).toLowerCase().includes(q)))
-              );
+        let storeSnap = await loadDarknessStore({ refresh });
+        const filterEntries = (rawEntries) => {
+          let list = [...(Array.isArray(rawEntries) ? rawEntries : [])].sort((a, b) =>
+            String(b.date || '').localeCompare(String(a.date || ''))
+          );
+          if (isValidISO(from)) list = list.filter((e) => String(e.date || '') >= from);
+          if (isValidISO(to)) list = list.filter((e) => String(e.date || '') <= to);
+          if (mood) {
+            const m = mood.trim().toLowerCase();
+            list = list.filter((e) => String(e.mood || '').toLowerCase().includes(m));
+          }
+          if (tag) {
+            const t = tag.trim().toLowerCase();
+            list = list.filter((e) => Array.isArray(e.tags) && e.tags.some((x) => String(x).toLowerCase() === t));
+          }
+          if (search) {
+            const q = search.trim().toLowerCase();
+            list = list.filter((e) => {
+              if (String(e.title || '').toLowerCase().includes(q)) return true;
+              if (String(e.content || '').toLowerCase().includes(q)) return true;
+              const voices = Array.isArray(e.voiceNotes) ? e.voiceNotes : [];
+              return voices.some((v) => {
+                const t = v?.transcript || {};
+                return (
+                  String(v?.title || '').toLowerCase().includes(q) ||
+                  String(t.summary || '').toLowerCase().includes(q) ||
+                  String(t.cleanTranscript || '').toLowerCase().includes(q) ||
+                  (Array.isArray(t.keyTopics) && t.keyTopics.some((k) => String(k).toLowerCase().includes(q)))
+                );
+              });
             });
-          });
+          }
+          return list.slice(0, limit);
+        };
+
+        let entries = filterEntries(storeSnap.data.journalEntries);
+        let autoTranscribeInfo = null;
+
+        if (autoTranscribe && GEMINI_API_KEY) {
+          const pendingIds = entries
+            .filter((e) =>
+              (Array.isArray(e.voiceNotes) ? e.voiceNotes : []).some(
+                (vn) => vn?.storagePath && !(vn?.transcript?.cleanTranscript || vn?.transcript?.summary)
+              )
+            )
+            .map((e) => String(e.id));
+
+          if (pendingIds.length > 0) {
+            try {
+              const autoRes = await transcribePendingVoiceNotes({
+                entryIds: pendingIds,
+                limit: maxAutoTranscribe
+              });
+              autoTranscribeInfo = {
+                attempted: autoRes.processed,
+                transcribed: autoRes.transcribed,
+                errors: autoRes.errors,
+                remainingPending: autoRes.remainingPending
+              };
+              if (autoRes.errors > 0) {
+                autoTranscribeInfo.errorDetails = autoRes.results
+                  .filter((r) => r.status === 'error')
+                  .map((r) => ({ entryDate: r.entryDate, voiceNoteTitle: r.voiceNoteTitle, error: r.error }));
+              }
+              if (autoRes.transcribed > 0) {
+                storeSnap = await loadDarknessStore({ refresh: true });
+                entries = filterEntries(storeSnap.data.journalEntries);
+              }
+            } catch (err) {
+              autoTranscribeInfo = {
+                attempted: 0,
+                transcribed: 0,
+                errors: 1,
+                error: err?.message || String(err)
+              };
+            }
+          }
         }
 
-        entries = entries.slice(0, limit);
-
-        return okJson({
-          updatedAt,
+        const payload = {
+          updatedAt: storeSnap.updatedAt,
           count: entries.length,
           entries: entries.map((e) => {
             const voiceNotes = Array.isArray(e.voiceNotes)
@@ -718,7 +914,11 @@ function createDarknessMcpServer() {
               voiceNotes
             };
           })
-        });
+        };
+        if (autoTranscribeInfo) {
+          payload.autoTranscribe = autoTranscribeInfo;
+        }
+        return okJson(payload);
       } catch (err) {
         return errText(err);
       }
@@ -750,123 +950,15 @@ function createDarknessMcpServer() {
     },
     async ({ entryId, from, to, limit = 5, force = false, includeRaw = false }) => {
       try {
-        if (!GEMINI_API_KEY) {
-          return errText(
-            new Error(
-              'Falta configurar GEMINI_API_KEY en el servidor (Cloud Run). Sin ella no se pueden transcribir los audios.'
-            )
-          );
-        }
-
-        initFirebase();
-        const uid = await getTargetUid();
-        const docRef = firestoreDb.collection('users').doc(uid);
-        const snap = await docRef.get();
-        if (!snap.exists) {
-          throw new Error(`No existe el documento users/${uid} en Firestore.`);
-        }
-
-        const rawDoc = snap.data() || {};
-        const entries = Array.isArray(rawDoc.payload?.journalEntries)
-          ? rawDoc.payload.journalEntries.map((e) => ({
-              ...e,
-              voiceNotes: Array.isArray(e.voiceNotes) ? e.voiceNotes.map((v) => ({ ...v })) : []
-            }))
-          : [];
-
-        const candidates = [];
-        for (let ei = 0; ei < entries.length; ei++) {
-          const e = entries[ei];
-          if (entryId && String(e.id) !== String(entryId)) continue;
-          if (!entryId && isValidISO(from) && String(e.date || '') < from) continue;
-          if (!entryId && isValidISO(to) && String(e.date || '') > to) continue;
-
-          for (let vi = 0; vi < e.voiceNotes.length; vi++) {
-            const vn = e.voiceNotes[vi];
-            if (!vn?.storagePath) continue;
-            const already = Boolean(vn?.transcript?.cleanTranscript || vn?.transcript?.summary);
-            if (already && !force) continue;
-            candidates.push({ ei, vi, date: e.date || '' });
-          }
-        }
-
-        // Procesar primero las más recientes
-        candidates.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-
-        const toProcess = candidates.slice(0, limit);
-        const remainingPending = Math.max(0, candidates.length - toProcess.length);
-
-        if (!toProcess.length) {
-          return okJson({
-            ok: true,
-            processed: 0,
-            remainingPending: 0,
-            message: 'No hay audios pendientes de transcripción para ese filtro.',
-            results: []
-          });
-        }
-
-        const results = [];
-        let modified = false;
-
-        for (const item of toProcess) {
-          const entry = entries[item.ei];
-          const vn = entry.voiceNotes[item.vi];
-          try {
-            const [buffer] = await storageBucket.file(vn.storagePath).download();
-            const mimeType = normalizeVoiceMime(vn.mimeType, vn.storagePath);
-            const transcript = await transcribeAudioWithGemini({
-              buffer,
-              mimeType,
-              entryTitle: entry.title || '',
-              entryDate: entry.date || '',
-              noteTitle: vn.title || '',
-              includeRaw
-            });
-
-            vn.transcript = transcript;
-            modified = true;
-
-            results.push({
-              status: 'transcribed',
-              entryId: entry.id,
-              entryDate: entry.date || '',
-              entryTitle: entry.title || '',
-              voiceNoteId: vn.id || '',
-              voiceNoteTitle: vn.title || '',
-              durationSec: Number(vn.duration) || 0,
-              ...transcript
-            });
-          } catch (err) {
-            results.push({
-              status: 'error',
-              entryId: entry.id,
-              entryDate: entry.date || '',
-              entryTitle: entry.title || '',
-              voiceNoteId: vn.id || '',
-              voiceNoteTitle: vn.title || '',
-              error: err?.message || String(err)
-            });
-          }
-        }
-
-        if (modified) {
-          await docRef.update({
-            'payload.journalEntries': entries,
-            updatedAt: new Date().toISOString()
-          });
-          // Invalidar caché en memoria para que get_journal devuelva inmediatamente las transcripciones
-          cache.fetchedAt = 0;
-        }
-
-        return okJson({
-          ok: true,
-          processed: results.length,
-          transcribed: results.filter((r) => r.status === 'transcribed').length,
-          errors: results.filter((r) => r.status === 'error').length,
-          remainingPending,
-          results
+        const result = await transcribePendingVoiceNotes({
+          entryId,
+          from,
+          to,
+          limit,
+          force,
+          includeRaw
         });
+        return okJson(result);
       } catch (err) {
         return errText(err);
       }

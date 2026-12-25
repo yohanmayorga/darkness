@@ -4981,22 +4981,6 @@ html.app-locked .pin-gate {
   color: var(--cyber-stage-fg);
 }
 
-.cyber-stage-actions .f1-season-select {
-  min-height: 34px;
-  background-color: var(--cyber-stage-pill-bg);
-  color: var(--cyber-stage-fg);
-  border: 1px solid var(--cyber-stage-border-strong);
-}
-
-.cyber-stage-actions .f1-season-select option {
-  background-color: var(--cyber-stage-bg);
-  color: var(--cyber-stage-fg);
-}
-
-.cyber-stage-actions .f1-sync-meta {
-  color: var(--cyber-stage-secondary);
-}
-
 @media (max-width: 768px) {
   .cyber-stage {
     min-height: 210px;
@@ -5132,12 +5116,6 @@ html.app-locked .pin-gate {
   .page-actions .btn svg {
     width: 13px;
     height: 13px;
-  }
-
-  .cyber-stage-actions .f1-season-select {
-    min-height: 36px;
-    padding: 0 10px;
-    font-size: 16px; /* Evita auto-zoom en iOS al abrir el selector */
   }
 
   .pin-gate {

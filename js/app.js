@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=7.1.4';
+import { initRouter, getActiveRoute } from './router.js?v=7.1.5';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -15,7 +15,7 @@ import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.9.2';
+} from './components/cyberArt.js?v=1.9.3';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
@@ -44,7 +44,6 @@ const NAV_ITEMS = [
   { path: '/reading', label: 'Lectura', shortLabel: 'Lectura', icon: 'reading' },
   { path: '/journal', label: 'Diario', shortLabel: 'Diario', icon: 'journal' },
   { path: '/finance', label: 'Finanzas', shortLabel: 'Finanzas', icon: 'finance' },
-  { path: '/f1', label: 'Fórmula 1', shortLabel: 'F1', icon: 'flag' },
   { path: '/settings', label: 'Ajustes', shortLabel: 'Ajustes', icon: 'settings' }
 ];
 
@@ -193,8 +192,7 @@ function initShell() {
     '/reading':   { num: '04', code: 'SYS.04', tag: 'ARCHIVE // LIBRARY' },
     '/journal':   { num: '05', code: 'SYS.05', tag: 'MEMORY // JOURNAL' },
     '/finance':   { num: '06', code: 'SYS.06', tag: 'LEDGER // FINANCE' },
-    '/f1':        { num: '07', code: 'SYS.07', tag: 'TELEMETRY // F1' },
-    '/settings':  { num: '08', code: 'SYS.08', tag: 'SYSTEM // CONFIG' }
+    '/settings':  { num: '07', code: 'SYS.07', tag: 'SYSTEM // CONFIG' }
   };
   const hudNumEl = document.getElementById('hud-giant-num');
   const hudCodeEl = document.getElementById('hud-watermark-code');

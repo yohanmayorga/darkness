@@ -18,7 +18,8 @@ Servidor **MCP de solo lectura** para que tu agente en Gemini (Antigravity, Gemi
 | `get_habits` | Hábitos con rachas actuales y porcentaje de cumplimiento en un rango de fechas. |
 | `get_body_metrics` | Historial corporal (peso, % grasa, músculo, cintura, IMC, agua, etc.) con evolución. |
 | `get_reading` | Biblioteca de lectura filtrable por estado o modalidad. |
-| `get_journal` | Entradas del diario filtrables por fecha, ánimo, etiqueta o texto. |
+| `get_journal` | Entradas del diario filtrables por fecha, ánimo, etiqueta o texto (incluye transcripciones limpias y resúmenes de notas de voz si ya existen). |
+| `transcribe_journal_audio` | Descarga notas de voz del diario desde Firebase Storage, las transcribe y limpia con Gemini API (sin muletillas, con resumen y temas clave) y guarda el resultado en Firestore. |
 | `get_finance` | Movimientos financieros, totales por categoría, cuentas, deudas, cuentas por cobrar y proyecciones. |
 
 ---
@@ -46,11 +47,12 @@ export MCP_TOKEN=$(openssl rand -hex 24)
 echo "TU_TOKEN_SECRETO=$MCP_TOKEN"
 
 # Despliega en Cloud Run usando las credenciales del propio proyecto (sin JSON)
+# Reemplaza TU_GEMINI_API_KEY por tu clave de Google AI Studio (https://aistudio.google.com/apikey)
 gcloud run deploy darkness-mcp \
   --source . \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars "FIREBASE_PROJECT_ID=darknessweb,DARKNESS_EMAIL=TU_CORREO,MCP_AUTH_TOKEN=$MCP_TOKEN"
+  --set-env-vars "FIREBASE_PROJECT_ID=darknessweb,FIREBASE_STORAGE_BUCKET=darknessweb.firebasestorage.app,DARKNESS_EMAIL=TU_CORREO,MCP_AUTH_TOKEN=$MCP_TOKEN,GEMINI_API_KEY=TU_GEMINI_API_KEY,GEMINI_MODEL=gemini-2.5-flash"
 ```
 
 > Aunque `--allow-unauthenticated` permite que el agente llegue por HTTPS al endpoint, **todas las solicitudes a `/mcp` exigen `Authorization: Bearer TU_TOKEN_SECRETO`**. Si no se envía el token exacto, el servidor responde `401 Unauthorized`.
@@ -122,3 +124,13 @@ Configura tu cliente MCP con una clave de servicio de Firebase descargada fuera 
 - *"Compara la evolución de mi peso y % de grasa con mi racha de Gimnasio y No azúcar."*
 - *"Resume mis gastos por categoría de este mes y dime en qué se me va más el presupuesto."*
 - *"Busca patrones en mis entradas del diario del último mes según mi estado de ánimo."*
+- *"Transcribe mis audios pendientes del diario entre el 23 de noviembre y el 11 de diciembre y hazme un resumen."*
+
+### Notas sobre `transcribe_journal_audio`
+- El archivo de audio original en Firebase Storage **nunca se modifica ni se borra**.
+- La transcripción se guarda en `entry.voiceNotes[i].transcript` dentro de Firestore (`summary`, `cleanTranscript`, `keyTopics`, `detectedMood`, `transcribedAt`, `model`), sin sobrescribir el texto manual `content`.
+- Cada llamada procesa hasta `limit` audios (por defecto `5`, máximo `15`) para evitar timeouts HTTP; si quedan pendientes (`remainingPending > 0`), solo vuelve a pedirle a Gemini que continúe.
+- Variables opcionales:
+  - `FIREBASE_STORAGE_BUCKET` (default: `darknessweb.firebasestorage.app`)
+  - `GEMINI_MODEL` (default: `gemini-2.5-flash`)
+  - `DARKNESS_MAX_AUDIO_BYTES` (default: `15728640`, es decir 15 MB por audio)

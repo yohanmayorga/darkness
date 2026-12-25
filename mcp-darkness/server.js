@@ -17,8 +17,14 @@ const SERVICE_ACCOUNT_PATH =
   '';
 
 const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'darknessweb').trim();
+const FIREBASE_STORAGE_BUCKET = (
+  process.env.FIREBASE_STORAGE_BUCKET || `${FIREBASE_PROJECT_ID}.firebasestorage.app`
+).trim();
 const DARKNESS_UID = (process.env.DARKNESS_UID || '').trim();
 const DARKNESS_EMAIL = (process.env.DARKNESS_EMAIL || '').trim();
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const MAX_AUDIO_BYTES = Number(process.env.DARKNESS_MAX_AUDIO_BYTES || 15 * 1024 * 1024); // 15 MB inline
 const CACHE_TTL_MS = Number(process.env.DARKNESS_CACHE_TTL_MS ?? 5000);
 const MCP_TRANSPORT = (process.env.MCP_TRANSPORT || (process.env.PORT ? 'http' : 'stdio')).trim().toLowerCase();
 const PORT = Number(process.env.PORT || 8080);
@@ -39,6 +45,7 @@ function logErr(...args) {
    - En local usa FIREBASE_SERVICE_ACCOUNT_PATH / GOOGLE_APPLICATION_CREDENTIALS.
    ========================================================================== */
 let firestoreDb = null;
+let storageBucket = null;
 let authClient = null;
 let resolvedUid = DARKNESS_UID || null;
 let cache = { data: null, updatedAt: '', fetchedAt: 0 };
@@ -55,18 +62,21 @@ function initFirebase() {
       const serviceAccount = JSON.parse(fs.readFileSync(absPath, 'utf8'));
       admin.initializeApp({
         credential: admin.credential.cert(serviceAccount),
-        projectId: serviceAccount.project_id || FIREBASE_PROJECT_ID
+        projectId: serviceAccount.project_id || FIREBASE_PROJECT_ID,
+        storageBucket: FIREBASE_STORAGE_BUCKET
       });
     } else {
       // Cloud Run / entorno GCP con Application Default Credentials
       admin.initializeApp({
         credential: admin.credential.applicationDefault(),
-        projectId: FIREBASE_PROJECT_ID
+        projectId: FIREBASE_PROJECT_ID,
+        storageBucket: FIREBASE_STORAGE_BUCKET
       });
     }
   }
 
   firestoreDb = admin.firestore();
+  storageBucket = admin.storage().bucket(FIREBASE_STORAGE_BUCKET);
   authClient = admin.auth();
 }
 
@@ -240,10 +250,165 @@ function errText(err) {
 /* ==========================================================================
    Fábrica del servidor MCP (permite reutilizar en stdio y HTTP sin estado)
    ========================================================================== */
+function normalizeVoiceMime(mimeType = '', storagePath = '') {
+  const m = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  if (m && m.startsWith('audio/')) {
+    if (m === 'audio/m4a' || m === 'audio/x-m4a') return 'audio/mp4';
+    return m;
+  }
+  const p = String(storagePath || '').toLowerCase();
+  if (p.endsWith('.m4a') || p.endsWith('.mp4') || p.endsWith('.aac')) return 'audio/mp4';
+  if (p.endsWith('.ogg') || p.endsWith('.opus')) return 'audio/ogg';
+  if (p.endsWith('.wav')) return 'audio/wav';
+  if (p.endsWith('.mp3')) return 'audio/mpeg';
+  return 'audio/webm';
+}
+
+function extractVoiceTranscriptSummary(vn, includeTranscripts = true) {
+  const t = vn?.transcript && typeof vn.transcript === 'object' ? vn.transcript : null;
+  const cleanTranscript = String(t?.cleanTranscript || vn?.cleanTranscript || '').trim();
+  const summary = String(t?.summary || vn?.summary || '').trim();
+  const keyTopics = Array.isArray(t?.keyTopics)
+    ? t.keyTopics
+    : Array.isArray(vn?.keyTopics)
+      ? vn.keyTopics
+      : [];
+  const detectedMood = String(t?.detectedMood || vn?.detectedMood || '').trim();
+  const transcribedAt = String(t?.transcribedAt || vn?.transcribedAt || '').trim();
+  const hasTranscript = Boolean(cleanTranscript || summary);
+
+  const out = {
+    id: vn?.id || '',
+    title: vn?.title || '',
+    durationSec: Number(vn?.duration) || 0,
+    hasAudio: Boolean(vn?.storagePath),
+    hasTranscript,
+    summary,
+    keyTopics,
+    detectedMood,
+    transcribedAt
+  };
+  if (includeTranscripts) {
+    out.cleanTranscript = cleanTranscript;
+  }
+  return out;
+}
+
+async function transcribeAudioWithGemini({ buffer, mimeType, entryTitle = '', entryDate = '', noteTitle = '', includeRaw = false }) {
+  if (!GEMINI_API_KEY) {
+    throw new Error(
+      'Falta GEMINI_API_KEY en el servidor Cloud Run. Agrégala como variable de entorno para poder transcribir audios.'
+    );
+  }
+  if (!buffer || !buffer.length) {
+    throw new Error('El archivo de audio está vacío.');
+  }
+  if (buffer.length > MAX_AUDIO_BYTES) {
+    throw new Error(
+      `El audio pesa ${(buffer.length / (1024 * 1024)).toFixed(1)} MB y supera el límite inline de ${(MAX_AUDIO_BYTES / (1024 * 1024)).toFixed(0)} MB.`
+    );
+  }
+
+  const prompt = [
+    'Eres un asistente personal experto en convertir notas de voz espontáneas de un diario personal (en español) en texto claro, fiel y fácil de leer.',
+    'Contexto de la nota:',
+    `- Fecha de la entrada: ${entryDate || 'sin fecha'}`,
+    `- Título de la entrada: ${entryTitle || 'sin título'}`,
+    `- Título de la pista de audio: ${noteTitle || 'sin título'}`,
+    '',
+    'Instrucciones estrictas:',
+    '1. Escucha con atención todo el audio. El usuario habla de forma natural, puede usar muletillas ("eh", "este", "o sea", "bueno"), repetirse, pausar o saltar de un tema a otro.',
+    '2. "cleanTranscript": redacta todo lo que dijo el usuario en español natural y entendible, eliminando muletillas y repeticiones innecesarias, corrigiendo puntuación y separando en párrafos por tema. Mantén la primera persona y NO inventes hechos ni consejos.',
+    '3. "summary": resumen ejecutivo conciso en 2 a 5 oraciones o viñetas (separadas por salto de línea) con lo esencial de la reflexión.',
+    '4. "keyTopics": lista de 2 a 6 temas breves mencionados (por ejemplo: personas, trabajo, decisiones, emociones, planes).',
+    '5. "detectedMood": estado de ánimo principal percibido en el relato y tono de voz (ej: "reflexivo", "aliviado", "ansioso", "nostálgico", "tranquilo", "motivado").',
+    includeRaw
+      ? '6. "rawTranscript": transcripción fiel de lo que se escucha en el audio.'
+      : '6. "rawTranscript": devuelve una cadena vacía "".',
+    '7. Responde ÚNICAMENTE con un objeto JSON válido que cumpla exactamente este esquema.'
+  ].join('\n');
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
+            {
+              inlineData: {
+                mimeType,
+                data: buffer.toString('base64')
+              }
+            }
+          ]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            summary: { type: 'STRING' },
+            cleanTranscript: { type: 'STRING' },
+            rawTranscript: { type: 'STRING' },
+            keyTopics: {
+              type: 'ARRAY',
+              items: { type: 'STRING' }
+            },
+            detectedMood: { type: 'STRING' }
+          },
+          required: ['summary', 'cleanTranscript', 'keyTopics', 'detectedMood']
+        }
+      }
+    })
+  });
+
+  if (!resp.ok) {
+    const errBody = await resp.text().catch(() => '');
+    throw new Error(`Gemini API HTTP ${resp.status}: ${errBody.slice(0, 300)}`);
+  }
+
+  const json = await resp.json();
+  const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (!text) {
+    throw new Error('Gemini API no devolvió contenido para este audio.');
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`Respuesta JSON inválida de Gemini API: ${text.slice(0, 200)}`);
+  }
+
+  const result = {
+    summary: String(parsed.summary || '').trim(),
+    cleanTranscript: String(parsed.cleanTranscript || '').trim(),
+    keyTopics: Array.isArray(parsed.keyTopics)
+      ? parsed.keyTopics.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 8)
+      : [],
+    detectedMood: String(parsed.detectedMood || '').trim(),
+    transcribedAt: new Date().toISOString(),
+    model: GEMINI_MODEL
+  };
+  if (includeRaw && parsed.rawTranscript) {
+    result.rawTranscript = String(parsed.rawTranscript).trim();
+  }
+  return result;
+}
+
 function createDarknessMcpServer() {
   const server = new McpServer({
     name: 'darkness-firestore-mcp',
-    version: '1.1.0'
+    version: '1.2.0'
   });
 
   server.tool(
@@ -486,17 +651,21 @@ function createDarknessMcpServer() {
 
   server.tool(
     'get_journal',
-    'Consulta entradas del diario personal filtrables por fecha, estado de ánimo, etiqueta o texto (excluye archivos adjuntos pesados).',
+    'Consulta entradas del diario personal filtrables por fecha, estado de ánimo, etiqueta o texto. Incluye metadatos y transcripciones limpias/resúmenes de notas de voz si ya fueron transcritas.',
     {
       from: z.string().optional().describe('Fecha inicio YYYY-MM-DD.'),
       to: z.string().optional().describe('Fecha fin YYYY-MM-DD.'),
       mood: z.string().optional().describe('Filtrar por estado de ánimo.'),
       tag: z.string().optional().describe('Filtrar por etiqueta.'),
-      search: z.string().optional().describe('Texto a buscar en título o contenido.'),
+      search: z.string().optional().describe('Texto a buscar en título, contenido o transcripciones de audio.'),
+      includeTranscripts: z
+        .boolean()
+        .optional()
+        .describe('Incluir el texto completo cleanTranscript de las notas de voz (default: true).'),
       limit: z.number().int().min(1).max(200).optional().describe('Máximo de entradas más recientes (default: 30).'),
       refresh: z.boolean().optional()
     },
-    async ({ from, to, mood, tag, search, limit = 30, refresh = false }) => {
+    async ({ from, to, mood, tag, search, includeTranscripts = true, limit = 30, refresh = false }) => {
       try {
         const { data, updatedAt } = await loadDarknessStore({ refresh });
         let entries = [...(Array.isArray(data.journalEntries) ? data.journalEntries : [])].sort((a, b) =>
@@ -515,11 +684,20 @@ function createDarknessMcpServer() {
         }
         if (search) {
           const q = search.trim().toLowerCase();
-          entries = entries.filter(
-            (e) =>
-              String(e.title || '').toLowerCase().includes(q) ||
-              String(e.content || '').toLowerCase().includes(q)
-          );
+          entries = entries.filter((e) => {
+            if (String(e.title || '').toLowerCase().includes(q)) return true;
+            if (String(e.content || '').toLowerCase().includes(q)) return true;
+            const voices = Array.isArray(e.voiceNotes) ? e.voiceNotes : [];
+            return voices.some((v) => {
+              const t = v?.transcript || {};
+              return (
+                String(v?.title || '').toLowerCase().includes(q) ||
+                String(t.summary || '').toLowerCase().includes(q) ||
+                String(t.cleanTranscript || '').toLowerCase().includes(q) ||
+                (Array.isArray(t.keyTopics) && t.keyTopics.some((k) => String(k).toLowerCase().includes(q)))
+              );
+            });
+          });
         }
 
         entries = entries.slice(0, limit);
@@ -527,15 +705,172 @@ function createDarknessMcpServer() {
         return okJson({
           updatedAt,
           count: entries.length,
-          entries: entries.map((e) => ({
-            id: e.id,
-            date: e.date,
-            title: e.title,
-            mood: e.mood || '',
-            tags: e.tags || [],
-            content: e.content || '',
-            hasAttachment: Boolean(e.attachmentName || e.attachmentData)
-          }))
+          entries: entries.map((e) => {
+            const voiceNotes = Array.isArray(e.voiceNotes)
+              ? e.voiceNotes.map((vn) => extractVoiceTranscriptSummary(vn, includeTranscripts))
+              : [];
+            return {
+              id: e.id,
+              date: e.date,
+              title: e.title,
+              mood: e.mood || '',
+              tags: e.tags || [],
+              content: e.content || '',
+              hasAttachment: Boolean(e.attachmentName || e.attachmentData),
+              hasVoiceNotes: voiceNotes.length > 0,
+              voiceNotesCount: voiceNotes.length,
+              voiceNotesPendingTranscript: voiceNotes.filter((v) => v.hasAudio && !v.hasTranscript).length,
+              voiceNotes
+            };
+          })
+        });
+      } catch (err) {
+        return errText(err);
+      }
+    }
+  );
+
+  server.tool(
+    'transcribe_journal_audio',
+    'Transcribe y limpia (sin muletillas, con resumen y temas clave) notas de voz del diario almacenadas en Firebase Storage usando Gemini API, y guarda el resultado en Firestore para consultas futuras.',
+    {
+      entryId: z.string().optional().describe('ID de una entrada específica del diario para transcribir sus audios.'),
+      from: z.string().optional().describe('Fecha inicio YYYY-MM-DD (opcional si no se pasa entryId).'),
+      to: z.string().optional().describe('Fecha fin YYYY-MM-DD (opcional si no se pasa entryId).'),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(15)
+        .optional()
+        .describe('Máximo de audios a transcribir en esta llamada (default: 5, máx: 15).'),
+      force: z
+        .boolean()
+        .optional()
+        .describe('Si es true, vuelve a transcribir audios que ya tienen transcripción guardada (default: false).'),
+      includeRaw: z
+        .boolean()
+        .optional()
+        .describe('Si es true, también pide y devuelve rawTranscript literal (default: false).')
+    },
+    async ({ entryId, from, to, limit = 5, force = false, includeRaw = false }) => {
+      try {
+        if (!GEMINI_API_KEY) {
+          return errText(
+            new Error(
+              'Falta configurar GEMINI_API_KEY en el servidor (Cloud Run). Sin ella no se pueden transcribir los audios.'
+            )
+          );
+        }
+
+        initFirebase();
+        const uid = await getTargetUid();
+        const docRef = firestoreDb.collection('users').doc(uid);
+        const snap = await docRef.get();
+        if (!snap.exists) {
+          throw new Error(`No existe el documento users/${uid} en Firestore.`);
+        }
+
+        const rawDoc = snap.data() || {};
+        const entries = Array.isArray(rawDoc.payload?.journalEntries)
+          ? rawDoc.payload.journalEntries.map((e) => ({
+              ...e,
+              voiceNotes: Array.isArray(e.voiceNotes) ? e.voiceNotes.map((v) => ({ ...v })) : []
+            }))
+          : [];
+
+        const candidates = [];
+        for (let ei = 0; ei < entries.length; ei++) {
+          const e = entries[ei];
+          if (entryId && String(e.id) !== String(entryId)) continue;
+          if (!entryId && isValidISO(from) && String(e.date || '') < from) continue;
+          if (!entryId && isValidISO(to) && String(e.date || '') > to) continue;
+
+          for (let vi = 0; vi < e.voiceNotes.length; vi++) {
+            const vn = e.voiceNotes[vi];
+            if (!vn?.storagePath) continue;
+            const already = Boolean(vn?.transcript?.cleanTranscript || vn?.transcript?.summary);
+            if (already && !force) continue;
+            candidates.push({ ei, vi, date: e.date || '' });
+          }
+        }
+
+        // Procesar primero las más recientes
+        candidates.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+        const toProcess = candidates.slice(0, limit);
+        const remainingPending = Math.max(0, candidates.length - toProcess.length);
+
+        if (!toProcess.length) {
+          return okJson({
+            ok: true,
+            processed: 0,
+            remainingPending: 0,
+            message: 'No hay audios pendientes de transcripción para ese filtro.',
+            results: []
+          });
+        }
+
+        const results = [];
+        let modified = false;
+
+        for (const item of toProcess) {
+          const entry = entries[item.ei];
+          const vn = entry.voiceNotes[item.vi];
+          try {
+            const [buffer] = await storageBucket.file(vn.storagePath).download();
+            const mimeType = normalizeVoiceMime(vn.mimeType, vn.storagePath);
+            const transcript = await transcribeAudioWithGemini({
+              buffer,
+              mimeType,
+              entryTitle: entry.title || '',
+              entryDate: entry.date || '',
+              noteTitle: vn.title || '',
+              includeRaw
+            });
+
+            vn.transcript = transcript;
+            modified = true;
+
+            results.push({
+              status: 'transcribed',
+              entryId: entry.id,
+              entryDate: entry.date || '',
+              entryTitle: entry.title || '',
+              voiceNoteId: vn.id || '',
+              voiceNoteTitle: vn.title || '',
+              durationSec: Number(vn.duration) || 0,
+              ...transcript
+            });
+          } catch (err) {
+            results.push({
+              status: 'error',
+              entryId: entry.id,
+              entryDate: entry.date || '',
+              entryTitle: entry.title || '',
+              voiceNoteId: vn.id || '',
+              voiceNoteTitle: vn.title || '',
+              error: err?.message || String(err)
+            });
+          }
+        }
+
+        if (modified) {
+          await docRef.update({
+            'payload.journalEntries': entries,
+            updatedAt: new Date().toISOString()
+          });
+          // Invalidar caché en memoria para que get_journal devuelva inmediatamente las transcripciones
+          cache.fetchedAt = 0;
+        }
+
+        return okJson({
+          ok: true,
+          processed: results.length,
+          transcribed: results.filter((r) => r.status === 'transcribed').length,
+          errors: results.filter((r) => r.status === 'error').length,
+          remainingPending,
+          results
         });
       } catch (err) {
         return errText(err);

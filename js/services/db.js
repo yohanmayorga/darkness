@@ -30,7 +30,7 @@ function getInitialStore() {
       currency: 'USD',
       heightCm: 175,
       targetWeightKg: 72.0,
-      monthlyBudget: 2000,
+      monthlyBudget: null,
       mementoMori: {
         birthDate: '1992-10-10',
         lifeExpectancyYears: 80,

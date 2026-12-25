@@ -23,7 +23,7 @@ const FIREBASE_STORAGE_BUCKET = (
 const DARKNESS_UID = (process.env.DARKNESS_UID || '').trim();
 const DARKNESS_EMAIL = (process.env.DARKNESS_EMAIL || '').trim();
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
 const MAX_AUDIO_BYTES = Number(process.env.DARKNESS_MAX_AUDIO_BYTES || 15 * 1024 * 1024); // 15 MB inline
 const CACHE_TTL_MS = Number(process.env.DARKNESS_CACHE_TTL_MS ?? 5000);
 const MCP_TRANSPORT = (process.env.MCP_TRANSPORT || (process.env.PORT ? 'http' : 'stdio')).trim().toLowerCase();
@@ -446,8 +446,7 @@ function createDarknessMcpServer() {
             name: data.profile?.name || '',
             currency: data.profile?.currency || 'USD',
             heightCm: data.profile?.heightCm ?? null,
-            targetWeightKg: data.profile?.targetWeightKg ?? null,
-            monthlyBudget: data.profile?.monthlyBudget ?? null
+            targetWeightKg: data.profile?.targetWeightKg ?? null
           },
           habits: {
             totalHabits: habits.length,
@@ -483,10 +482,6 @@ function createDarknessMcpServer() {
             monthIncome: Number(monthIncome.toFixed(2)),
             monthExpense: Number(monthExpense.toFixed(2)),
             monthNet: Number((monthIncome - monthExpense).toFixed(2)),
-            budgetUsedPct:
-              data.profile?.monthlyBudget > 0
-                ? Number(((monthExpense / Number(data.profile.monthlyBudget)) * 100).toFixed(1))
-                : null,
             accounts: data.finance?.accounts || null
           },
           journalEntriesCount: Array.isArray(data.journalEntries) ? data.journalEntries.length : 0
@@ -921,7 +916,6 @@ function createDarknessMcpServer() {
         return okJson({
           updatedAt,
           currency: data.profile?.currency || 'USD',
-          monthlyBudget: data.profile?.monthlyBudget ?? null,
           summary: {
             transactionCount: txs.length,
             income: Number(income.toFixed(2)),

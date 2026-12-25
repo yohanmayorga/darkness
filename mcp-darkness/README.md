@@ -52,7 +52,7 @@ gcloud run deploy darkness-mcp \
   --source . \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars "FIREBASE_PROJECT_ID=darknessweb,FIREBASE_STORAGE_BUCKET=darknessweb.firebasestorage.app,DARKNESS_EMAIL=TU_CORREO,MCP_AUTH_TOKEN=$MCP_TOKEN,GEMINI_API_KEY=TU_GEMINI_API_KEY,GEMINI_MODEL=gemini-2.5-flash"
+  --set-env-vars "FIREBASE_PROJECT_ID=darknessweb,FIREBASE_STORAGE_BUCKET=darknessweb.firebasestorage.app,DARKNESS_EMAIL=TU_CORREO,MCP_AUTH_TOKEN=$MCP_TOKEN,GEMINI_API_KEY=TU_GEMINI_API_KEY,GEMINI_MODEL=gemini-3.8-flash"
 ```
 
 > Aunque `--allow-unauthenticated` permite que el agente llegue por HTTPS al endpoint, **todas las solicitudes a `/mcp` exigen `Authorization: Bearer TU_TOKEN_SECRETO`**. Si no se envía el token exacto, el servidor responde `401 Unauthorized`.
@@ -132,5 +132,5 @@ Configura tu cliente MCP con una clave de servicio de Firebase descargada fuera 
 - Cada llamada procesa hasta `limit` audios (por defecto `5`, máximo `15`) para evitar timeouts HTTP; si quedan pendientes (`remainingPending > 0`), solo vuelve a pedirle a Gemini que continúe.
 - Variables opcionales:
   - `FIREBASE_STORAGE_BUCKET` (default: `darknessweb.firebasestorage.app`)
-  - `GEMINI_MODEL` (default: `gemini-2.5-flash`)
+  - `GEMINI_MODEL` (default: `gemini-3.8-flash`)
   - `DARKNESS_MAX_AUDIO_BYTES` (default: `15728640`, es decir 15 MB por audio)

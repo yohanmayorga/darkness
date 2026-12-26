@@ -1,5 +1,5 @@
 import { renderDashboard } from './modules/dashboard.js?v=7.1.8';
-import { renderHabits } from './modules/habits.js?v=7.1.6';
+import { renderHabits } from './modules/habits.js?v=7.1.7';
 import { renderBody } from './modules/body.js?v=7.1.4';
 import { renderReading } from './modules/reading.js?v=7.1.4';
 import { renderJournal } from './modules/journal.js?v=7.1.6';

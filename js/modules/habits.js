@@ -223,16 +223,16 @@ function buildChart(habits, today, selectedHabit = null) {
           <svg class="hc-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cumplimiento diario">
           <defs>
             <linearGradient id="hc-grad-high" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--border-strong)" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="var(--text-primary)" stop-opacity="0.88" />
+              <stop offset="0%" stop-color="var(--text-primary)" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="var(--text-primary)" stop-opacity="0.92" />
             </linearGradient>
             <linearGradient id="hc-grad-mid" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--border-default)" stop-opacity="0.3" />
-              <stop offset="100%" stop-color="var(--text-secondary)" stop-opacity="0.72" />
+              <stop offset="0%" stop-color="var(--text-secondary)" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="var(--text-secondary)" stop-opacity="0.82" />
             </linearGradient>
             <linearGradient id="hc-grad-low" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--border-subtle)" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="var(--text-muted)" stop-opacity="0.55" />
+              <stop offset="0%" stop-color="var(--text-muted)" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="var(--text-muted)" stop-opacity="0.72" />
             </linearGradient>
           </defs>
           <line class="hc-grid" x1="0" y1="0.5" x2="${W}" y2="0.5"/>

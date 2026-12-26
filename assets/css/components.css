@@ -3162,16 +3162,16 @@ html.app-locked .pin-gate {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 400px;
-  padding: 36px 28px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  max-width: 360px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 
 .pin-gate-simple-brand {
@@ -3218,6 +3218,20 @@ html.app-locked .pin-gate {
   width: 100%;
   min-height: 42px;
   justify-content: center;
+  border-radius: var(--radius-md);
+  clip-path: none;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.pin-gate-google-btn:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
 .pin-gate-hero-meta {

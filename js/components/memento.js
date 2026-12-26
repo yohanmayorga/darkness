@@ -148,7 +148,6 @@ export function renderMementoSidebar() {
     <div class="memento-top">
       <div style="display:flex;align-items:center;gap:7px;">
         <span class="memento-title">MEMENTO MORI</span>
-        <span class="cyber-tag">GRID</span>
       </div>
       <div class="memento-top-actions">
         <button type="button" class="btn-icon" id="btn-memento-config" title="Configurar Memento Mori" aria-label="Configurar Memento Mori" style="min-width:28px;min-height:28px;">
@@ -174,11 +173,6 @@ export function renderMementoSidebar() {
       </div>
     </div>
 
-    <div class="cyber-hazard-divider" style="margin:0 0 10px;" aria-hidden="true">
-      <span class="cyber-hazard-block"></span>
-      <span class="cyber-hazard-chevrons">✕ ✕</span>
-    </div>
-
     <div class="memento-unit-bar" role="tablist" aria-label="Escala de tiempo">
       ${[
         { key: 'days', label: 'Días' },
@@ -199,21 +193,6 @@ export function renderMementoSidebar() {
     <div class="memento-footer-meta">
       <span>Nac: ${birthDisplay}</span>
       <span>Meta: ${stats.expectancyYears} años</span>
-    </div>
-
-    <div class="aside-cyber-barcode-row" style="margin-top:8px;" aria-hidden="true">
-      <svg class="aside-cyber-barcode-svg" viewBox="0 0 148 16" preserveAspectRatio="none" height="12" fill="currentColor">
-        <rect x="0" y="0" width="4" height="16"/><rect x="6" y="0" width="1.5" height="16"/><rect x="10" y="0" width="5" height="16"/>
-        <rect x="18" y="0" width="2" height="16"/><rect x="22" y="0" width="1.5" height="16"/><rect x="26" y="0" width="6" height="16"/>
-        <rect x="35" y="0" width="2" height="16"/><rect x="40" y="0" width="4.5" height="16"/><rect x="47" y="0" width="1.5" height="16"/>
-        <rect x="51" y="0" width="5" height="16"/><rect x="59" y="0" width="2" height="16"/><rect x="64" y="0" width="3.5" height="16"/>
-        <rect x="70" y="0" width="1.5" height="16"/><rect x="74" y="0" width="6" height="16"/><rect x="83" y="0" width="2" height="16"/>
-        <rect x="88" y="0" width="4.5" height="16"/><rect x="95" y="0" width="1.5" height="16"/><rect x="99" y="0" width="3" height="16"/>
-        <rect x="105" y="0" width="5" height="16"/><rect x="113" y="0" width="2" height="16"/><rect x="118" y="0" width="4" height="16"/>
-        <rect x="125" y="0" width="2" height="16"/><rect x="130" y="0" width="5" height="16"/><rect x="138" y="0" width="2" height="16"/>
-        <rect x="143" y="0" width="5" height="16"/>
-      </svg>
-      <div class="aside-cyber-halftone"></div>
     </div>
   `;
 

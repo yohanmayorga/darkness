@@ -1,14 +1,14 @@
 import { getStore, saveStore, todayISO } from '../services/db.js?v=6.9.5';
 import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
-import { renderMementoSidebar } from '../components/memento.js?v=7.0.0';
+import { renderMementoSidebar } from '../components/memento.js?v=7.1.0';
 import { escapeHTML, stripHTML, formatDateDMY } from '../utils/text.js?v=4.3.0';
 import { addDays, isValidISO, isScheduled, isDone, normalizeHabit } from '../utils/habits.js?v=5.3.0';
-import { hudFrameOrnaments, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
+import { hudFrameOrnaments, cyberSubStrip } from '../components/hudFrame.js?v=1.5.0';
 import {
   renderModuleHero,
   formatCyberTimecode
-} from '../components/cyberArt.js?v=1.9.3';
+} from '../components/cyberArt.js?v=2.0.0';
 
 const DECALOGUE = [
   'Habla con una voz profunda y lenta',
@@ -204,44 +204,24 @@ export function renderDashboard(container) {
       : rawProfileName;
 
   const pendingHabitsCount = Math.max(0, totalHabits - completedToday);
-  const liqAmount = realMoney !== null ? realMoney : balance;
-  const fmtQuickMoney = val => new Intl.NumberFormat('es-ES', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0
-  }).format(Number(val) || 0);
-
-  const dashHabSpan = habitsPct >= 80
-    ? `<span class="cyber-tw-ok">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`
-    : habitsPct >= 40
-      ? `<span class="cyber-tw-warn">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`
-      : `<span class="cyber-tw-err">${completedToday}/${totalHabits} hábitos hoy (${habitsPct}%)</span>`;
-
-  const dashLiqSpan = liqAmount >= 0
-    ? `<span class="cyber-tw-ok">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`
-    : `<span class="cyber-tw-err">${escapeHTML(fmtQuickMoney(liqAmount))}</span>`;
-
-  const dashBookFragment = activeBook
-    ? `, lectura actual: <span class="cyber-tw-hi">${escapeHTML(activeBook.title)}</span>`
-    : '';
-
-  const dashBodyFragment = latestBody.weightKg > 0
-    ? `, peso corporal en <span class="cyber-tw-hi">${latestBody.weightKg} kg</span>`
-    : '';
-
-  const dashCyberSummaryHTML = `Resumen del día: llevas ${dashHabSpan}, dinero disponible en ${dashLiqSpan}${dashBodyFragment}${dashBookFragment}. ${pendingHabitsCount > 0 ? `Te faltan <span class="cyber-tw-err">${pendingHabitsCount} hábito(s)</span> por completar hoy.` : `<span class="cyber-tw-ok">Ya completaste todos tus hábitos de hoy.</span>`}`;
 
   const heroStageHTML = renderModuleHero({
     moduleKey: 'dashboard',
-    eyebrow: `${today} · OPERADOR: ${escapeHTML(rawProfileName || 'DARKNESS')}`,
+    eyebrow: `${today} · ${escapeHTML(rawProfileName || 'DARKNESS')}`,
     title: `こんにちは、${escapeHTML(jpDisplayName)}`,
-    subtitleHTML: `${streakSummaryHTML} · Hoy: <strong class="mono">${completedToday}/${totalHabits}</strong> hábitos (${habitsPct}%)`,
-    cyberSummaryHTML: dashCyberSummaryHTML,
+    subtitleHTML: streakSummaryHTML,
     actionsHTML: `
       <a href="#/journal/new" class="btn btn-secondary">${icon('journal')} Escribir en Diario</a>
       <a href="#/habits" class="btn btn-primary">${icon('habits')} Ir a Hábitos</a>
     `
   });
+
+  const latestJournalExcerpt = latestJournal
+    ? (() => {
+        const plain = stripHTML(latestJournal.content || '').trim();
+        return plain.length > 90 ? `${plain.slice(0, 90)}…` : plain;
+      })()
+    : '';
 
   container.innerHTML = `
     <section class="cyber-clock-bar" id="dash-clock-bar" aria-label="Fecha, hora local y relojes mundiales">
@@ -255,21 +235,8 @@ export function renderDashboard(container) {
 
     ${heroStageHTML}
 
-    ${cyberSubStrip({
-      code: 'SYS // ACTIVE',
-      spec: 'SURVIVAL_INDEX // SEC_01 · DOMINION',
-      tag: 'U01 · CORE'
-    })}
-
-    <section class="grid-kpi">
-      <div class="kpi-card cyber-reticle-wrap">
-        <svg class="cyber-reticle-bg" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" stroke-width="1.5" stroke-dasharray="18 6 8 6"/>
-          <circle cx="50" cy="50" r="28" stroke-width="2" stroke-dasharray="28 10"/>
-          <circle cx="50" cy="50" r="12" stroke-width="1.5"/>
-          <line x1="50" y1="0" x2="50" y2="100" stroke-width="1"/>
-          <line x1="0" y1="50" x2="100" y2="50" stroke-width="1"/>
-        </svg>
+    <section class="grid-kpi" aria-label="Resumen del día">
+      <a href="#/habits" class="kpi-card">
         <div class="kpi-top">
           <span>Hábitos de Hoy</span>
           ${icon('habits')}
@@ -278,10 +245,13 @@ export function renderDashboard(container) {
         <div class="progress-track">
           <div class="progress-fill" style="width: ${habitsPct}%"></div>
         </div>
-        <div class="kpi-meta"><span class="mono">${habitsPct}%</span> completado hoy</div>
-      </div>
+        <div class="kpi-meta">
+          <span class="mono">${habitsPct}%</span>
+          <span>· ${pendingHabitsCount > 0 ? `Faltan ${pendingHabitsCount}` : 'Todo completado'}</span>
+        </div>
+      </a>
 
-      <div class="kpi-card">
+      <a href="#/body" class="kpi-card">
         <div class="kpi-top">
           <span>Peso Corporal</span>
           ${icon('body')}
@@ -291,22 +261,9 @@ export function renderDashboard(container) {
           <span>Grasa: <strong class="mono">${latestBody.bodyFatPct || '--'}%</strong></span>
           <span>· Meta: <strong class="mono">${store.profile.targetWeightKg}kg</strong> (${weightDiff > 0 ? '+' + weightDiff : weightDiff})</span>
         </div>
-      </div>
+      </a>
 
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span>Lectura Activa</span>
-          ${icon('reading')}
-        </div>
-        <div class="kpi-value" style="font-size:0.96rem;font-family:var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          ${activeBook ? activeBook.title : 'Sin lectura activa'}
-        </div>
-        <div class="kpi-meta">
-          ${activeBook ? `<span class="badge badge-silver">${activeBook.modality}</span> <span class="mono">${activeBook.status}</span>` : 'Agrega un libro en #/reading'}
-        </div>
-      </div>
-
-      <div class="kpi-card">
+      <a href="#/finance" class="kpi-card">
         <div class="kpi-top">
           <span>${realMoney !== null ? 'Disponible para gastar' : 'Balance Neto'}</span>
           ${icon('finance')}
@@ -319,24 +276,46 @@ export function renderDashboard(container) {
             ? `Dinero ahorita: <span class="mono">${currency} ${Math.round(totalTengo).toLocaleString('en-US')}</span>`
             : `<span class="text-success mono">+${Math.round(totalIncome).toLocaleString('en-US')}</span> <span>/</span> <span class="text-danger mono">-${Math.round(totalExpense).toLocaleString('en-US')}</span>`}
         </div>
-      </div>
-    </section>
+      </a>
 
-    <!-- Decálogo Personal -->
-    <section class="card cyber-frame-wrap" style="margin-bottom:16px;">
-      ${hudFrameOrnaments()}
-      <div class="card-header">
-        <h2 class="card-title">${icon('shield')} Decálogo Personal</h2>
-        <span class="cyber-tag">CODE.10</span>
-      </div>
-      <ol class="decalogue-grid">
-        ${DECALOGUE.map((rule, idx) => `
-          <li class="decalogue-item">
-            <span class="decalogue-num mono">${String(idx + 1).padStart(2, '0')}</span>
-            <span class="decalogue-text">${escapeHTML(rule)}</span>
-          </li>
-        `).join('')}
-      </ol>
+      <a href="#/reading" class="kpi-card">
+        <div class="kpi-top">
+          <span>Lectura Activa</span>
+          ${icon('reading')}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          ${activeBook?.coverUrl
+            ? `<img src="${escapeHTML(activeBook.coverUrl)}" alt="${escapeHTML(activeBook.title)}" style="width:32px;height:46px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);flex-shrink:0;" />`
+            : ''}
+          <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
+            <div class="kpi-value" style="font-size:0.9rem;font-family:var(--font-sans);font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+              ${activeBook ? escapeHTML(activeBook.title) : 'Sin lectura activa'}
+            </div>
+            ${activeBook?.author ? `<span class="text-muted" style="font-size:0.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(activeBook.author)}</span>` : ''}
+          </div>
+        </div>
+        <div class="kpi-meta">
+          ${activeBook
+            ? `<span class="badge badge-silver">${escapeHTML(activeBook.modality)}</span>${activeBook.startDate ? ` <span class="mono">${formatDateDMY(activeBook.startDate)}</span>` : ''}`
+            : 'Agrega un libro en Lectura'}
+        </div>
+      </a>
+
+      <a href="#/journal" class="kpi-card">
+        <div class="kpi-top">
+          <span>Última Reflexión</span>
+          ${icon('journal')}
+        </div>
+        <div class="kpi-value" style="font-size:0.9rem;font-family:var(--font-sans);font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+          ${latestJournal ? escapeHTML(latestJournal.title) : 'Sin entradas aún'}
+        </div>
+        ${latestJournalExcerpt
+          ? `<p class="text-secondary" style="font-size:0.74rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHTML(latestJournalExcerpt)}</p>`
+          : ''}
+        <div class="kpi-meta">
+          ${latestJournal ? `<span class="mono">${formatDateDMY(latestJournal.date)}</span>` : 'Escribe tu primera entrada'}
+        </div>
+      </a>
     </section>
 
     <!-- Check-in rápido de hábitos a todo el ancho -->
@@ -363,52 +342,22 @@ export function renderDashboard(container) {
       </div>
     </section>
 
-    <div class="grid-2">
-      <!-- Lectura + Diario -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">${icon('reading')} Libro en Curso</h2>
-            <a href="#/reading" class="btn btn-ghost btn-sm">Biblioteca →</a>
-          </div>
-          ${activeBook ? `
-            <div class="book-card">
-              <div class="book-header">
-                <div class="book-cover">
-                  ${activeBook.coverUrl ? `<img src="${activeBook.coverUrl}" alt="${activeBook.title}"/>` : 'LIBRO'}
-                </div>
-                <div class="book-info">
-                  <div class="book-title">${activeBook.title}</div>
-                  <div class="book-author">${activeBook.author}</div>
-                  <div class="book-badges">
-                    <span class="badge badge-silver">${activeBook.modality}</span>
-                    <span class="badge mono">Inicio: ${activeBook.startDate ? formatDateDMY(activeBook.startDate) : 'N/A'}</span>
-                  </div>
-                </div>
-              </div>
-              ${activeBook.comments ? `<div class="book-notes">"${activeBook.comments}"</div>` : ''}
-            </div>
-          ` : `<div class="empty-state">No hay libros activos.</div>`}
-        </section>
-
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">${icon('journal')} Última Reflexión del Diario</h2>
-            <a href="#/journal" class="btn btn-ghost btn-sm">Abrir diario →</a>
-          </div>
-          ${latestJournal ? `
-            <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
-                <strong style="font-size:0.84rem;font-weight:500;">${latestJournal.title}</strong>
-                <span class="badge mono">${formatDateDMY(latestJournal.date)}</span>
-              </div>
-              <p class="text-secondary" style="font-size:0.8rem;line-height:1.5;">${(() => {
-                const plain = stripHTML(latestJournal.content || '');
-                return escapeHTML(plain.length > 220 ? plain.slice(0, 220) + '…' : plain);
-              })()}</p>
-            </div>
-          ` : `<div class="empty-state">Aún no hay entradas en el diario.</div>`}
-        </section>
-    </div>
+    <!-- Decálogo Personal -->
+    <section class="card cyber-frame-wrap" style="margin-bottom:16px;">
+      ${hudFrameOrnaments()}
+      <div class="card-header">
+        <h2 class="card-title">${icon('shield')} Decálogo Personal</h2>
+        <span class="cyber-tag">CODE.10</span>
+      </div>
+      <ol class="decalogue-grid">
+        ${DECALOGUE.map((rule, idx) => `
+          <li class="decalogue-item">
+            <span class="decalogue-num mono">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="decalogue-text">${escapeHTML(rule)}</span>
+          </li>
+        `).join('')}
+      </ol>
+    </section>
   `;
 
   // Eventos de check rápido de hábitos

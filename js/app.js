@@ -1,4 +1,4 @@
-import { initRouter, getActiveRoute } from './router.js?v=7.1.5';
+import { initRouter, getActiveRoute } from './router.js?v=7.2.5';
 import { getStore, isFirebaseConfigured, pullFromFirebase, getFirebaseClient } from './services/db.js?v=6.9.6';
 import {
   handleGoogleRedirectResult,
@@ -8,14 +8,14 @@ import {
   isValidPin
 } from './services/auth.js?v=6.9.5';
 import { icon } from './components/icons.js?v=3.4.0';
-import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=7.0.0';
-import { initGlobalSearch } from './components/search.js?v=1.4.1';
-import { hudFrameOrnaments } from './components/hudFrame.js?v=1.3.1';
+import { renderMementoSidebar, computeMementoStats, drawMementoCanvas } from './components/memento.js?v=7.1.0';
+import { initGlobalSearch } from './components/search.js?v=1.4.2';
+import { hudFrameOrnaments } from './components/hudFrame.js?v=1.5.0';
 import {
   cyberSigilSVG,
   formatCyberTimecode,
   initPinStarfield
-} from './components/cyberArt.js?v=1.9.3';
+} from './components/cyberArt.js?v=2.0.0';
 
 const THEME_KEY = 'darkness_theme';
 const SIDEBAR_KEY = 'darkness_sidebar_collapsed';
@@ -155,7 +155,6 @@ function initShell() {
 
   // 3b. Buscador Global / Paleta de Comandos (Ctrl+K / Cmd+K y botón lupa)
   initGlobalSearch(NAV_ITEMS);
-  initCyberRadGlitch();
 
   // 4. Botón móvil de Memento Mori (al lado del icono de luna/sol)
   const mobileMementoBtn = document.getElementById('btn-mobile-memento');
@@ -185,19 +184,6 @@ function initShell() {
   window.addEventListener('darkness:data-updated', updateUserFooter);
 
   // 7. Enrutador Hash
-  const HUD_MODULES = {
-    '/dashboard': { num: '01', code: 'SYS.01', tag: 'CORE // OVERVIEW' },
-    '/habits':    { num: '02', code: 'SYS.02', tag: 'HABITS // PROTOCOL' },
-    '/body':      { num: '03', code: 'SYS.03', tag: 'BIOMETRICS // LOG' },
-    '/reading':   { num: '04', code: 'SYS.04', tag: 'ARCHIVE // LIBRARY' },
-    '/journal':   { num: '05', code: 'SYS.05', tag: 'MEMORY // JOURNAL' },
-    '/finance':   { num: '06', code: 'SYS.06', tag: 'LEDGER // FINANCE' },
-    '/settings':  { num: '07', code: 'SYS.07', tag: 'SYSTEM // CONFIG' }
-  };
-  const hudNumEl = document.getElementById('hud-giant-num');
-  const hudCodeEl = document.getElementById('hud-watermark-code');
-  const hudTagEl = document.getElementById('hud-watermark-tag');
-
   const mountNode = document.getElementById('app-view');
   initRouter(mountNode, (activePath) => {
     renderNavigation();
@@ -206,10 +192,6 @@ function initShell() {
     shell?.classList.toggle('route-body', activePath === '/body');
     shell?.classList.remove('memento-open');
     shell?.classList.remove('focus-mode');
-    const mod = HUD_MODULES[activePath] || HUD_MODULES['/dashboard'];
-    if (hudNumEl) hudNumEl.textContent = mod.num;
-    if (hudCodeEl) hudCodeEl.textContent = mod.code;
-    if (hudTagEl) hudTagEl.textContent = mod.tag;
   });
 
   // 8. Sincronización automática desde la nube al abrir la página (sin pedir login de nuevo)
@@ -268,32 +250,18 @@ function openLockConfirmModal() {
   backdrop.setAttribute('role', 'presentation');
   backdrop.innerHTML = `
     <div class="cyber-lock-frame cyber-frame-wrap" role="alertdialog" aria-modal="true" aria-labelledby="cyber-lock-title" aria-describedby="cyber-lock-desc">
-      ${hudFrameOrnaments()}
       <div class="cyber-lock-dialog">
-        <div class="cyber-lock-hazard-bar" aria-hidden="true"></div>
-        <div class="cyber-lock-hud-bar" aria-hidden="true">
-          <span class="cyber-lock-code"><span class="cyber-lock-dot"></span> SEC-09 // LOCKDOWN</span>
-          <span class="cyber-lock-tag">ADVERTENCIA</span>
-        </div>
         <div class="cyber-lock-body">
           <div class="cyber-lock-emblem" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2 2" opacity="0.55"/>
-              <circle cx="12" cy="12" r="2.1"/>
-              <path d="M10.1 8.71 L7.2 3.69 A9.6 9.6 0 0 1 16.8 3.69 L13.9 8.71 A3.8 3.8 0 0 0 10.1 8.71 Z" transform="rotate(60 12 12)"/>
-              <path d="M10.1 8.71 L7.2 3.69 A9.6 9.6 0 0 1 16.8 3.69 L13.9 8.71 A3.8 3.8 0 0 0 10.1 8.71 Z" transform="rotate(180 12 12)"/>
-              <path d="M10.1 8.71 L7.2 3.69 A9.6 9.6 0 0 1 16.8 3.69 L13.9 8.71 A3.8 3.8 0 0 0 10.1 8.71 Z" transform="rotate(300 12 12)"/>
-            </svg>
+            ${icon('lock')}
           </div>
-          <h3 class="cyber-lock-title" id="cyber-lock-title">¿Bloquear terminal?</h3>
+          <h3 class="cyber-lock-title" id="cyber-lock-title">¿Bloquear sesión?</h3>
           <p class="cyber-lock-desc" id="cyber-lock-desc">Se bloqueará la sesión actual y necesitarás tu clave de acceso para volver a entrar.</p>
-          <span class="cyber-lock-meta">SYS.LOCK // PROTOCOLO DE SEGURIDAD</span>
         </div>
         <div class="cyber-lock-actions">
           <button type="button" class="btn btn-secondary" id="cyber-lock-cancel">Cancelar</button>
-          <button type="button" class="btn cyber-lock-confirm-btn" id="cyber-lock-confirm">Sí, bloquear</button>
+          <button type="button" class="btn cyber-lock-confirm-btn" id="cyber-lock-confirm">Bloquear</button>
         </div>
-        <div class="cyber-lock-hazard-bar" aria-hidden="true"></div>
       </div>
     </div>
   `;
@@ -339,8 +307,6 @@ function initPinGate() {
   const slotsWrap = document.getElementById('pin-slots');
   const slots = document.querySelectorAll('#pin-slots .pin-slot');
   const googleBtn = document.getElementById('pin-gate-google-btn');
-  const sigilEl = document.getElementById('pin-gate-sigil');
-  const starfieldCanvas = document.getElementById('pin-gate-starfield');
   const waveEl = document.getElementById('pin-gate-wave');
   const tcEl = document.getElementById('pin-gate-timecode');
 
@@ -348,37 +314,6 @@ function initPinGate() {
 
   let busy = false;
   const WAVE_COUNT = 40;
-
-  if (sigilEl) {
-    sigilEl.innerHTML = cyberSigilSVG(20);
-  }
-
-  initPinStarfield(starfieldCanvas);
-
-  // Glitch muy eventual en la palabra "DARKNESS" mientras está bloqueada
-  const pinTitleEl = document.getElementById('pin-gate-title');
-  const pinTopBrandEl = document.querySelector('#pin-gate .cyber-stage-brand-strong');
-  if (pinTitleEl && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    const schedulePinGlitch = () => {
-      const waitMs = 8500 + Math.random() * 10500;
-      window.setTimeout(() => {
-        if (!document.documentElement.classList.contains('app-locked')) return;
-        pinTitleEl.classList.remove('is-glitching');
-        pinTopBrandEl?.classList.remove('is-glitching');
-        void pinTitleEl.offsetWidth;
-        pinTitleEl.classList.add('is-glitching');
-        if (Math.random() < 0.45) pinTopBrandEl?.classList.add('is-glitching');
-        window.setTimeout(() => {
-          pinTitleEl.classList.remove('is-glitching');
-          pinTopBrandEl?.classList.remove('is-glitching');
-          if (document.documentElement.classList.contains('app-locked')) {
-            schedulePinGlitch();
-          }
-        }, 290);
-      }, waitMs);
-    };
-    schedulePinGlitch();
-  }
 
   if (waveEl) {
     const heights = Array.from({ length: WAVE_COUNT }, (_, i) => {
@@ -539,29 +474,6 @@ function initPinGate() {
 
   updateSlots(0);
   requestAnimationFrame(() => input.focus({ preventScroll: true }));
-}
-
-function initCyberRadGlitch() {
-  const badge = document.getElementById('cyber-rad-badge');
-  if (!badge) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
-
-  const scheduleNextGlitch = () => {
-    const delay = 3500 + Math.random() * 6500;
-    window.setTimeout(() => {
-      badge.classList.remove('is-glitching');
-      void badge.offsetWidth;
-      badge.classList.add('is-glitching');
-      window.setTimeout(() => {
-        badge.classList.remove('is-glitching');
-        scheduleNextGlitch();
-      }, 360);
-    }, delay);
-  };
-
-  scheduleNextGlitch();
 }
 
 async function bootstrapApp() {

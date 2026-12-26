@@ -14,8 +14,6 @@
 .sidebar {
   width: var(--sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--hud-metal-sidebar);
-  box-shadow: inset -1px 0 0 var(--hud-border-subtle);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -26,7 +24,7 @@
   z-index: 40;
   overflow: hidden;
   transition: width var(--transition-normal), background-color var(--transition-normal);
-  padding: 14px 10px;
+  padding: 16px 12px;
 }
 
 .sidebar-cyber-bg {
@@ -87,11 +85,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.96rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -99,18 +96,12 @@
 .brand-mark {
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-sm);
-  background-color: var(--cyber-yellow-bg);
-  color: var(--cyber-yellow);
-  border: 1px solid var(--cyber-yellow-border);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.8rem;
   flex-shrink: 0;
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  overflow: hidden;
 }
 
 .app-shell.sidebar-collapsed .brand-text,
@@ -206,37 +197,16 @@
 
 .nav-item.active {
   background-color: var(--bg-surface-active);
-  background-image: var(--row-sheen);
   border-color: var(--border-default);
   color: var(--text-primary);
   font-weight: 500;
-  box-shadow: inset 3px 0 0 var(--cyber-yellow);
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
 }
 
 [data-theme="light"] .sidebar .nav-item.active {
-  background-color: var(--accent-primary);
-  background-image: none;
-  border-color: var(--accent-primary);
-  color: var(--text-inverse);
-  box-shadow: inset 3px 0 0 var(--cyber-yellow), var(--shadow-sm);
-}
-
-.nav-item.active::after {
-  content: '»';
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  animation: cyberChevronNudge 2.4s ease-in-out infinite;
-}
-
-[data-theme="light"] .sidebar .nav-item.active::after {
-  color: var(--cyber-yellow);
-}
-
-.app-shell.sidebar-collapsed .nav-item.active::after {
-  display: none;
+  background-color: var(--bg-surface-active);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .sidebar-footer {
@@ -261,15 +231,15 @@
 }
 
 [data-theme="light"] .sidebar-actions .btn-icon {
-  background-color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  color: var(--text-inverse);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
 }
 
 [data-theme="light"] .sidebar-actions .btn-icon:hover {
-  background-color: var(--accent-primary-hover);
-  border-color: var(--accent-primary-hover);
-  color: var(--cyber-yellow);
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .user-pill {
@@ -285,23 +255,24 @@
 }
 
 [data-theme="light"] .sidebar .user-pill {
-  background-color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  color: var(--text-inverse);
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 [data-theme="light"] .sidebar .user-pill:hover {
-  background-color: var(--accent-primary-hover);
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
 [data-theme="light"] .sidebar .user-avatar {
-  background-color: var(--cyber-hud-armor);
-  border-color: var(--cyber-stage-border-strong);
-  color: var(--text-inverse);
+  background-color: var(--bg-surface-active);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 [data-theme="light"] .sidebar .user-status {
-  color: var(--cyber-clock-muted);
+  color: var(--text-muted);
 }
 
 .app-shell.sidebar-collapsed .user-pill {
@@ -925,10 +896,6 @@
 .memento-sidebar {
   width: var(--memento-sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--cyber-aside-rail), var(--hud-metal-sidebar);
-  background-position: 0 0, 0 0;
-  background-size: 6px 100%, 100% 100%;
-  background-repeat: no-repeat;
   border-left: 1px solid var(--border-subtle);
   position: fixed;
   top: 0;
@@ -937,7 +904,7 @@
   z-index: 38;
   display: none;
   flex-direction: column;
-  padding: 16px 14px 16px 20px;
+  padding: 16px 14px;
   overflow-y: auto;
   transition: transform var(--transition-normal), background-color var(--transition-normal);
 }
@@ -977,36 +944,26 @@
 
 .memento-pct-block {
   position: relative;
-  background-color: var(--hud-kpi-bg);
-  border: 1px solid var(--hud-border);
-  border-radius: var(--radius-sm);
-  padding: 12px 12px 10px;
-  margin-bottom: 10px;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
-}
-
-.memento-pct-block::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 10px;
-  height: 4px;
-  background-image: var(--hud-stripe-strong);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
 
 .memento-pct-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .memento-pct-number {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--hud-kpi-value);
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .memento-pct-label {
@@ -1080,33 +1037,19 @@
   color: var(--text-muted);
 }
 
-/* Cabecera de Página Cyberpunk HUD */
+/* Cabecera de Página Simple Moderna */
 .page-header {
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 22px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-default);
+  margin-bottom: 20px;
+  padding: 20px 22px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   flex-wrap: wrap;
-}
-
-.page-header::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 5px;
-  background-image: var(--cyber-stripe-strong);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-[data-theme="light"] .page-header::after {
-  opacity: 1;
 }
 
 .page-title-group {
@@ -1120,25 +1063,12 @@
   align-items: center;
   gap: 6px;
   width: fit-content;
-  padding: 2px 8px;
-  background-color: var(--cyber-yellow-bg);
-  color: var(--cyber-yellow);
-  border: 1px solid var(--cyber-yellow-border);
+  color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 500;
+  font-size: 0.68rem;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
-}
-
-.page-eyebrow::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  background-color: currentColor;
-  flex-shrink: 0;
-  animation: cyberCursorBlink 2.2s steps(2, start) infinite;
+  letter-spacing: 0.08em;
 }
 
 .main-content > * {
@@ -1146,11 +1076,10 @@
 }
 
 .page-title {
-  font-family: var(--font-display);
-  font-size: 1.42rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .page-subtitle {

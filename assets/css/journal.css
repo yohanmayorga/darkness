@@ -143,75 +143,61 @@
   margin-top: 0;
 }
 
-/* Tarjeta de entrada estilo Dossier Cyberpunk */
-.journal-entry-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  gap: 14px;
-  padding: 14px 16px;
-  margin-bottom: 8px;
-  background-color: var(--hud-bg);
-  background-image: var(--row-hatch), var(--card-trace-art), var(--hud-metal-card);
-  background-repeat: no-repeat, no-repeat, no-repeat;
-  background-size: 42px 3px, 190px 104px, 100% 100%;
-  background-position: right 14px top 0, right 0 bottom 0, 0 0;
-  border: 1px solid var(--hud-border);
-  border-left: 3px solid var(--hud-border-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--hud-card-highlight), var(--hud-shadow);
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
-  transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+/* Cuadrícula de tarjetas de entradas (estilo biblioteca) */
+.journal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.journal-entry-card::after {
-  content: 'LOG // ENC';
-  position: absolute;
-  bottom: 5px;
-  right: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.16em;
-  color: var(--hud-text-muted);
-  opacity: 0.55;
-  pointer-events: none;
+/* Tarjeta de entrada limpia y minimalista con profundidad sutil */
+.journal-entry-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  height: 100%;
 }
 
 .journal-entry-card:hover {
-  border-color: var(--hud-border-strong);
-  border-left-color: var(--cyber-yellow);
-  transform: translateX(2px);
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .je-date {
-  width: 40px;
-  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-right: 14px;
-  border-right: 1px solid var(--border-subtle);
-  box-sizing: content-box;
+  align-items: baseline;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .je-day {
-  font-size: 1.28rem;
-  font-weight: 500;
-  line-height: 1.1;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
   color: var(--text-primary);
 }
 
 .je-month {
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
   color: var(--text-secondary);
-  margin-top: 3px;
 }
 
 .je-weekday {
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
-  margin-top: 1px;
+  margin-left: auto;
 }
 
 .je-body {
@@ -955,32 +941,15 @@ mark.search-hit {
 }
 
 /* ==========================================================================
-   CYBERPUNK AUDIO VAULT // MEDIDOR DE MEMORIA SUPERIOR
+   Medidor de Almacenamiento de Notas de Voz (Minimalista)
    ========================================================================== */
 .voice-storage-hud {
   position: relative;
   margin-bottom: 16px;
-  padding: 12px 16px;
-  background: var(--hud-bg);
-  background-image: var(--cyber-grid);
-  background-size: 16px 16px;
-  border: 1px solid var(--hud-border);
-  border-left: 3px solid var(--cyber-yellow);
-  border-radius: var(--radius-md);
-  box-shadow: var(--hud-shadow);
-}
-
-.voice-storage-hud::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid var(--cyber-yellow);
-  border-right: 2px solid var(--cyber-yellow);
-  border-top-right-radius: var(--radius-md);
-  pointer-events: none;
+  padding: 14px 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
 }
 
 .vhud-top {
@@ -989,7 +958,7 @@ mark.search-hit {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 14px;
-  margin-bottom: 9px;
+  margin-bottom: 10px;
 }
 
 .vhud-title-wrap {
@@ -1000,15 +969,10 @@ mark.search-hit {
 }
 
 .vhud-tag {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--cyber-yellow);
-  background: var(--cyber-yellow-bg);
-  border: 1px solid var(--cyber-yellow-border);
-  padding: 2px 7px;
-  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .vhud-metrics {
@@ -1019,7 +983,7 @@ mark.search-hit {
 
 .vhud-metrics strong {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .vhud-sep {
@@ -1040,32 +1004,23 @@ mark.search-hit {
 }
 
 .vhud-sub {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .vhud-badge {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-surface-elevated);
   color: var(--text-secondary);
 }
 
-.vhud-badge.is-synced {
-  color: var(--status-success);
-  background: var(--status-success-bg);
-  border-color: var(--status-success);
-}
-
 .vhud-badge.is-pending {
-  color: var(--cyber-yellow);
-  background: var(--cyber-yellow-bg);
-  border-color: var(--cyber-yellow-border);
   cursor: pointer;
 }
 
@@ -1075,39 +1030,22 @@ mark.search-hit {
 
 .vhud-bar-track {
   position: relative;
-  height: 8px;
+  height: 5px;
   width: 100%;
   background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   overflow: hidden;
-}
-
-.vhud-bar-track::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 10px,
-    var(--bg-canvas) 10px 12px
-  );
-  opacity: 0.55;
-  pointer-events: none;
 }
 
 .vhud-bar-fill {
   height: 100%;
-  background: var(--cyber-yellow);
+  border-radius: var(--radius-full);
+  background: var(--text-primary);
   transition: width 0.35s ease;
 }
 
 .voice-storage-hud.is-warn .vhud-bar-fill {
   background: var(--status-warning);
-}
-
-.voice-storage-hud.is-critical {
-  border-left-color: var(--status-danger);
 }
 
 .voice-storage-hud.is-critical .vhud-bar-fill {
@@ -1119,9 +1057,9 @@ mark.search-hit {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--cyber-yellow);
-  background: var(--cyber-yellow-bg);
-  border: 1px solid var(--cyber-yellow-border);
+  color: var(--text-secondary);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
   padding: 1px 6px;
   border-radius: var(--radius-sm);
   font-size: 0.66rem;

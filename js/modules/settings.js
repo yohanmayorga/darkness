@@ -15,12 +15,8 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { buildUnifiedCalendarHTML, bindUnifiedCalendar } from '../components/calendar.js?v=2.6.0';
 import { ALL_DAYS, normalizeHabit } from '../utils/habits.js?v=3.3.0';
-import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
-import {
-  areCyberHeadersEnabled,
-  setCyberHeadersEnabled,
-  renderModuleHero
-} from '../components/cyberArt.js?v=1.9.2';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.5.0';
+import { renderModuleHero } from '../components/cyberArt.js?v=2.0.0';
 
 const calState = { year: null, month: null, selectedDate: '' };
 
@@ -36,8 +32,6 @@ export function renderSettings(container) {
   const session = getCurrentSession();
   const fbCfg = getFirebaseConfig();
   const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-
-  const headersOn = areCyberHeadersEnabled();
 
   const cloudActive = isFirebaseConfigured();
   const storageStats = getStoreStorageStats(store);
@@ -98,18 +92,6 @@ export function renderSettings(container) {
             </button>
             <button type="button" class="btn ${currentTheme === 'light' ? 'btn-primary' : 'btn-secondary'}" id="btn-set-light" style="flex:1;">
               ${icon('sun')} Modo Claro (Plata/Papel)
-            </button>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top:14px;">
-          <label class="form-label">Encabezados Ilustrados Cyberpunk (en las 9 pestañas)</label>
-          <div style="display:flex;gap:10px;margin-top:4px;">
-            <button type="button" class="btn ${headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-on" style="flex:1;">
-              Activados (Arte + HUD)
-            </button>
-            <button type="button" class="btn ${!headersOn ? 'btn-primary' : 'btn-secondary'}" id="btn-headers-off" style="flex:1;">
-              Modo Compacto (Solo Texto)
             </button>
           </div>
         </div>
@@ -359,18 +341,6 @@ export function renderSettings(container) {
 
   container.querySelector('#btn-set-light')?.addEventListener('click', () => {
     window.setDarknessTheme('light');
-    renderSettings(container);
-  });
-
-  container.querySelector('#btn-headers-on')?.addEventListener('click', () => {
-    setCyberHeadersEnabled(true);
-    showToast('Encabezados cyberpunk activados en todas las pestañas');
-    renderSettings(container);
-  });
-
-  container.querySelector('#btn-headers-off')?.addEventListener('click', () => {
-    setCyberHeadersEnabled(false);
-    showToast('Modo compacto (solo texto) activado');
     renderSettings(container);
   });
 

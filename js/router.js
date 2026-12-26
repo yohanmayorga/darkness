@@ -1,10 +1,10 @@
-import { renderDashboard } from './modules/dashboard.js?v=7.1.3';
-import { renderHabits } from './modules/habits.js?v=7.1.2';
-import { renderBody } from './modules/body.js?v=7.1.2';
-import { renderReading } from './modules/reading.js?v=7.1.2';
-import { renderJournal } from './modules/journal.js?v=7.1.2';
-import { renderFinance } from './modules/finance.js?v=7.1.3';
-import { renderSettings } from './modules/settings.js?v=7.1.2';
+import { renderDashboard } from './modules/dashboard.js?v=7.1.8';
+import { renderHabits } from './modules/habits.js?v=7.1.6';
+import { renderBody } from './modules/body.js?v=7.1.4';
+import { renderReading } from './modules/reading.js?v=7.1.4';
+import { renderJournal } from './modules/journal.js?v=7.1.6';
+import { renderFinance } from './modules/finance.js?v=7.1.5';
+import { renderSettings } from './modules/settings.js?v=7.1.5';
 
 const ROUTES = {
   '/dashboard': renderDashboard,

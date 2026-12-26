@@ -12,9 +12,9 @@ import {
 import { icon } from '../components/icons.js?v=1.5.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
-import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.5.0';
 import { buildUnifiedCalendarHTML } from '../components/calendar.js?v=2.6.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.9.2';
+import { renderModuleHero } from '../components/cyberArt.js?v=2.0.0';
 import {
   escapeHTML,
   stripHTML,
@@ -190,14 +190,14 @@ function buildVoiceHudHTML(entries) {
   const barWidth = stats.totalBytes > 0 ? Math.max(1.5, stats.percent) : 0;
   const levelClass = stats.percent >= 90 ? 'is-critical' : stats.percent >= 70 ? 'is-warn' : '';
   const syncBadge = stats.totalCount === 0
-    ? '<span class="vhud-badge">CLOUD VAULT // 5 GB</span>'
-    : '<span class="vhud-badge is-synced">SOLO NUBE · SIN CACHÉ</span>';
+    ? '<span class="vhud-badge">5 GB disponibles</span>'
+    : '<span class="vhud-badge">En la nube</span>';
 
   return `
-    <section class="voice-storage-hud ${levelClass}" id="journal-voice-hud" aria-label="Nivel de memoria de notas de voz">
+    <section class="voice-storage-hud ${levelClass}" id="journal-voice-hud" aria-label="Almacenamiento de notas de voz">
       <div class="vhud-top">
         <div class="vhud-title-wrap">
-          <span class="vhud-tag">MEMORIA // AUDIO_VAULT</span>
+          <span class="vhud-tag">Notas de voz</span>
           <span class="vhud-metrics mono">
             <strong>${formatBytes(stats.totalBytes)}</strong>
             <span class="vhud-sep">/</span>
@@ -372,12 +372,15 @@ function renderList(container) {
         </div>`;
     } else {
       let lastGroup = '';
+      let openGrid = false;
       list.forEach(e => {
         const d = parseISO(e.date);
         const group = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
         if (group !== lastGroup) {
-          html += `<div class="journal-month-label">${group}</div>`;
+          if (openGrid) html += '</div>';
+          html += `<div class="journal-month-label">${group}</div><div class="journal-cards-grid">`;
           lastGroup = group;
+          openGrid = true;
         }
         const plain = entryPlain(e);
         const words = countWords(plain);
@@ -409,6 +412,7 @@ function renderList(container) {
             </div>
           </a>`;
       });
+      if (openGrid) html += '</div>';
     }
 
     resultsNode.innerHTML = html;
@@ -509,7 +513,7 @@ async function openQuickVoiceModal(listContainer) {
       <div class="cyber-lock-dialog">
         <div class="cyber-lock-hazard-bar" aria-hidden="true"></div>
         <div class="cyber-lock-hud-bar">
-          <span class="cyber-lock-code"><span class="cyber-lock-dot"></span> AUDIO_REC // NUEVO AUDIO</span>
+          <span class="cyber-lock-code"><span class="cyber-lock-dot"></span> Nueva nota de voz</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="cyber-lock-tag" id="qvoice-hud-tag">REC</span>
             <button type="button" class="btn-icon" id="qvoice-close-x" aria-label="Cerrar" style="width:28px;height:28px;">

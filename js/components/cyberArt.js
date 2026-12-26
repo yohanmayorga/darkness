@@ -404,110 +404,21 @@ export function renderModuleHero({
   cyberSummaryHTML = '',
   actionsHTML = ''
 }) {
-  const meta = MODULE_HERO_META[moduleKey] || MODULE_HERO_META.dashboard;
   const displayTitle = titleHTML || title;
-  const fallbackLog = subtitleHTML || `SYS.LOG // PROTOCOLO ${meta.protocol} EN LÍNEA · TELEMETRÍA ACTIVA.`;
-  const summaryMarkup = cyberSummaryHTML || fallbackLog;
-  const armorMarkup = renderHeaderArmorSVG();
-
-  if (!areCyberHeadersEnabled()) {
-    return `
-      <header class="page-header cyber-armored-page-header">
-        ${armorMarkup}
-        <div class="page-title-group">
-          ${eyebrow ? `<span class="page-eyebrow">${eyebrow}</span>` : ''}
-          <h1 class="page-title">${displayTitle}</h1>
-          ${subtitleHTML ? `<p class="page-subtitle">${subtitleHTML}</p>` : ''}
-        </div>
-        ${actionsHTML ? `<div class="page-actions">${actionsHTML}</div>` : ''}
-      </header>
-    `;
-  }
+  const summaryMarkup = cyberSummaryHTML || '';
 
   return `
-    <section class="cyber-stage" data-module-stage="${moduleKey}" aria-label="${title}">
-      ${armorMarkup}
-      <div class="cyber-stage-art" aria-hidden="true">
-        <img
-          src="${meta.img}"
-          alt=""
-          class="cyber-stage-img"
-          style="object-position:${meta.focal};"
-          decoding="async"
-        />
-        <div class="cyber-stage-fade"></div>
-
-        <!-- Overlay HUD vectorial estilo RX-09 / SHIFT U01 / Brand 04 -->
-        <svg class="cyber-stage-hud-svg" viewBox="0 0 900 220" preserveAspectRatio="none">
-          <path d="M 320 14 H 510 L 548 52 H 740" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.34" />
-          <path d="M 320 14 H 510 L 548 52 H 740" fill="none" class="cyber-stage-trace-pulse" />
-          <line x1="518" y1="22" x2="540" y2="44" stroke="currentColor" stroke-width="2.6" opacity="0.6" />
-          <circle cx="320" cy="14" r="2.2" fill="currentColor" opacity="0.6" />
-          <circle cx="740" cy="52" r="2.2" fill="currentColor" opacity="0.6" />
-
-          <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" class="cyber-stage-chevrons">
-            <polygon points="562,64 571,64 571,73" />
-            <polygon points="574,76 583,76 583,85" />
-            <polygon points="586,88 595,88 595,97" />
-          </g>
-
-          <!-- Mira cuadrada [ + ] -->
-          <g fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.48" class="cyber-stage-reticle">
-            <path d="M 652 132 V 125 H 659 M 675 125 H 682 V 132 M 682 148 V 155 H 675 M 659 155 H 652 V 148" />
-            <path d="M 664 140 H 670 M 667 137 V 143" />
-          </g>
-
-          <!-- Marcas + -->
-          <path d="M 862 110 H 874 M 868 104 V 116" stroke="currentColor" stroke-width="1" opacity="0.45" />
-        </svg>
-
-        <span class="cyber-stage-outline-num" aria-hidden="true">${meta.num || '01'}</span>
-      </div>
-
-      <div class="cyber-stage-topbar">
-        <div class="cyber-stage-brand">
-          <span class="cyber-stage-brand-strong">DARKNESS</span>
-          <span class="cyber-stage-brand-sep" aria-hidden="true"></span>
-          <span class="cyber-stage-brand-sub">${meta.protocol}</span>
-          <span class="cyber-stage-unit-pill mono" aria-hidden="true">${meta.unit || meta.sys}</span>
-          <span class="cyber-stage-jp mono" aria-hidden="true">${meta.jp || ''}</span>
-          <span class="cyber-stage-brand-sep cyber-stage-time-sep" aria-hidden="true"></span>
-          <span class="cyber-stage-timecode mono" data-cyber-timecode>${formatCyberTimecode()}</span>
+    <header class="modern-header" data-module-stage="${moduleKey}" aria-label="${title}">
+      <div class="modern-header-main">
+        <div class="modern-header-copy">
+          ${eyebrow ? `<span class="modern-header-eyebrow mono">${eyebrow}</span>` : ''}
+          <h1 class="modern-header-title">${displayTitle}</h1>
+          ${subtitleHTML ? `<p class="modern-header-subtitle">${subtitleHTML}</p>` : ''}
         </div>
-
-        <div class="cyber-stage-topright">
-          ${actionsHTML ? `<div class="cyber-stage-actions">${actionsHTML}</div>` : ''}
-          <div class="cyber-stage-status" aria-hidden="true">
-            <span class="cyber-stage-xbox">✕</span>
-            <span class="cyber-stage-sys mono">${meta.sys}</span>
-            <span class="cyber-stage-sigil">${cyberSigilSVG(20)}</span>
-          </div>
-        </div>
+        ${actionsHTML ? `<div class="modern-header-actions">${actionsHTML}</div>` : ''}
       </div>
-
-      <div class="cyber-stage-body">
-        <div class="cyber-stage-greeting">
-          ${eyebrow ? `<span class="cyber-stage-eyebrow mono"><i class="cyber-eyebrow-tri" aria-hidden="true"></i>${eyebrow}</span>` : ''}
-          <h1 class="cyber-stage-display">${displayTitle}</h1>
-          ${subtitleHTML ? `<p class="cyber-stage-sub">${subtitleHTML}</p>` : ''}
-        </div>
-
-        <div class="cyber-stage-telemetry">
-          <div class="cyber-stage-log">
-            <span class="cyber-tw-prompt mono" aria-hidden="true">&gt;_</span>
-            <div class="cyber-tw-body mono">
-              <span class="cyber-tw-out">${summaryMarkup}</span><span class="cyber-tw-caret is-idle" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cyber-stage-footrail" aria-hidden="true">
-        <span class="cyber-stage-foot-stripes"></span>
-        <span class="cyber-stage-foot-dots"><i></i><i></i><i></i><i></i></span>
-        <span class="cyber-stage-foot-code mono">${meta.unit || meta.sys} // STREAM.LIVE</span>
-      </div>
-    </section>
+      ${summaryMarkup ? `<div class="modern-header-summary">${summaryMarkup}</div>` : ''}
+    </header>
   `;
 }
 

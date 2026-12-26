@@ -3,9 +3,9 @@ import { icon } from '../components/icons.js?v=3.3.0';
 import { openModal, closeModal } from '../components/modal.js?v=1.4.0';
 import { showToast } from '../components/toast.js?v=1.4.0';
 import { escapeHTML } from '../utils/text.js?v=1.4.0';
-import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.3.1';
+import { hudFrameOrnaments, asideCyberDecal, cyberSubStrip } from '../components/hudFrame.js?v=1.5.0';
 import { attachChartZoom, formatZoomLabel } from '../utils/chartZoom.js?v=1.0.0';
-import { renderModuleHero } from '../components/cyberArt.js?v=1.9.2';
+import { renderModuleHero } from '../components/cyberArt.js?v=2.0.0';
 import {
   addDays, parseISO, isValidISO,
   ALL_DAYS, WORK_DAYS, WEEKEND_DAYS, WEEK_ORDER, DAY_SHORT, DAY_LETTER,
@@ -223,16 +223,16 @@ function buildChart(habits, today, selectedHabit = null) {
           <svg class="hc-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cumplimiento diario">
           <defs>
             <linearGradient id="hc-grad-high" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--status-success-bg)" />
-              <stop offset="100%" stop-color="var(--status-success)" />
+              <stop offset="0%" stop-color="var(--border-strong)" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="var(--text-primary)" stop-opacity="0.88" />
             </linearGradient>
             <linearGradient id="hc-grad-mid" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--cyber-yellow-border)" />
-              <stop offset="100%" stop-color="var(--cyber-yellow)" />
+              <stop offset="0%" stop-color="var(--border-default)" stop-opacity="0.3" />
+              <stop offset="100%" stop-color="var(--text-secondary)" stop-opacity="0.72" />
             </linearGradient>
             <linearGradient id="hc-grad-low" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stop-color="var(--status-danger-bg)" />
-              <stop offset="100%" stop-color="var(--status-danger)" />
+              <stop offset="0%" stop-color="var(--border-subtle)" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="var(--text-muted)" stop-opacity="0.55" />
             </linearGradient>
           </defs>
           <line class="hc-grid" x1="0" y1="0.5" x2="${W}" y2="0.5"/>
@@ -276,97 +276,18 @@ function buildDailyCyberProgress(habits, today) {
   const iso = state.selectedDate || today;
   const isToday = iso === today;
   const stats = dayStats(habits, iso);
-  const scheduled = habits.filter(h => isScheduled(h, iso));
   const doneCount = stats.done;
   const totalCount = stats.total;
   const pendingCount = Math.max(0, totalCount - doneCount);
   const ratio = stats.pct ?? 0;
   const pctNum = totalCount ? Math.round(ratio * 100) : null;
 
-  let tone = 'idle';
-  let statusCode = 'STANDBY';
-  let strokeVar = 'var(--hud-accent)';
-  if (totalCount > 0) {
-    if (ratio >= 1) {
-      tone = 'max';
-      statusCode = 'SYNC // MAX';
-      strokeVar = 'var(--status-success)';
-    } else if (ratio >= 0.8) {
-      tone = 'high';
-      statusCode = 'OPTIMAL';
-      strokeVar = 'var(--status-success)';
-    } else if (ratio >= 0.4) {
-      tone = 'mid';
-      statusCode = 'ACTIVE';
-      strokeVar = 'var(--cyber-yellow)';
-    } else {
-      tone = 'low';
-      statusCode = 'LOW PWR';
-      strokeVar = 'var(--status-danger)';
-    }
-  }
-
-  // Ordenar completados primero para que los segmentos iluminados avancen en sentido horario
-  const ordered = [...scheduled].sort((a, b) => Number(isDone(b, iso)) - Number(isDone(a, iso)));
-  const cx = 140;
-  const cy = 140;
-
-  // 12 marcas radiales en el anillo exterior
-  const outerTicks = Array.from({ length: 12 }, (_, idx) => {
-    const deg = idx * 30;
-    const major = idx % 3 === 0;
-    const y1 = major ? 24 : 27;
-    const y2 = 34;
-    return `<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="${major ? 'var(--hud-accent)' : 'var(--hud-border-strong)'}" stroke-width="${major ? '1.6' : '1'}" transform="rotate(${deg} ${cx} ${cy})" />`;
-  }).join('');
-
-  // Anillo segmentado: 1 segmento por cada hábito programado del día
-  const segR = 82;
-  const segC = 2 * Math.PI * segR;
-  const segmentsSVG = ordered.length
-    ? ordered.map((h, i) => {
-        const done = isDone(h, iso);
-        const slot = segC / ordered.length;
-        const gap = ordered.length === 1 ? 0 : Math.min(6, slot * 0.22);
-        const dash = Math.max(2, slot - gap);
-        const angle = -90 + (i * 360) / ordered.length;
-        return `
-          <circle
-            class="hcyber-seg ${done ? 'is-done' : 'is-pending'}"
-            cx="${cx}" cy="${cy}" r="${segR}"
-            fill="none"
-            stroke="${done ? strokeVar : 'var(--hud-border)'}"
-            stroke-width="${done ? '6.5' : '4.5'}"
-            stroke-dasharray="${dash.toFixed(2)} ${(segC - dash).toFixed(2)}"
-            transform="rotate(${angle.toFixed(2)} ${cx} ${cy})"
-            ${done ? 'filter="url(#hcyber-glow)"' : ''}
-          >
-            <title>${esc(h.name)} · ${done ? 'Completado' : 'Pendiente'}</title>
-          </circle>
-        `;
-      }).join('')
-    : `<circle cx="${cx}" cy="${cy}" r="${segR}" fill="none" stroke="var(--hud-border-subtle)" stroke-width="4" stroke-dasharray="8 6" />`;
-
-  // Arco interno de progreso continuo
-  const innerR = 68;
-  const innerC = 2 * Math.PI * innerR;
-  const innerFill = innerC * ratio;
-
-  // Hexágono interior
-  const hexR = 52;
-  const hexPoints = Array.from({ length: 6 }, (_, i) => {
-    const a = ((i * 60 - 90) * Math.PI) / 180;
-    return `${(cx + hexR * Math.cos(a)).toFixed(1)},${(cy + hexR * Math.sin(a)).toFixed(1)}`;
-  }).join(' ');
-
-  // Telemetría inferior: barra de carga, pulso visual de 7 días y comparativa vs ayer
-  const last7Series = rangeSeries(habits, addDays(iso, -6), iso);
   const prevStats = dayStats(habits, addDays(iso, -1));
   const deltaYesterday = stats.pct !== null && prevStats.pct !== null
     ? Math.round((stats.pct - prevStats.pct) * 100)
     : null;
   const deltaLabel = deltaYesterday === null
-    ? '--'
+    ? null
     : deltaYesterday > 0
       ? `+${deltaYesterday}%`
       : `${deltaYesterday}%`;
@@ -377,146 +298,83 @@ function buildDailyCyberProgress(habits, today) {
       : deltaYesterday < 0
         ? 'is-down'
         : '';
-  const chargeCells = 10;
-  const litCells = totalCount ? Math.round(ratio * chargeCells) : 0;
+
+  const fillLvl = !totalCount ? 'none' : ratio >= 0.8 ? 'high' : ratio >= 0.4 ? 'mid' : 'low';
+
+  // Rango para el nivel de cumplimiento por hábito (últimos 30 días o histórico si está en "all")
+  const windowDays = state.range === 'all' ? null : (Number(state.range) || 30);
+  const rangeLabel = windowDays ? `${windowDays}D` : 'HIST.';
+  const endISO = iso <= today ? iso : today;
+
+  const rankedHabits = (habits || [])
+    .map(h => {
+      const fromISO = windowDays
+        ? addDays(endISO, -(windowDays - 1))
+        : (isValidISO(h.startDate) ? h.startDate : addDays(endISO, -29));
+      const r = habitRate(h, fromISO, endISO);
+      return {
+        habit: h,
+        done: r.done,
+        total: r.total,
+        rate: r.rate
+      };
+    })
+    .filter(item => item.total > 0 && item.rate !== null)
+    .sort((a, b) => (b.rate - a.rate) || (b.done - a.done) || a.habit.name.localeCompare(b.habit.name));
 
   return `
     <div class="card-header">
       <h2 class="card-title">${icon('habits')} ${isToday ? 'Progreso Hoy' : `Día ${formatShort(iso)}`}</h2>
-      <span class="cyber-tag">${isToday ? 'SYNC.24H' : 'LOG.DAY'}</span>
+      <span class="cyber-tag">${totalCount ? `${doneCount}/${totalCount}` : '0/0'}</span>
     </div>
-    <div class="habit-cyber-stage is-tone-${tone}" style="--hcyber-color:${strokeVar};">
-      <svg class="hcyber-svg" viewBox="0 0 280 280" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Progreso diario de hábitos: ${pctNum !== null ? `${pctNum}% (${doneCount} de ${totalCount})` : 'sin hábitos programados'}">
-        <defs>
-          <filter id="hcyber-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <linearGradient id="hcyber-radar-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${strokeVar}" stop-opacity="0.32" />
-            <stop offset="100%" stop-color="${strokeVar}" stop-opacity="0" />
-          </linearGradient>
-        </defs>
 
-        <!-- Telemetría de esquinas -->
-        <text x="8" y="14" class="hcyber-micro">CORE // HAB.01</text>
-        <g>
-          <circle cx="268" cy="11" r="2.8" fill="${strokeVar}" class="hcyber-led-pulse" />
-          <text x="260" y="14" text-anchor="end" class="hcyber-micro">${statusCode}</text>
-        </g>
-        <text x="8" y="272" class="hcyber-micro">DONE: ${String(doneCount).padStart(2, '0')}/${String(totalCount).padStart(2, '0')}</text>
-        <text x="272" y="272" text-anchor="end" class="hcyber-micro">PEND: ${String(pendingCount).padStart(2, '0')}</text>
-
-        <!-- Esquineros tácticos del visor -->
-        <g stroke="var(--hud-border-strong)" stroke-width="1" fill="none" opacity="0.65">
-          <polyline points="8,24 8,36 16,36" />
-          <polyline points="272,24 272,36 264,36" />
-          <polyline points="8,256 8,244 16,244" />
-          <polyline points="272,256 272,244 264,244" />
-        </g>
-
-        <!-- Anillo exterior giratorio (sentido horario) -->
-        <g class="hcyber-ring-outer">
-          <circle cx="${cx}" cy="${cy}" r="110" fill="none" stroke="var(--hud-border)" stroke-width="1" stroke-dasharray="18 8 4 8" />
-          <circle cx="${cx}" cy="${cy}" r="103" fill="none" stroke="var(--hud-border-subtle)" stroke-width="0.8" stroke-dasharray="2 5" />
-          ${outerTicks}
-        </g>
-
-        <!-- Anillo medio contrarrotatorio con nodos orbitales -->
-        <g class="hcyber-ring-mid">
-          <circle cx="${cx}" cy="${cy}" r="94" fill="none" stroke="var(--hud-border-strong)" stroke-width="1.2" stroke-dasharray="34 16 8 16" opacity="0.8" />
-          <circle cx="${cx}" cy="46" r="3" fill="${strokeVar}" filter="url(#hcyber-glow)" />
-          <circle cx="${cx}" cy="234" r="2.4" fill="var(--hud-accent)" opacity="0.85" />
-        </g>
-
-        <!-- Haz de escaneo radar -->
-        <g class="hcyber-radar-sweep">
-          <path d="M ${cx} ${cy} L ${cx} 74 A 66 66 0 0 1 186 93 Z" fill="url(#hcyber-radar-grad)" />
-          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="74" stroke="${strokeVar}" stroke-width="1.1" opacity="0.65" />
-        </g>
-
-        <!-- Anillo segmentado por hábito -->
-        ${segmentsSVG}
-
-        <!-- Arco interno de progreso continuo -->
-        <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="var(--hud-border-subtle)" stroke-width="2.5" />
-        ${totalCount > 0 ? `
-          <circle
-            class="hcyber-progress-arc"
-            cx="${cx}" cy="${cy}" r="${innerR}"
-            fill="none"
-            stroke="${strokeVar}"
-            stroke-width="3.5"
-            stroke-linecap="round"
-            stroke-dasharray="${innerFill.toFixed(2)} ${innerC.toFixed(2)}"
-            transform="rotate(-90 ${cx} ${cy})"
-            filter="url(#hcyber-glow)"
-          />
-        ` : ''}
-
-        <!-- Hexágono giratorio + halo pulsante del núcleo -->
-        <g class="hcyber-hex-spin">
-          <polygon points="${hexPoints}" fill="none" stroke="var(--hud-border-strong)" stroke-width="1" stroke-dasharray="6 4" opacity="0.7" />
-        </g>
-        <circle cx="${cx}" cy="${cy}" r="45" fill="var(--hud-bg-elevated)" stroke="${strokeVar}" stroke-width="1" opacity="0.22" class="hcyber-core-pulse" />
-        <circle cx="${cx}" cy="${cy}" r="43" fill="var(--hud-bg-elevated)" stroke="var(--hud-border-strong)" stroke-width="1" />
-
-        <!-- Lectura numérica central -->
-        <text x="${cx}" y="${cy + 3}" text-anchor="middle" class="hcyber-pct-val">${pctNum !== null ? `${pctNum}%` : '--'}</text>
-        <text x="${cx}" y="${cy + 20}" text-anchor="middle" class="hcyber-pct-sub">${totalCount ? `${doneCount}/${totalCount} OK` : 'SIN META'}</text>
-      </svg>
-
-      <!-- Módulo inferior: carga SYNC, espectro 7D y comparativa vs ayer -->
-      <div class="hcyber-telemetry">
-        <div class="hcyber-power-row" aria-hidden="true">
-          <span class="hcyber-power-label mono">SYNC</span>
-          <div class="hcyber-power-cells">
-            ${Array.from({ length: chargeCells }, (_, idx) => {
-              const isLit = idx < litCells;
-              const isLead = isLit && idx === litCells - 1 && litCells < chargeCells;
-              return `<span class="hcyber-cell${isLit ? ' is-lit' : ''}${isLead ? ' is-lead' : ''}"></span>`;
-            }).join('')}
+    <div class="hprog-panel">
+      <div class="hprog-summary">
+        <div class="hprog-summary-top">
+          <div class="hprog-pct-wrap">
+            <span class="hprog-pct mono">${pctNum !== null ? `${pctNum}%` : '--'}</span>
+            ${deltaLabel !== null ? `<span class="hprog-delta mono ${deltaCls}" title="Comparado con ayer">${deltaLabel} vs ayer</span>` : ''}
           </div>
+          <span class="hprog-summary-meta">
+            ${totalCount === 0
+              ? 'Sin hábitos programados'
+              : pendingCount === 0
+                ? 'Todo completado'
+                : `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`}
+          </span>
+        </div>
+        <div class="hprog-bar-track">
+          <span class="hprog-bar-fill is-${fillLvl}" style="width:${pctNum !== null ? pctNum : 0}%;"></span>
+        </div>
+      </div>
+
+      <div class="hprog-rank-section">
+        <div class="hprog-rank-head">
+          <span>Cumplimiento por hábito</span>
+          <span class="mono">${rangeLabel}</span>
         </div>
 
-        <div class="hcyber-pulse-box">
-          <div class="hcyber-pulse-head mono">
-            <span>PULSO 7D</span>
-            <span class="hcyber-delta ${deltaCls}">VS AYER: <strong>${deltaLabel}</strong></span>
-          </div>
-          <div class="hcyber-pulse-bars" role="img" aria-label="Cumplimiento de los últimos 7 días">
-            ${last7Series.map(d => {
-              const p = d.pct === null ? 0 : Math.round(d.pct * 100);
-              const isCurrent = d.iso === iso;
-              const letter = DAY_LETTER[parseISO(d.iso).getDay()] || '·';
-              const lvl = d.pct === null ? 'none' : d.pct >= 0.8 ? 'high' : d.pct >= 0.4 ? 'mid' : 'low';
+        ${rankedHabits.length === 0 ? `
+          <div class="empty-state" style="padding:18px 8px;">Sin datos de cumplimiento aún.</div>
+        ` : `
+          <div class="hprog-rank-list">
+            ${rankedHabits.map(item => {
+              const p = Math.round(item.rate * 100);
+              const lvl = item.rate >= 0.8 ? 'high' : item.rate >= 0.4 ? 'mid' : 'low';
               return `
-                <div class="hcyber-pbar-col${isCurrent ? ' is-current' : ''}" title="${formatShort(d.iso)} · ${d.pct === null ? 'Sin hábitos' : `${d.done}/${d.total} (${p}%)`}">
-                  <div class="hcyber-pbar-track">
-                    <span class="hcyber-pbar-fill is-${lvl}" style="height:${d.pct === null ? 0 : Math.max(p, 8)}%;"></span>
+                <div class="hprog-rank-row" title="${esc(item.habit.name)} · ${item.done}/${item.total} días (${p}%)">
+                  <div class="hprog-rank-info">
+                    <span class="hprog-rank-name">${esc(item.habit.name)}</span>
+                    <span class="hprog-rank-pct mono is-${lvl}">${p}%</span>
                   </div>
-                  <span class="hcyber-pbar-day mono">${letter}</span>
+                  <div class="hprog-bar-track is-sm">
+                    <span class="hprog-bar-fill is-${lvl}" style="width:${Math.max(p, 2)}%;"></span>
+                  </div>
                 </div>
               `;
             }).join('')}
           </div>
-        </div>
-      </div>
-
-      <div class="hcyber-footer">
-        <div class="hcyber-eq" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i>
-        </div>
-        <span class="hcyber-footer-status mono">
-          ${totalCount === 0
-            ? 'SIN HÁBITOS'
-            : pendingCount === 0
-              ? 'PROTOCOLO 100%'
-              : `${pendingCount} ${pendingCount === 1 ? 'PENDIENTE' : 'PENDIENTES'}`}
-        </span>
+        `}
       </div>
     </div>
   `;

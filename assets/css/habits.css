@@ -2,13 +2,31 @@
    Módulo de Hábitos — panel de control
    ========================================================================== */
 
-/* ---------- Layout superior: Reactor Cyberpunk diario (1/4 izq) + Gráfica principal (3/4 der) ---------- */
+/* ---------- Layout superior: Progreso diario (1/4 izq) + Gráfica principal (3/4 der) ---------- */
 .habit-visual-grid {
   display: grid;
-  grid-template-columns: minmax(250px, 1fr) minmax(0, 3fr);
-  gap: 16px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
   align-items: stretch;
+}
+
+.habit-daily-cyber-card {
+  grid-column: span 1;
+}
+
+.habit-chart-card {
+  grid-column: span 3;
+}
+
+@media (max-width: 1080px) {
+  .habit-visual-grid {
+    grid-template-columns: 1fr;
+  }
+  .habit-daily-cyber-card,
+  .habit-chart-card {
+    grid-column: auto;
+  }
 }
 
 .habit-chart-card,
@@ -650,12 +668,8 @@
   bottom: 0;
   width: var(--memento-sidebar-width);
   background-color: var(--bg-surface);
-  background-image: var(--cyber-aside-rail), var(--hud-metal-sidebar);
-  background-position: 0 0, 0 0;
-  background-size: 6px 100%, 100% 100%;
-  background-repeat: no-repeat;
   border-left: 1px solid var(--border-subtle);
-  padding: 16px 14px 16px 20px;
+  padding: 16px 14px;
   overflow-y: auto;
   z-index: 38;
   display: flex;
@@ -1249,38 +1263,31 @@
   box-shadow: inset 0 0 0 1px var(--accent-primary);
 }
 
-/* ---------- Tarjetas KPI de hábitos con degradado por nivel de cumplimiento ---------- */
-.kpi-card.kpi-lvl-low {
-  background: linear-gradient(155deg, var(--status-danger-bg) 0%, var(--hud-kpi-bg) 68%);
-  border-color: var(--status-danger);
+/* ---------- Tarjetas KPI de hábitos monocromáticas ---------- */
+.kpi-card.kpi-lvl-low,
+.kpi-card.kpi-lvl-mid,
+.kpi-card.kpi-lvl-high {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
-.kpi-card.kpi-lvl-low .kpi-value {
-  color: var(--status-danger);
+.kpi-card.kpi-lvl-low:hover,
+.kpi-card.kpi-lvl-mid:hover,
+.kpi-card.kpi-lvl-high:hover {
+  border-color: var(--border-default);
+}
+.kpi-card.kpi-lvl-low .kpi-value,
+.kpi-card.kpi-lvl-mid .kpi-value,
+.kpi-card.kpi-lvl-high .kpi-value {
+  color: var(--text-primary);
 }
 .kpi-card.kpi-lvl-low .progress-fill {
-  background: linear-gradient(90deg, var(--status-danger-bg), var(--status-danger));
-}
-
-.kpi-card.kpi-lvl-mid {
-  background: linear-gradient(155deg, var(--status-warning-bg) 0%, var(--hud-kpi-bg) 68%);
-  border-color: var(--cyber-yellow-border);
-}
-.kpi-card.kpi-lvl-mid .kpi-value {
-  color: var(--status-warning);
+  background: var(--text-muted);
 }
 .kpi-card.kpi-lvl-mid .progress-fill {
-  background: linear-gradient(90deg, var(--cyber-yellow-border), var(--cyber-yellow));
-}
-
-.kpi-card.kpi-lvl-high {
-  background: linear-gradient(155deg, var(--status-success-bg) 0%, var(--hud-kpi-bg) 68%);
-  border-color: var(--status-success);
-}
-.kpi-card.kpi-lvl-high .kpi-value {
-  color: var(--status-success);
+  background: var(--text-secondary);
 }
 .kpi-card.kpi-lvl-high .progress-fill {
-  background: linear-gradient(90deg, var(--status-success-bg), var(--status-success));
+  background: var(--text-primary);
 }
 
 /* ---------- Resumen lateral de hábitos ---------- */
@@ -1298,4 +1305,157 @@
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 6px;
+}
+
+
+/* ==========================================
+   Panel Limpio de Progreso Hoy + Ranking por Hábito
+   ========================================== */
+.hprog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hprog-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hprog-summary-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hprog-pct-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hprog-pct {
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.hprog-delta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.hprog-delta.is-up {
+  color: var(--status-success);
+}
+
+.hprog-delta.is-down {
+  color: var(--status-danger);
+}
+
+.hprog-summary-meta {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.hprog-bar-track {
+  width: 100%;
+  height: 6px;
+  background-color: var(--bg-surface-elevated);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.hprog-bar-track.is-sm {
+  height: 4px;
+}
+
+.hprog-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--text-secondary);
+  transition: width var(--transition-normal);
+}
+
+.hprog-bar-fill.is-high {
+  background-color: var(--text-primary);
+}
+
+.hprog-bar-fill.is-mid {
+  background-color: var(--text-secondary);
+}
+
+.hprog-bar-fill.is-low {
+  background-color: var(--text-muted);
+}
+
+.hprog-rank-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hprog-rank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.hprog-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.hprog-rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hprog-rank-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hprog-rank-name {
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hprog-rank-pct {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.hprog-rank-pct.is-high {
+  color: var(--text-primary);
+}
+
+.hprog-rank-pct.is-mid {
+  color: var(--text-secondary);
+}
+
+.hprog-rank-pct.is-low {
+  color: var(--text-muted);
 }
